@@ -1,10 +1,10 @@
-import { choiceButtons, expect, goOfflineStrict, offlineBadge, test, waitForServiceWorker } from './fixtures'
+import { answerCurrent, expect, goOfflineStrict, offlineBadge, test, waitForServiceWorker } from './fixtures'
 
-test('一度開いたあとは機内モードでも、レッスン・図解・問題・模試・トレーサ・SQL がすべて使える（全ファイルがプリキャッシュ済み）', async ({ page, context }) => {
+test('一度開いたあとは機内モードでも、ロードマップ・レッスン・図解・問題・模試・計算ツールがすべて使える（全ファイルがプリキャッシュ済み）', async ({ page, context }) => {
   test.slow()
 
   await page.goto('./')
-  await expect(page.getByRole('heading', { level: 1, name: 'IT国家試験 学習ラボ' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'AWS 学習ラボ' })).toBeVisible()
   await waitForServiceWorker(page)
 
   const leaks = await goOfflineStrict(page, context)
@@ -14,49 +14,43 @@ test('一度開いたあとは機内モードでも、レッスン・図解・�
 
   // 読み込み直しても Service Worker から表示される（データも全部読める）
   await page.reload()
-  await expect(page.getByRole('heading', { level: 1, name: 'IT国家試験 学習ラボ' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'AWS 学習ラボ' })).toBeVisible()
   await expect(offlineBadge(page, 'オフライン中')).toBeVisible()
   expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
 
+  // ロードマップ（流れ図）が出る
+  await page.goto('roadmap')
+  await expect(page.getByRole('heading', { level: 2, name: /クラウドの基本/ })).toBeVisible()
+
   // レッスンのアニメ（図は遅延読み込みのファイル）をコマ送りできる
-  await page.goto('lesson/c16-s3')
-  await expect(page.locator('main h1')).toContainText('通信プロトコル')
-  const fig = page.locator('figure').first()
+  await page.goto('lesson/u03')
+  await expect(page.locator('main h1')).toContainText('グローバルインフラ')
+  const fig = page.locator('figure').filter({ has: page.getByRole('button', { name: '1コマ進む' }) }).first()
   await expect(fig.locator('svg[role=img]').first()).toBeVisible()
   await fig.getByRole('button', { name: '1コマ進む' }).click()
   await expect(fig.getByText(/^2\/\d+$/)).toBeVisible()
 
-  // 演習で解答・採点できる
-  await page.goto('quiz/practice/c16-s1')
-  await choiceButtons(page).first().click()
+  // 演習で解答・採点できる（1 つ選ぶ問題も、複数選ぶ問題も）
+  await page.goto('quiz/practice/u17')
+  await answerCurrent(page)
   await expect(page.getByRole('button', { name: /次の問題へ|結果を見る/ })).toBeEnabled()
 
-  // SQL の実行環境（sql.js の wasm）もオフラインで動く
-  await page.goto('figures/SqlPlayground')
-  const run = page.getByRole('button', { name: '実行', exact: true })
-  await expect(run).toBeEnabled({ timeout: 30_000 })
-  await run.click()
-  await expect(page.locator('main table').first()).toBeVisible()
-
-  // 擬似言語トレーサ
-  await page.goto('tracer')
-  await page.getByRole('button', { name: '最後まで実行' }).click()
-  await expect(page.getByRole('region', { name: '変数の値' })).toBeVisible()
+  // 計算ツール（サブネット計算）もオフラインで動く
+  await page.goto('figures/SubnetCalc')
+  await expect(page.getByText(/251/).first()).toBeVisible()
 
   // 模試を始められる
   await page.goto('mock')
   await page.getByRole('button', { name: 'この形式で受ける' }).first().click()
   await page.getByRole('button', { name: '開始する' }).click()
   await expect(page.getByLabel(/^残り時間/)).toBeVisible()
-  await expect(choiceButtons(page).first()).toBeVisible()
+  await expect(page.locator('main li > button').first()).toBeVisible()
 
   // そのほかの画面
   for (const [path, heading] of [
-    ['chapters', '章一覧'],
     ['review', '復習'],
     ['records', '学習記録'],
     ['glossary', '用語辞典'],
-    ['longform', '長文演習（応用情報レベル）'],
     ['figures', '図解ギャラリー'],
   ] as const) {
     await page.goto(path)
@@ -80,7 +74,7 @@ test('機内モード：準備が済むと「機内モードOK」と出て、ア
   const leaks = await goOfflineStrict(page, context)
   await page.close()
   const p = await context.newPage()
-  for (const path of ['./', 'chapters', 'lesson/c22-s3', 'quiz/test/c16-test', 'figures/Dijkstra', 'tracer', 'records', 'glossary', 'review', 'longform/c25-l2', 'mock']) {
+  for (const path of ['./', 'roadmap', 'lesson/u27', 'quiz/test/s4-test', 'figures/VpcBasics', 'figures/TransferTimeCalc', 'records', 'glossary', 'review', 'mock']) {
     await p.goto(path)
     await expect(offlineBadge(p, 'オフライン中'), path).toBeVisible()
     await expect(p.locator('main h1').first(), path).toBeVisible()
@@ -125,7 +119,7 @@ test.describe('Service Worker を使えないとき', () => {
 
   test('保存が済む前に通信が切れると、ヘッダーに「保存前に圏外」と出る（「オフライン中」と区別する）', async ({ page, context }) => {
     await page.goto('./')
-    await expect(page.getByRole('heading', { level: 1, name: 'IT国家試験 学習ラボ' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'AWS 学習ラボ' })).toBeVisible()
     await expect(offlineBadge(page, 'オフライン準備中')).toBeVisible()
     await context.setOffline(true)
     await expect(offlineBadge(page, '保存前に圏外')).toBeVisible()

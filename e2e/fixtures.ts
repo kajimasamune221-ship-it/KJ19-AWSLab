@@ -25,6 +25,24 @@ export function choiceButtons(page: Page): Locator {
   return page.locator('main li > button')
 }
 
+/**
+ * いま表示している問題に答える。1 つ選ぶ問題は最初の選択肢を押すだけ。
+ * 複数選ぶ問題（「Nつ選択」）は、押せる選択肢を上から選んでいき、「解答する」を押す
+ */
+export async function answerCurrent(page: Page) {
+  const submit = page.getByRole('button', { name: '解答する', exact: true })
+  const multi = (await page.locator('main [role=checkbox]').count()) > 0
+  if (!multi) {
+    await choiceButtons(page).first().click()
+    return
+  }
+  for (let i = 0; i < 6 && !(await submit.isEnabled()); i++) {
+    const open = page.locator('main [role=checkbox][aria-checked=false]:enabled')
+    await open.first().click()
+  }
+  await submit.click()
+}
+
 /** Service Worker が有効になり、このページを制御する（＝全ファイルのプリキャッシュが済む）まで待つ */
 export async function waitForServiceWorker(page: Page) {
   await page.evaluate(() =>

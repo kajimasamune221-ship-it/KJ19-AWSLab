@@ -7,7 +7,7 @@ import { defineConfig, devices } from '@playwright/test'
  *   npm run test:e2e
  *     → npm run build してから vite preview（http://localhost:4173）を立ててテストする
  *
- *   E2E_BASE_URL=https://kj-18-it-lab.vercel.app npm run test:e2e
+ *   E2E_BASE_URL=https://kj19-awslab.kajims.com npm run test:e2e
  *     → すでに公開しているサイトに対してテストする（このときはサーバーを立てない）
  */
 

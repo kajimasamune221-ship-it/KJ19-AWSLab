@@ -1,7 +1,7 @@
 /**
  * 新しい版を出したときの更新の扱い。
  *  - 新しい版が届いても、その場では読み込み直さない（帯を出す）。次に画面を移ったときに切り替わる
- *  - 演習・長文の画面にいる間（結果を見ている間を含む）は、その画面を離れるまで待つ
+ *  - 演習・模試の画面にいる間（結果を見ている間を含む）は、その画面を離れるまで待つ
  *
  * dist を自前の小さなサーバーで配信し、sw.js の末尾に版の番号を足して「新しい版」を作る
  * （context.route では registration.update() の通信を差し替えられないため）。
@@ -11,7 +11,7 @@ import { readFile, stat } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Page } from '@playwright/test'
-import { choiceButtons, expect, test, waitForServiceWorker } from './fixtures'
+import { answerCurrent, expect, test, waitForServiceWorker } from './fixtures'
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url))
 const TYPES: Record<string, string> = {
@@ -70,10 +70,10 @@ const mark = (page: Page) => page.evaluate(() => ((window as unknown as { __mark
 /** 読み込み直しの最中（実行環境が入れ替わる瞬間）に調べたときは null を返し、expect.poll にもう一度調べさせる */
 const marked = (page: Page) => page.evaluate(() => (window as unknown as { __marker?: number }).__marker === 1).catch(() => null)
 
-/** 出題画面の問題を最後まで解く（選択肢は1つ目を選ぶ） */
+/** 出題画面の問題を最後まで解く（選択肢は上から選ぶ） */
 async function answerAll(page: Page) {
   for (;;) {
-    await choiceButtons(page).first().click()
+    await answerCurrent(page)
     const next = page.getByRole('button', { name: /^(次の問題へ|結果を見る)$/ })
     const label = await next.textContent()
     await next.click()
@@ -83,7 +83,7 @@ async function answerAll(page: Page) {
 
 test('レッスンを読んでいる途中に新しい版が届いても読み込み直さず、次の画面に移ったときに切り替わる', async ({ page }) => {
   test.slow()
-  await page.goto(`${origin}/lesson/c16-s1`)
+  await page.goto(`${origin}/lesson/u01`)
   await waitForServiceWorker(page)
   await mark(page)
   await bump(page)
@@ -91,19 +91,19 @@ test('レッスンを読んでいる途中に新しい版が届いても読み�
   await page.waitForTimeout(1500)
   expect(await marked(page), 'レッスンの途中で読み込み直さない').toBe(true)
 
-  await page.locator('nav a[href="/chapters"]').last().click()
-  await expect(page).toHaveURL(/\/chapters$/)
+  await page.locator('nav a[href="/roadmap"]').last().click()
+  await expect(page).toHaveURL(/\/roadmap$/)
   await expect.poll(() => marked(page), { message: '画面を移ると新しい版に切り替わる' }).toBe(false)
-  await expect(page.getByRole('heading', { level: 1, name: '章一覧' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'ロードマップ' })).toBeVisible()
   await expect(banner(page)).toHaveCount(0)
 })
 
 test('小テストの途中に新しい版が届いても、解き終えて結果を見ている間は読み込み直さず、画面を離れたときに切り替わる', async ({ page }) => {
   test.slow()
-  await page.goto(`${origin}/quiz/lesson/c16-s1`)
+  await page.goto(`${origin}/quiz/lesson/u01`)
   await waitForServiceWorker(page)
   await mark(page)
-  await choiceButtons(page).first().click()
+  await answerCurrent(page)
   await bump(page)
   await expect(banner(page)).toBeVisible()
   await page.getByRole('button', { name: /^(次の問題へ|結果を見る)$/ }).click()
@@ -115,27 +115,7 @@ test('小テストの途中に新しい版が届いても、解き終えて結�
   await expect(page.getByText(/正答率/)).toBeVisible()
 
   await page.getByRole('link', { name: 'レッスンに戻る' }).click()
-  await expect(page).toHaveURL(/\/lesson\/c16-s1$/)
+  await expect(page).toHaveURL(/\/lesson\/u01$/)
   await expect.poll(() => marked(page), { message: '画面を離れると新しい版に切り替わる' }).toBe(false)
   await expect(banner(page)).toHaveCount(0)
-})
-
-test('長文演習を解き終えても、解説と得点が消えない（読み込み直しは画面を離れたとき）', async ({ page }) => {
-  test.slow()
-  await page.goto(`${origin}/longform/c25-l2`)
-  await waitForServiceWorker(page)
-  await mark(page)
-  await expect(choiceButtons(page).first()).toBeVisible()
-  await bump(page)
-  await expect(banner(page)).toBeVisible()
-  // すべての設問に答える（まだ答えていない設問の最初の選択肢を押していく。答えた設問の選択肢は押せなくなる）
-  const open = page.locator('main li > button:enabled')
-  for (let i = 0; i < 10 && (await open.count()) > 0; i++) await open.first().click()
-  await expect(page.getByText(/問正解/)).toBeVisible()
-  await page.waitForTimeout(1500)
-  expect(await marked(page), '解き終えた直後に読み込み直さない').toBe(true)
-  await expect(page.getByText(/問正解/)).toBeVisible()
-
-  await page.getByRole('link', { name: '長文演習', exact: true }).first().click()
-  await expect.poll(() => marked(page), { message: '画面を離れると新しい版に切り替わる' }).toBe(false)
 })
