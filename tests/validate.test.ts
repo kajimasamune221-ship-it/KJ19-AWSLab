@@ -255,6 +255,7 @@ describe('単元の定義（units.ts）', () => {
 })
 
 describe('問題', () => {
+  if (!questions.length) it.todo('問題がまだない')
   for (const q of questions) {
     it(`${q.unit} ${q.id}`, () => {
       expect(questionProblems(q)).toEqual([])
@@ -273,6 +274,7 @@ describe('図', () => {
 })
 
 describe('レッスン', () => {
+  if (!lessons.length) it.todo('レッスンがまだない')
   for (const l of lessons) {
     it(`${l.id} レッスン`, () => {
       expect(lessonProblems(l)).toEqual([])
@@ -281,6 +283,7 @@ describe('レッスン', () => {
 })
 
 describe('単元の問題数とバランス', () => {
+  if (!questionFiles.some((f) => f.file.startsWith('questions/u'))) it.todo('問題がまだない')
   for (const u of UNITS) {
     // 問題ファイルがまだ無い単元は「すべての単元」でまとめて報告する
     if (!questionFiles.some((f) => f.file === `questions/${u.id}.json`)) continue
@@ -291,6 +294,7 @@ describe('単元の問題数とバランス', () => {
 })
 
 describe('確認テスト', () => {
+  if (!tests.length) it.todo('確認テストがまだない')
   for (const t of tests) {
     it(`s${t.stage} 確認テスト`, () => {
       const errs: string[] = []
