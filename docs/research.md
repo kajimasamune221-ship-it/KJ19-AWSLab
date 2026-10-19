@@ -368,6 +368,7 @@
 | 2025-12-02 | サポートプランを改定。新しい Security Hub が一般提供になる | high |
 | 2025-12-15 | 金庫（vault）を使う旧来の Amazon Glacier が新規受付を停止 | high |
 | 2026-03-31 | Machine Learning – Specialty が終了 | high |
+| 2026-04 | S3 が新しい汎用バケット（と、SSE-C のオブジェクトが無いアカウントの既存バケット）で SSE-C を既定でブロック。使うにはバケットの既定の暗号化の設定で許可する（告知では 2026-04-06 から順に適用） | high |
 | 2026-04-30 | App Runner・Audit Manager が新規受付を停止 | high |
 | 2026-05-31 | CloudTrail Lake が新規受付を停止 | high |
 | 2026-06-23 | 資格の更新の新しい道「Maintain」がオープンベータで始まる | high |
@@ -679,6 +680,8 @@ SAA（594 問）
 - https://docs.aws.amazon.com/general/latest/gr/maintenance_services.html ：メンテナンス中のサービスの一覧（high）
 - https://docs.aws.amazon.com/general/latest/gr/sunset_services.html ：終了予定のサービスの一覧（high）
 - https://docs.aws.amazon.com/amazonglacier/latest/dev/vault-operations.html ：旧来の Amazon Glacier（high）
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-s3-c-encryption-setting-faq.html ：S3 の SSE-C を新しいバケットで既定でブロック（2026-04。high）
+- https://aws.amazon.com/blogs/storage/advanced-notice-amazon-s3-to-disable-the-use-of-sse-c-encryption-by-default-for-all-new-buckets-and-select-existing-buckets-in-april-2026 ：同じ変更の事前告知（AWS Storage Blog。high）
 - https://www.infoq.com/news/2024/07/aws-kill-qldb ：QLDB の終了（high）
 - https://infoq.com/news/2025/12/aws-codecommit-ga ：CodeCommit の一般提供への復帰（high）
 - https://docs.aws.amazon.com/opsworks/latest/userguide/gettingstarted-cookbooks-next-steps.html ：OpsWorks の終了（high）
@@ -719,3 +722,24 @@ SAA（594 問）
 - **S3 Glacier Flexible Retrieval**：大量取り出し（Bulk）は 2021-12 から無料。取り出しの料金は取り出し方で変わる
 - **NAT ゲートウェイ**：ゾーン単位のほかに、リージョン単位の NAT ゲートウェイ（自動でマルチ AZ に広がる）がある（公式文書「Regional NAT gateways for automatic multi-AZ expansion」）。料金と発表日は未確認
 - **検査役の知識で書いた数値（公式の出典は未取得。問題の正答には使わない）**：S3 レプリケーションタイムコントロール（RTC）は新しいオブジェクトの 99.99% を 15 分以内（SLA つき）、Aurora のストレージは 6 つのコピーのうち 2 つを失っても書け 3 つを失っても読める、分散プレイスメントグループは 1 つの AZ で 1 グループあたり動いているインスタンス 7 台まで、マルチパートアップロードの目安は 100 MB 以上、S3 Standard-IA・Glacier Flexible Retrieval・Deep Archive の最低保存期間は 30・90・180 日
+
+## 補足（単元 u20 の検査で確かめたこと・2026-10-19）
+
+- **AWS X-Ray SDK と X-Ray デーモン**：2026-02-25 に保守モード（重大なセキュリティの修正だけ）に入り、2027-02-25 にサポートが終わる。AWS は OpenTelemetry（AWS Distro for OpenTelemetry〈ADOT〉など）への移行を勧めている。X-Ray のサービスとコンソールは続く。レッスン・問題では、計測のライブラリを「OpenTelemetry（ADOT）」と書き、X-Ray SDK は「以前の方法」として添えるだけにする（https://docs.aws.amazon.com/xray/latest/devguide/xray-daemon-eos.html 、https://aws.amazon.com/blogs/mt/announcing-aws-x-ray-sdks-daemon-end-of-support-and-opentelemetry-migration ・high）
+- **API Gateway の X-Ray のトレース**：設定で有効にできるのは REST API のステージで、HTTP API には無い（https://docs.aws.amazon.com/xray/latest/devguide/xray-services-apigateway.html 、https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-xray.html ・high）
+- **Amazon WorkSpaces Secure Browser**：2024-05 に Amazon WorkSpaces Web から改称（https://aws.amazon.com/jp/about-aws/whats-new/2024/05/amazon-workspaces-web-amazon-workspaces-secure-browser/ ・high）。表記は「Amazon WorkSpaces Secure Browser（旧称 Amazon WorkSpaces Web）」
+- **Amazon WorkSpaces Applications（旧称 AppStream 2.0）**：主な使い方はアプリの配信だが、デスクトップの表示で配信するモードもある。「アプリだけ」と言い切らず「主にアプリを配信」と書く（検査役の指摘・high）
+- **Amazon SNS の FIFO トピック**：メッセージを保管して、あとで再送できる（アーカイブと再生）。受け取る側が取りに来る（プルする）仕組みは無いので、SQS との見分け方は「取りに来るか、押し出すか」で教える（検査役の指摘・high）
+- **S3 のイベント通知の送り先**：SNS のトピック・SQS のキュー・Lambda 関数・EventBridge（バケットで送信を有効にする）。Step Functions のステートマシンは直接選べないので、EventBridge のルールのターゲットにする（確かめ役の知識・high）
+
+## 補足（u38 ストレージとデータベースのコスト最適化の検査で確かめたこと・2026-10-19）
+
+- **S3 ライフサイクルルールの既定の最小オブジェクトサイズ**：2024-09 から、ライフサイクルルールは既定で 128 KB 未満のオブジェクトをどのストレージクラスへも移さない（オブジェクトサイズのフィルターで変えられる）。https://aws.amazon.com/about-aws/whats-new/2024/09/amazon-s3-default-minimum-object-size-lifecycle-transition-rules （high。検査役の指摘）
+- **ライフサイクルルールで S3 Standard-IA・S3 One Zone-IA へ移せる日数**：作成から 30 日以上たってから。https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html （medium。作成者の知識。公式の文言は未取得）
+- **Database Savings Plans**：2025-12 に開始。1 年・前払いなしで、1 時間あたりの利用額を約束する。Aurora・RDS・DynamoDB などに、サーバーレスも含めて割引が効く。同じ利用にリザーブドインスタンス・リザーブドキャパシティと重ねて使えない。SAA-C03 はこの仕組みより前の試験なので、試験では RDS ならリザーブドインスタンス、DynamoDB ならリザーブドキャパシティで答える。https://aws.amazon.com/about-aws/whats-new/2025/12/database-savings-plans-savings ・ https://aws.amazon.com/blogs/aws/introducing-database-savings-plans-for-aws-databases/ （high。検査役が WebSearch で確認）
+- **RDS のリザーブドインスタンスのサイズの柔軟性**：MySQL・PostgreSQL・MariaDB・Db2・Oracle（BYOL）では、同じインスタンスクラスの種類（例：db.r6g）の中ならサイズを変えても割引が効く（使用量を正規化して換算）。SQL Server と、ライセンス込みの Oracle には無い。https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithReservedDBInstances.html ・ https://aws.amazon.com/about-aws/whats-new/2017/10/amazon-rds-reserved-instances-offer-instance-size-flexibility （high。WebSearch で確認）
+- **Aurora Serverless v2 の 0 ACU と自動の一時停止**：2024-11 から。対応するエンジンのバージョンで最小の容量を 0 ACU にすると、利用者の接続が無い間は一時停止し、その間はインスタンスの容量の料金はかからず、ストレージの料金だけになる。再開には 15 秒ほどかかる。https://aws.amazon.com/about-aws/whats-new/2024/11/amazon-aurora-serverless-v2-scaling-zero-capacity ・ https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html （high。WebSearch で確認）
+- **DynamoDB のオンデマンドがすぐに対応できる幅**：それまでのピークの 2 倍まで。30 分以内にそれを超えて増えるとスロットリングが起きることがある。https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/on-demand-capacity-mode.html （medium。検査役・作成者の知識。公式の文言は未取得）
+- **AMI とスナップショット**：AMI の登録そのものに料金はかからないが、もとになった EBS スナップショットには料金がかかり続ける。登録されている AMI が使っているスナップショットは、先に AMI の登録を解除しないと削除できない。https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/deregister-ami.html （medium。作成者の知識。公式の文言は未取得）
+- **Amazon S3 Files**（検査役の指摘：2026-04-07 に、S3 の汎用バケットを NFS でマウントする機能が出た）：作成者は公式の出典を確かめていない（確度 unknown）。試験範囲外なので問題・レッスンでは扱わず、「S3 へ移しただけでは NFS・SMB のファイル共有として使えない」という書き方にとどめた
+- **Amazon FSx File Gateway は 2024-10-28 に新規受付を停止**（File Gateway のドキュメント履歴）。S3 ファイルゲートウェイ・ボリュームゲートウェイ・テープゲートウェイは続いている（ボリュームゲートウェイは正答に使ってよい）。AL2 版のゲートウェイ（S3 File Gateway 1.x・Tape Gateway 2.x・Volume Gateway 2.x）は 2026-06-30 までに AL2023 版へ移行が必要という告知があった（出典：https://docs.aws.amazon.com/filegateway/latest/filefsxw/DocumentHistory.html ・ https://docs.aws.amazon.com/filegateway/latest/files3/al2-to-al2023-migration.html ）
