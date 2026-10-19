@@ -59,7 +59,7 @@ export const FIGURE_SPECS = {
       'Amazon RDS（マネージド）：OS とデータベースソフトのパッチは AWS が行う。お客様はデータ・アクセス権限・ネットワーク設定を担う',
       'AWS Lambda（サーバーレス）：実行環境まで AWS が管理する。お客様はコードとデータ・アクセス権限を担う',
     ],
-    '上下2段の帯（下＝AWS、上＝お客様）。EC2・RDS・Lambda の3列で、境目の線が上に上がっていく（AWS の担当範囲が広がる）様子をコマで示す。各層に文字（物理・ハードウェア・仮想化・OS・アプリ・データ・IAM）',
+    '上下2段の帯（下＝AWS、上＝お客様）。EC2・RDS・Lambda の3列で、境目の線が上に上がっていく（AWS の担当範囲が広がる）様子をコマで示す。各層に文字（物理・ハードウェア・仮想化・OS・DB ソフト／実行環境・ファイアウォールの設定・アプリ・データ・IAM）',
   ),
   IamBasics: { kind: 'figure', steps: [], desc: 'AWS アカウントの中に、ルートユーザー（鍵マーク＋「普段は使わない・MFA」）、IAM ユーザー（人）、IAM グループ（ユーザーを束ねる）、IAM ロール（EC2 などのサービスや別アカウントが一時的に引き受ける帽子）、ポリシー（JSON の紙：Effect・Action・Resource）を描き、ポリシーがグループ・ユーザー・ロールに付く矢印。最小権限の原則の一言' },
   SecurityServicesMap: { kind: 'figure', steps: [], desc: 'インターネット→エッジ（AWS Shield：DDoS 対策、AWS WAF：Web 攻撃の遮断）→VPC（セキュリティグループ・ネットワーク ACL）→EC2・S3 という通り道の図の周りに、見張る道具（Amazon GuardDuty：脅威の検出、Amazon Inspector：脆弱性の検査、Amazon Macie：S3 の機密データの発見、AWS Security Hub：結果の集約、Amazon Detective：調査）と鍵の道具（AWS KMS：暗号鍵、AWS Secrets Manager：パスワードの保管、AWS Certificate Manager：証明書）を配置' },
@@ -203,7 +203,7 @@ export const FIGURE_SPECS = {
   AvailabilityCalc: tool('装置の稼働率を入力し、直列（A×B）・並列（1−(1−A)(1−B)）の稼働率を計算して図で示す。マルチ AZ（同じ稼働率の AZ を2つ並列）で稼働率がどれだけ上がるかの例を出す'),
 
   // ---------------- ステージ7 速い設計 ----------------
-  CachingLayers: { kind: 'figure', steps: [], desc: 'キャッシュを置く場所の図（上から下へ）：利用者→Amazon CloudFront（エッジでの静的・動的コンテンツのキャッシュ）→ALB→アプリケーション（EC2）→Amazon ElastiCache（Redis OSS／Memcached：データベースの結果をメモリに置く）→Amazon RDS。横に DynamoDB と DynamoDB Accelerator（DAX）。各層に「何を速くするか」を一言' },
+  CachingLayers: { kind: 'figure', steps: [], desc: 'キャッシュを置く場所の図（上から下へ）：利用者→Amazon CloudFront（エッジでの静的・動的コンテンツのキャッシュ）→ALB→アプリケーション（EC2）→Amazon ElastiCache（Valkey・Redis OSS・Memcached：データベースの結果をメモリに置く）→Amazon RDS。横に DynamoDB と DynamoDB Accelerator（DAX）。各層に「何を速くするか」を一言' },
   KinesisPipeline: anim(
     [
       'センサーやアプリが、たくさんのデータを絶え間なく送ってくる（ストリーミングデータ）',
@@ -214,7 +214,7 @@ export const FIGURE_SPECS = {
     ],
     '左から右ではなく上から下への流れ図：データの発生源→Kinesis Data Streams（シャード）→Data Firehose→S3（データレイク）→Glue データカタログ→Athena→QuickSight。コマごとに1つずつ強調',
   ),
-  TransferTimeCalc: tool('移すデータ量（TB）と回線の帯域（Mbps・Gbps）と使える割合（％）を入れると、ネットワークで送るのにかかる日数を計算する（1TB＝8×10^12 ビットとして計算）。結果に応じて「AWS DataSync／Direct Connect で送る」か「AWS Snowball Edge などの物理デバイスで運ぶ」かの目安を示す'),
+  TransferTimeCalc: tool('移すデータ量（TB）と回線の帯域（Mbps・Gbps）と使える割合（％）を入れると、ネットワークで送るのにかかる日数を計算する（1TB＝8×10^12 ビットとして計算）。結果に応じて、1 週間以内なら AWS DataSync（回線はインターネットか AWS Direct Connect）、長くかかるなら回線を太くする（Direct Connect）・AWS Data Transfer Terminal への持ち込みなどの目安を示す（AWS Snowball Edge は新規受付を止めているので、正答にしない）'),
   SubnetCalc: tool('VPC のサブネット計算：CIDR（例 10.0.1.0/24）を入れると、IP アドレスとサブネットマスクを2進数で並べてネットワーク部・ホスト部を区別し、アドレスの総数と、AWS が予約する5つ（先頭のネットワークアドレス・+1 VPC ルーター・+2 DNS・+3 将来用・最後のブロードキャスト）を引いた使える数を示す。VPC とサブネットに指定できるのは /16〜/28'),
 
   // ---------------- ステージ8 安い設計 ----------------
