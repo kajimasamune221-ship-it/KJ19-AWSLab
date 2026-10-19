@@ -3,7 +3,8 @@ import { C, Label, Svg, type FigureProps } from './kit'
 /**
  * 信頼ポリシーと許可ポリシー（静的な図）。上から下への 1 本の流れ。
  * ① 引き受ける側（プリンシパル）の小さな箱を 1 行に 2 つ（アカウント A の開発者・EC2）
- * ② 1 枚目の紙＝信頼ポリシー（門の形：上の帯を左に張り出させ、その下を引き受けの矢印が通る）。Principal の行を太枠で強調
+ * ② 1 枚目の紙＝信頼ポリシー（門の形：上の帯を左に張り出させ、その下を引き受けの矢印が通る）。Principal の行を太枠で強調。
+ *   一言は「ロールの 2 枚のうち」と範囲を限る（S3 のバケットポリシーなど、リソースベースのポリシーにも Principal は書くため）
  * ③ IAM ロールの箱（帽子の形）。①の開発者から②の門の下を通ってロールへ矢印「引き受ける（AssumeRole）」
  * ④ 2 枚目の紙＝許可ポリシー。Action と Resource の行を強調。Principal は書かない
  * ⑤ S3 バケットの箱。④から矢印「読み取り」。最後にまとめ 2 行。
@@ -37,7 +38,7 @@ const P1_B = P1.body + P1.h
 /** 門の帯は左に張り出す（その下を矢印が通る） */
 const GATE_X = AX - 16
 
-const NOTE_LH = 17
+const NOTE_LH = 18
 const NOTE1_Y = P1_B + 20
 const NOTES1 = [
   '…:root はルートユーザーのことではなく、アカウント A（111122223333）全体を',
@@ -215,7 +216,7 @@ export default function TrustVsPermission(_: FigureProps) {
         </Label>
         {/* EC2 からも同じ門へ */}
         <line x1={EC2.x + EC2.w / 2} y1={PRIN_B} x2={EC2.x + EC2.w / 2} y2={P1.band - 3} stroke={C.line} strokeWidth={1.8} strokeDasharray="5 4" markerEnd="url(#arrow)" />
-        <Label x={EC2.x + EC2.w / 2 + 8} y={P1.band - 12} size={11.5} anchor="start" color={C.muted}>
+        <Label x={EC2.x + EC2.w / 2 + 8} y={P1.band - 12} size={13} anchor="start" color={C.muted}>
           EC2 のときも同じ門
         </Label>
 
@@ -243,16 +244,16 @@ export default function TrustVsPermission(_: FigureProps) {
           title="1 枚目：信頼ポリシー＝だれが引き受けられるか"
           tag="だれが"
           code={CODE1}
-          note="★ Principal（だれが）を書くのは信頼ポリシーだけ"
+          note="★ ロールの 2 枚のうち、Principal（だれが）を書くのは信頼ポリシーだけ"
           color={C.amber}
           soft={C.amberSoft}
         />
         {NOTES1.map((n, i) => (
-          <Label key={i} x={CX} y={NOTE1_Y + i * NOTE_LH} size={12} anchor="start" color={C.fg}>
+          <Label key={i} x={CX} y={NOTE1_Y + i * NOTE_LH} size={13} anchor="start" color={C.fg}>
             {n}
           </Label>
         ))}
-        <Label x={CX} y={NOTE2_Y} size={12} anchor="start" color={C.fg}>
+        <Label x={CX} y={NOTE2_Y} size={13} anchor="start" color={C.fg}>
           {'EC2 に渡すなら Principal は {"Service": "ec2.amazonaws.com"}'}
         </Label>
 
@@ -262,13 +263,13 @@ export default function TrustVsPermission(_: FigureProps) {
         <Label x={CX + 60} y={ROLE.y + 24} size={15} weight={700} anchor="start">
           ロール：S3ReadRole（アカウント B）
         </Label>
-        <Label x={CX + 60} y={ROLE.y + 43} size={12} anchor="start" color={C.fg}>
+        <Label x={CX + 60} y={ROLE.y + 43} size={13} anchor="start" color={C.fg}>
           信頼ポリシーに書かれた相手だけが引き受けられる
         </Label>
 
         {/* ロール → 2 枚目 */}
         <line x1={CMID} y1={ROLE_B} x2={CMID} y2={P2.band - 3} stroke={C.line} strokeWidth={1.8} markerEnd="url(#arrow)" />
-        <Label x={CMID + 10} y={ROLE_B + 19} size={12} anchor="start" color={C.fg}>
+        <Label x={CMID + 10} y={ROLE_B + 19} size={13} anchor="start" color={C.fg}>
           ロールに付いている
         </Label>
 
@@ -298,7 +299,7 @@ export default function TrustVsPermission(_: FigureProps) {
         <Label x={CX + 60} y={S3.y + 24} size={15} weight={700} anchor="start">
           example-bucket（アカウント B）
         </Label>
-        <Label x={CX + 60} y={S3.y + 43} size={12} anchor="start" color={C.fg}>
+        <Label x={CX + 60} y={S3.y + 43} size={13} anchor="start" color={C.fg}>
           Amazon S3 バケット。許可ポリシーに書いた操作だけができる
         </Label>
 

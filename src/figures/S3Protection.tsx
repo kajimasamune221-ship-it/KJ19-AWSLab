@@ -9,7 +9,8 @@ import { C, Label, Svg, type FigureProps } from './kit'
  * 各バーは 1 行目に名前、2 行目以降に「守るもの」。バーの左に括弧で 3 つのまとまり
  * （近づけない①②／読めない③／消させない④⑤）。⑤ から ④ へ「オブジェクトロックにはバージョニングが必要」の小さな矢印。
  * 上から下りてくるリクエストの矢印（左寄せ）に、① と ② で × になる例を添える。
- * スマホでも横にスクロールせずに見られる幅（560）にする
+ * ① の名前は用語カードと同じ「S3 パブリックアクセスのブロック」にし、コンソールの機能名「ブロックパブリックアクセス」を補足で添える。
+ * スマホでも横にスクロールせずに見られる幅（560）にする。PC では高さの上限で縮むので、縦の間隔を詰めて高さを 700 台に収める
  */
 
 const W = 560
@@ -28,15 +29,15 @@ const EX_X = 318
 /** 本文の 1 行の高さ */
 const LINE = 18
 /** 上の段（名前）の高さ */
-const HEAD_H = 32
+const HEAD_H = 30
 
 // ---------------- 縦の配置 ----------------
 const TOP_NOTE_Y = 18
-const REQ = { y: 30, h: 44 }
-const GAP_EX = 58 // 止められる例を添える間隔
-const GAP = 28 // 矢印だけの間隔
-const GAP_LOCK = 46 // ⑤ → ④ の矢印を添える間隔
-const barH = (lines: number) => HEAD_H + LINE * lines + 12
+const REQ = { y: 28, h: 40 }
+const GAP_EX = 48 // 止められる例を添える間隔
+const GAP = 22 // 矢印だけの間隔
+const GAP_LOCK = 36 // ⑤ → ④ の矢印を添える間隔
+const barH = (lines: number) => HEAD_H + LINE * lines + 10
 const B1 = { y: REQ.y + REQ.h + GAP_EX, h: barH(2) }
 const B2 = { y: B1.y + B1.h + GAP_EX, h: barH(3) }
 const B3 = { y: B2.y + B2.h + GAP, h: barH(3) }
@@ -45,14 +46,20 @@ const B5 = { y: B4.y + B4.h + GAP_LOCK, h: barH(3) }
 const BUCKET = { y: B5.y + B5.h + GAP, h: 60 }
 const H = BUCKET.y + BUCKET.h + 10
 
-/** 横長のバー（上の段：番号と名前／下の段：子要素） */
-function Bar({ y, h, title, children }: { y: number; h: number; title: string; children?: ReactNode }) {
+/** 横長のバー（上の段：番号と名前と補足／下の段：子要素） */
+function Bar({ y, h, title, note, children }: { y: number; h: number; title: string; note?: string; children?: ReactNode }) {
   return (
     <g>
       <rect x={BAR_X} y={y} width={BAR_W} height={h} rx={10} fill={C.panel} stroke={C.line} strokeWidth={1.5} />
-      <Label x={TX} y={y + 22} size={15} anchor="start" weight={700}>
+      {/* 名前と補足は 1 つの text にして、幅の見積もりに頼らず続けて置く */}
+      <text x={TX} y={y + 21} fontSize={15} fontWeight={700} fill={C.fg}>
         {title}
-      </Label>
+        {note && (
+          <tspan dx={4} fontSize={13} fontWeight={400} fill={C.muted}>
+            {note}
+          </tspan>
+        )}
+      </text>
       <line x1={TX} y1={y + HEAD_H} x2={BAR_R - 14} y2={y + HEAD_H} stroke={C.line} strokeWidth={1} strokeDasharray="3 3" />
       {children}
     </g>
@@ -149,7 +156,7 @@ export default function S3Protection(_: FigureProps) {
         w={W}
         h={H}
         minWidth={0}
-        title="S3 のデータを守る 5 つの門：上から下りてくるリクエストが、S3 パブリックアクセスのブロック、バケットポリシー、暗号化、バージョニング、オブジェクトロックの順に門を通って S3 バケットへ届く。①②で近づけない、③で読めない、④⑤で消させない"
+        title="S3 のデータを守る 5 つの門：上から下りてくるリクエストが、S3 パブリックアクセスのブロック（ブロックパブリックアクセス）、バケットポリシー、暗号化、バージョニング、オブジェクトロックの順に門を通って S3 バケットへ届く。①②で近づけない、③で読めない、④⑤で消させない"
       >
         <Label x={BAR_X} y={TOP_NOTE_Y} size={12.5} anchor="start" color={C.muted}>
           リクエストは上から順に門（ルール）を通る。どこかで止まれば、S3 のデータには届かない
@@ -157,7 +164,7 @@ export default function S3Protection(_: FigureProps) {
 
         {/* ---------- いちばん上：リクエスト ---------- */}
         <rect x={BAR_X} y={REQ.y} width={BAR_W} height={REQ.h} rx={REQ.h / 2} fill={C.bg} stroke={C.fg} strokeWidth={1.8} />
-        <text x={BAR_X + BAR_W / 2} y={REQ.y + 27} textAnchor="middle" fontSize={15} fontWeight={700} fill={C.fg}>
+        <text x={BAR_X + BAR_W / 2} y={REQ.y + 25} textAnchor="middle" fontSize={15} fontWeight={700} fill={C.fg}>
           リクエスト
           <tspan fontSize={13} fontWeight={400} fill={C.muted}>
             （利用者・アプリ・インターネット）
@@ -169,7 +176,7 @@ export default function S3Protection(_: FigureProps) {
         <Blocked y1={REQ.y + REQ.h} y2={B1.y} what="公開する設定（うっかり公開）" result="①が止める" />
 
         {/* ---------- ① S3 パブリックアクセスのブロック ---------- */}
-        <Bar y={B1.y} h={B1.h} title="① S3 パブリックアクセスのブロック">
+        <Bar y={B1.y} h={B1.h} title="① S3 パブリックアクセスのブロック" note="（ブロックパブリックアクセス）">
           <Row y={body(B1, 0)} text="うっかり公開する設定（公開の ACL・ポリシー）を上から止める" />
           <Row y={body(B1, 1)} text="アカウントとバケットの単位で設定。新しいバケットでは最初から有効" />
         </Bar>

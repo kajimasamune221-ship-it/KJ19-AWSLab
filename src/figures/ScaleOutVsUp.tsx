@@ -143,7 +143,7 @@ function Alert({ x, y, text }: { x: number; y: number; text: string }) {
     <g>
       <rect x={x} y={y} width={w} height={26} rx={13} fill={C.warnSoft} stroke={C.warn} strokeWidth={1.5} />
       <path d={`M${x + 16} ${y + 5} L${x + 25} ${y + 21} H${x + 7} Z`} fill={C.warn} />
-      <Label x={x + 16} y={y + 19} size={10} weight={700} color={C.bg}>
+      <Label x={x + 16} y={y + 19} size={11} weight={700} color={C.bg}>
         !
       </Label>
       <Label x={x + 32} y={y + 18} size={13} anchor="start" weight={700} color={C.warn}>
@@ -231,7 +231,7 @@ export default function ScaleOutVsUp({ step }: FigureProps) {
           <Show on={step >= 1} k={k}>
             <line x1={40} y1={CEIL_Y} x2={300} y2={CEIL_Y} stroke={hitCeiling ? C.warn : C.fg} strokeWidth={4} strokeLinecap="round" />
             <Label x={40} y={CEIL_Y - 8} size={13} anchor="start" weight={700} color={hitCeiling ? C.warn : C.fg}>
-              上限（いちばん大きなタイプ）
+              上限（いちばん大きなタイプ。図のサイズは例）
             </Label>
           </Show>
 
@@ -325,8 +325,8 @@ export default function ScaleOutVsUp({ step }: FigureProps) {
             <Alert x={W / 2 + SW / 2 + 14} y={SRV_Y + SH / 2 - 13} text="処理が追いつかない" />
           </Show>
 
-          {/* ロードバランサー */}
-          <Show on={lbShown} k={k}>
+          {/* ロードバランサー（矢印が縮み始めてから出す。縮む途中の矢印と文字が箱に重ならないように） */}
+          <Show on={lbShown} k={k} delay={0.15}>
             <rect x={W / 2 - LB_W / 2} y={LB_Y} width={LB_W} height={LB_H} rx={8} fill={outActive ? C.accentSoft : C.panel} stroke={outActive ? C.accent : C.line} strokeWidth={outActive ? 2.5 : 1.6} />
             <Label x={W / 2} y={LB_Y + LB_H / 2 + 5} size={13.5} weight={700}>
               ロードバランサー（振り分け）

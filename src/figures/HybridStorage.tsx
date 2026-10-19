@@ -1,12 +1,14 @@
-import { Box, C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, type FigureProps } from './kit'
 
 /**
  * AWS Storage Gateway の 3 種類（静的な図）。
  * 上に見出しの行「社内（オンプレミス）→ AWS Storage Gateway → AWS の保存先」（下の帯の 3 つの箱の列と位置をそろえる）。
  * その下に横長の帯を 3 本積む：① ファイルゲートウェイ ② ボリュームゲートウェイ ③ テープゲートウェイ。
- * 各帯は 1 行目に名前（太字）と「社内での見え方：…」のタグ、2 行目に「社内 → ゲートウェイ → AWS」の 3 つの箱と矢印、3 行目に説明。
+ * 各帯は 1 行目に名前（太字）と「社内での見え方：…」のタグ、その下に英語名、2 行目に「社内 → ゲートウェイ → AWS」の 3 つの箱と矢印、3 行目に説明。
  * ゲートウェイの列と AWS の列の間に 3 本の帯を貫く縦の点線（インターネット・VPN・AWS Direct Connect）。
- * 説明の文字は点線と重なる所があるので、帯の色のふちを付けて読めるようにしている
+ * 説明の文字は点線と重なる所があるので、帯の色のふちを付けて読めるようにしている。
+ * 375px のスマホでも読めるよう、幅は 560（kit の既定の最小幅と同じ）にして、箱の文字は 14・補足は 12 にしている。
+ * 英語名を名前の後ろに続けると ① のタグとぶつかるので、英語名は名前の下の行に置く
  */
 
 type Tone = 'accent' | 'info' | 'warn' | 'ok' | 'amber'
@@ -41,7 +43,7 @@ const GATEWAYS: Gateway[] = [
     boxes: [
       ['社内のサーバー', 'iSCSI'],
       ['ゲートウェイ'],
-      ['AWS に保存', 'EBS スナップショット'],
+      ['AWS に保存', 'S3（サービスが管理）'],
     ],
     desc: [
       'ディスク（iSCSI）のデータを AWS 側に保存・バックアップする',
@@ -69,11 +71,11 @@ const GATEWAYS: Gateway[] = [
 ]
 const NUMS = ['①', '②', '③']
 
-const W = 600
-const BAND_X = 12
-const BAND_R = W - 12
-const COL_W = 150
-const COL_X = [24, 225, 426]
+const W = 560
+const BAND_X = 10
+const BAND_R = W - 10
+const COL_W = 146
+const COL_X = [22, 207, 392]
 const colC = (i: number) => COL_X[i] + COL_W / 2
 /** ゲートウェイの列と AWS の列の間（縦の点線） */
 const NET_X = (COL_X[1] + COL_W + COL_X[2]) / 2
@@ -81,11 +83,14 @@ const NET_X = (COL_X[1] + COL_W + COL_X[2]) / 2
 const HEAD_Y = 24
 const BAND_TOP = 80
 const BAND_GAP = 12
-const BOX_Y = 42
+/** 帯の中の行の位置（帯の上端から） */
+const NAME_Y = 26
+const EN_Y = 44
+const BOX_Y = 54
 const BOX_H = 46
-const DESC_Y = 108
+const DESC_Y = BOX_Y + BOX_H + 20
 const DESC_PITCH = 18
-const bandH = (g: Gateway) => DESC_Y + (g.desc.length - 1) * DESC_PITCH + 14
+const bandH = (g: Gateway) => DESC_Y + (g.desc.length - 1) * DESC_PITCH + 12
 const BAND_Y = GATEWAYS.reduce<number[]>((ys, _, i) => [...ys, i === 0 ? BAND_TOP : ys[i - 1] + bandH(GATEWAYS[i - 1]) + BAND_GAP], [])
 const BANDS_BOTTOM = BAND_Y[GATEWAYS.length - 1] + bandH(GATEWAYS[GATEWAYS.length - 1])
 const FOOT_Y = BANDS_BOTTOM + 28
@@ -93,6 +98,11 @@ const H = FOOT_Y + 12
 
 const TAG_SIZE = 12.5
 const TAG_H = 22
+const BOX_SIZE = 14
+const BOX_SUB_SIZE = 12
+
+/** 帯の色ごとの矢印の先（kit に無い amber もあるので、この図の中で定義する） */
+const arrowId = (tone: Tone) => `hybrid-arrow-${tone}`
 
 /** 文字の幅の見積もり（全角＝1em、半角＝0.56em、大文字＝0.68em、空白＝0.3em） */
 function textWidth(s: string, size: number): number {
@@ -122,6 +132,32 @@ function BandBack({ g, i }: { g: Gateway; i: number }) {
   return <rect x={BAND_X} y={y} width={BAND_R - BAND_X} height={bandH(g)} rx={10} fill={C.panel} stroke={C.line} strokeWidth={1.5} />
 }
 
+/** 小さな箱（名前と補足）。ゲートウェイの箱は帯の色で強調する */
+function SmallBox({ x, y, label, sub, active, tone }: { x: number; y: number; label: string; sub?: string; active: boolean; tone: Tone }) {
+  return (
+    <g>
+      <rect
+        x={x}
+        y={y}
+        width={COL_W}
+        height={BOX_H}
+        rx={8}
+        fill={active ? C[`${tone}Soft` as const] : C.panel}
+        stroke={active ? C[tone] : C.line}
+        strokeWidth={active ? 3 : 1.5}
+      />
+      <Label x={x + COL_W / 2} y={sub ? y + 20 : y + BOX_H / 2 + 5} size={BOX_SIZE} weight={700}>
+        {label}
+      </Label>
+      {sub && (
+        <Label x={x + COL_W / 2} y={y + 36} size={BOX_SUB_SIZE} color={C.muted}>
+          {sub}
+        </Label>
+      )}
+    </g>
+  )
+}
+
 /** 帯の中身 */
 function Band({ g, i }: { g: Gateway; i: number }) {
   const y = BAND_Y[i]
@@ -133,20 +169,20 @@ function Band({ g, i }: { g: Gateway; i: number }) {
     <g>
       {/* 左端の色の帯（補助） */}
       <rect x={BAND_X + 3} y={y + 8} width={5} height={h - 16} rx={2.5} fill={C[g.tone]} />
-      {/* 1 行目：名前とタグ */}
-      <text x={COL_X[0]} y={y + 26} fontSize={15} fontWeight={700} fill={C.fg}>
+      {/* 1 行目：名前とタグ。その下に英語名 */}
+      <text x={COL_X[0]} y={y + NAME_Y} fontSize={15} fontWeight={700} fill={C.fg}>
         {NUMS[i]} {g.name}
-        <tspan fontSize={13} fontWeight={400} fill={C.muted}>
-          （{g.en}）
-        </tspan>
       </text>
+      <Label x={COL_X[0]} y={y + EN_Y} size={13} anchor="start" color={C.muted}>
+        {g.en}
+      </Label>
       <rect x={tagX} y={y + 10} width={tagW} height={TAG_H} rx={TAG_H / 2} fill={C[`${g.tone}Soft` as const]} stroke={C[g.tone]} strokeWidth={1.3} />
       <Label x={tagX + tagW / 2} y={y + 10 + 15.5} size={TAG_SIZE} weight={700}>
         {g.tag}
       </Label>
       {/* 2 行目：社内 → ゲートウェイ → AWS */}
       {g.boxes.map(([label, sub], j) => (
-        <Box key={label} x={COL_X[j]} y={by} w={COL_W} h={BOX_H} label={label} sub={sub} active={j === 1} tone={g.tone} fontSize={13} />
+        <SmallBox key={label} x={COL_X[j]} y={by} label={label} sub={sub} active={j === 1} tone={g.tone} />
       ))}
       {[0, 1].map((j) => (
         <line
@@ -157,7 +193,7 @@ function Band({ g, i }: { g: Gateway; i: number }) {
           y2={by + BOX_H / 2}
           stroke={C[g.tone]}
           strokeWidth={2.2}
-          markerEnd={`url(#arrow-${g.tone})`}
+          markerEnd={`url(#${arrowId(g.tone)})`}
         />
       ))}
       {/* 3 行目：説明 */}
@@ -180,6 +216,13 @@ export default function HybridStorage(_: FigureProps) {
         minWidth={0}
         title="AWS Storage Gateway の 3 種類：ファイルゲートウェイは共有フォルダのファイルを S3 のオブジェクトに、ボリュームゲートウェイはディスク（iSCSI）のデータを AWS に保存・バックアップ、テープゲートウェイは仮想テープを S3 に置いて Glacier へアーカイブする。社内のアプリを変えずに AWS のストレージを使う入口"
       >
+        <defs>
+          {[...new Set(GATEWAYS.map((g) => g.tone))].map((tone) => (
+            <marker key={tone} id={arrowId(tone)} viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
+              <path d="M0 0L10 5L0 10z" fill={C[tone]} />
+            </marker>
+          ))}
+        </defs>
         {/* 見出しの行（帯の 3 つの箱の列と位置をそろえる） */}
         <Label x={colC(0)} y={HEAD_Y} size={13} weight={700}>
           社内（オンプレミス）
@@ -195,11 +238,11 @@ export default function HybridStorage(_: FigureProps) {
             →
           </Label>
         ))}
-        {/* ゲートウェイの列の上の補足 */}
-        <Label x={colC(1)} y={HEAD_Y + 22} size={12} color={C.muted}>
+        {/* ゲートウェイの列の上の補足（右の「インターネット・VPN・…」とぶつからないよう、点線の左で右寄せ） */}
+        <Label x={NET_X - 9} y={HEAD_Y + 22} size={12} anchor="end" color={C.muted}>
           ふつうは社内に置く仮想マシン
         </Label>
-        <Label x={colC(1)} y={HEAD_Y + 38} size={12} color={C.muted}>
+        <Label x={NET_X - 9} y={HEAD_Y + 38} size={12} anchor="end" color={C.muted}>
           よく使うデータは手元にキャッシュ
         </Label>
 
@@ -208,7 +251,7 @@ export default function HybridStorage(_: FigureProps) {
           <BandBack key={g.name} g={g} i={i} />
         ))}
         {/* ゲートウェイの列と AWS の列の間を貫く縦の点線 */}
-        <line x1={NET_X} y1={HEAD_Y + 46} x2={NET_X} y2={BANDS_BOTTOM + 4} stroke={C.info} strokeWidth={2} strokeDasharray="5 5" />
+        <line x1={NET_X} y1={HEAD_Y + 12} x2={NET_X} y2={BANDS_BOTTOM + 4} stroke={C.info} strokeWidth={2} strokeDasharray="5 5" />
         {GATEWAYS.map((g, i) => (
           <Band key={g.name} g={g} i={i} />
         ))}

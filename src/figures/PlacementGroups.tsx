@@ -2,8 +2,9 @@ import { C, Label, Svg, type FigureProps } from './kit'
 
 /**
  * プレイスメントグループの 3 種類（静的な図）。3 つの区画を上から積む：
+ * ラックは縦長の箱（上に見出し帯）で、中のインスタンスは 1 列に縦に積む（実際のラックの棚のように）。
  * ① クラスター：1 つの AZ の中で、ネットワークの近い場所にまとめる。2 本のラックにインスタンスをぎっしり詰め、ラックのあいだを太い線（低遅延・高速なネットワーク）
- * ② パーティション：グループに分け、パーティションごとに別のラック。3 本のラック（パーティション 1〜3）に数台ずつ。ラックのあいだに区切りの線
+ * ② パーティション：グループに分け、パーティションごとに別のラック。3 本のラックの上に「パーティション 1〜3」の札、各ラックに 2 台。ラックのあいだに区切りの線
  * ③ 分散：1 台ずつ別のラック。4 本のラックに 1 台ずつ、右端に「…最大 7」
  * 各区画の右上に「1 つの AZ だけ」「複数の AZ 可」のチップ。区画は色に加えて見出しの文字（①②③と名前）で区別する。
  * スマホでも横にスクロールせずに見られる幅（560）
@@ -16,30 +17,37 @@ const X = 8
 const PW = W - X * 2
 const TOP = 8
 /** 凡例の高さ */
-const LEGEND_H = 30
+const LEGEND_H = 28
 /** 区画の見出し（名前＋一言）の高さ */
-const HEAD_H = 56
-const RACK_H = 100
+const HEAD_H = 54
+/** ラック（縦長の箱）の幅と高さ */
+const RACK_W = 66
+const RACK_H = 108
 /** ラックの見出し帯の高さ */
 const RACK_HEAD = 18
-const INST_W = 56
-const INST_H = 20
+/** ラックの上の札（パーティションの番号）の高さと、札とラックのすき間 */
+const TAG_H = 22
+const TAG_GAP = 6
+const INST_W = 48
+const INST_H = 18
 const LINE_H = 19
-const GAP = 12
+const GAP = 10
 
 interface Rack {
   /** ラックの見出し */
   title: string
-  /** インスタンスの並び（列 × 行） */
-  cols: number
+  /** ラックの上に付ける札（パーティションの番号） */
+  tag?: string
+  /** 縦に積むインスタンスの台数 */
   rows: number
+  /** インスタンスどうしのすき間（ぎっしり詰めるときは小さく） */
+  gapY: number
 }
 interface Section {
   name: string
   lead: string
   chip: string
   tone: Tone
-  rackW: number
   /** ラックのあいだの間隔 */
   rackGap: number
   racks: Rack[]
@@ -54,11 +62,10 @@ const SECTIONS: Section[] = [
     lead: '1 つの AZ の中で、ネットワークの近い場所にまとめる',
     chip: '1 つの AZ だけ',
     tone: 'accent',
-    rackW: 150,
-    rackGap: 100,
+    rackGap: 130,
     racks: [
-      { title: 'ラック', cols: 2, rows: 3 },
-      { title: 'ラック', cols: 2, rows: 3 },
+      { title: 'ラック', rows: 4, gapY: 3 },
+      { title: 'ラック', rows: 4, gapY: 3 },
     ],
     lines: [
       { text: '向いている：HPC、ノード間の通信が多い処理', bold: true },
@@ -70,12 +77,11 @@ const SECTIONS: Section[] = [
     lead: 'グループに分け、パーティションごとに別のラックに置く',
     chip: '複数の AZ 可',
     tone: 'info',
-    rackW: 140,
-    rackGap: 30,
+    rackGap: 74,
     racks: [
-      { title: 'パーティション 1', cols: 2, rows: 2 },
-      { title: 'パーティション 2', cols: 2, rows: 2 },
-      { title: 'パーティション 3', cols: 2, rows: 2 },
+      { title: 'ラック', tag: 'パーティション 1', rows: 2, gapY: 8 },
+      { title: 'ラック', tag: 'パーティション 2', rows: 2, gapY: 8 },
+      { title: 'ラック', tag: 'パーティション 3', rows: 2, gapY: 8 },
     ],
     lines: [
       { text: '区切りの線：パーティションどうしは電源・ネットワークを共有しない', muted: true },
@@ -88,13 +94,12 @@ const SECTIONS: Section[] = [
     lead: '1 台ずつ別のラックに置く',
     chip: '複数の AZ 可',
     tone: 'ok',
-    rackW: 100,
-    rackGap: 20,
+    rackGap: 34,
     racks: [
-      { title: 'ラック 1', cols: 1, rows: 1 },
-      { title: 'ラック 2', cols: 1, rows: 1 },
-      { title: 'ラック 3', cols: 1, rows: 1 },
-      { title: 'ラック 4', cols: 1, rows: 1 },
+      { title: 'ラック 1', rows: 1, gapY: 0 },
+      { title: 'ラック 2', rows: 1, gapY: 0 },
+      { title: 'ラック 3', rows: 1, gapY: 0 },
+      { title: 'ラック 4', rows: 1, gapY: 0 },
     ],
     more: '…最大 7',
     lines: [
@@ -104,7 +109,9 @@ const SECTIONS: Section[] = [
   },
 ]
 
-const sectionHeight = (s: Section) => HEAD_H + RACK_H + 12 + s.lines.length * LINE_H + 10
+/** ラックの上に札があれば、その分だけラックを下げる */
+const tagSpace = (s: Section) => (s.racks.some((r) => r.tag) ? TAG_H + TAG_GAP : 0)
+const sectionHeight = (s: Section) => HEAD_H + tagSpace(s) + RACK_H + 12 + s.lines.length * LINE_H + 10
 
 /** 各区画の上端 y */
 const SEC_Y: number[] = []
@@ -132,13 +139,11 @@ function Instance({ x, y, tone }: { x: number; y: number; tone: Tone }) {
   )
 }
 
-/** ラック（縦長の箱。上に見出し帯、中にインスタンス） */
-function RackBox({ x, y, w, rack, tone }: { x: number; y: number; w: number; rack: Rack; tone: Tone }) {
-  const gapX = 6
-  const gapY = 6
-  const gridW = rack.cols * INST_W + (rack.cols - 1) * gapX
-  const gridH = rack.rows * INST_H + (rack.rows - 1) * gapY
-  const x0 = x + (w - gridW) / 2
+/** ラック（縦長の箱。上に見出し帯、中にインスタンスを 1 列に縦に積む） */
+function RackBox({ x, y, rack, tone }: { x: number; y: number; rack: Rack; tone: Tone }) {
+  const w = RACK_W
+  const gridH = rack.rows * INST_H + (rack.rows - 1) * rack.gapY
+  const x0 = x + (w - INST_W) / 2
   const y0 = y + RACK_HEAD + (RACK_H - RACK_HEAD - gridH) / 2
   return (
     <g>
@@ -148,9 +153,22 @@ function RackBox({ x, y, w, rack, tone }: { x: number; y: number; w: number; rac
       <Label x={x + w / 2} y={y + 13} size={11.5} weight={700}>
         {rack.title}
       </Label>
-      {Array.from({ length: rack.rows }, (_, r) =>
-        Array.from({ length: rack.cols }, (_, c) => <Instance key={`${r}-${c}`} x={x0 + c * (INST_W + gapX)} y={y0 + r * (INST_H + gapY)} tone={tone} />),
-      )}
+      {Array.from({ length: rack.rows }, (_, r) => (
+        <Instance key={r} x={x0} y={y0 + r * (INST_H + rack.gapY)} tone={tone} />
+      ))}
+    </g>
+  )
+}
+
+/** ラックの上の札（パーティションの番号）。中心 x で置く */
+function RackTag({ cx, y, label, tone }: { cx: number; y: number; label: string; tone: Tone }) {
+  const w = Math.round(textWidth(label, 12.5)) + 16
+  return (
+    <g>
+      <rect x={cx - w / 2} y={y} width={w} height={TAG_H} rx={6} fill={C[`${tone}Soft` as const]} stroke={C[tone]} strokeWidth={1.5} />
+      <Label x={cx} y={y + 15.5} size={12.5} weight={700}>
+        {label}
+      </Label>
     </g>
   )
 }
@@ -160,11 +178,12 @@ function SectionPanel({ y, s }: { y: number; s: Section }) {
   const h = sectionHeight(s)
   const chipW = Math.round(textWidth(s.chip, 11.5)) + 18
   const chipX = X + PW - 12 - chipW
-  const racksW = s.racks.length * s.rackW + (s.racks.length - 1) * s.rackGap
+  const racksW = s.racks.length * RACK_W + (s.racks.length - 1) * s.rackGap
   const moreW = s.more ? Math.round(textWidth(s.more, 13)) + 10 : 0
   const rx0 = X + (PW - racksW - moreW) / 2
-  const ry = y + HEAD_H
-  const rackX = (i: number) => rx0 + i * (s.rackW + s.rackGap)
+  const tagY = y + HEAD_H
+  const ry = tagY + tagSpace(s)
+  const rackX = (i: number) => rx0 + i * (RACK_W + s.rackGap)
   const textY0 = ry + RACK_H + 12 + 14
   return (
     <g>
@@ -183,17 +202,20 @@ function SectionPanel({ y, s }: { y: number; s: Section }) {
       </Label>
       {/* ラック */}
       {s.racks.map((r, i) => (
-        <RackBox key={i} x={rackX(i)} y={ry} w={s.rackW} rack={r} tone={s.tone} />
+        <g key={i}>
+          {r.tag && <RackTag cx={rackX(i) + RACK_W / 2} y={tagY} label={r.tag} tone={s.tone} />}
+          <RackBox x={rackX(i)} y={ry} rack={r} tone={s.tone} />
+        </g>
       ))}
       {s.more && (
-        <Label x={rackX(s.racks.length - 1) + s.rackW + 8} y={ry + RACK_H / 2 + 5} size={13} weight={700} anchor="start" color={C.muted}>
+        <Label x={rackX(s.racks.length - 1) + RACK_W + 8} y={ry + RACK_H / 2 + 5} size={13} weight={700} anchor="start" color={C.muted}>
           {s.more}
         </Label>
       )}
       {/* クラスター：ラックのあいだの太い線 */}
       {s.tone === 'accent' &&
         s.racks.slice(1).map((_, i) => {
-          const x1 = rackX(i) + s.rackW
+          const x1 = rackX(i) + RACK_W
           const x2 = rackX(i + 1)
           const cx = (x1 + x2) / 2
           const ly = ry + RACK_H / 2 + 12
@@ -212,8 +234,8 @@ function SectionPanel({ y, s }: { y: number; s: Section }) {
       {/* パーティション：ラックのあいだの区切りの線 */}
       {s.tone === 'info' &&
         s.racks.slice(1).map((_, i) => {
-          const cx = (rackX(i) + s.rackW + rackX(i + 1)) / 2
-          return <line key={i} x1={cx} y1={ry - 4} x2={cx} y2={ry + RACK_H + 4} stroke={C.info} strokeWidth={2} strokeDasharray="5 4" />
+          const cx = (rackX(i) + RACK_W + rackX(i + 1)) / 2
+          return <line key={i} x1={cx} y1={tagY - 2} x2={cx} y2={ry + RACK_H + 4} stroke={C.info} strokeWidth={2} strokeDasharray="5 4" />
         })}
       {/* 説明の行 */}
       {s.lines.map((l, i) => (

@@ -199,7 +199,16 @@ export default function PurchaseMix(_: FigureProps) {
             { t: 'Auto Scaling で増減', size: 12.5, bold: false },
           ]}
         />
-        <LayerLabel cx={x(3)} cy={y(BASE + BATCH.h / 2)} w={74} lines={[{ t: '③ スポット', size: 13 }]} />
+        {/* かたまりの幅（約 82）に収まるよう 2 行で「スポットインスタンス」と書く */}
+        <LayerLabel
+          cx={x(3)}
+          cy={y(BASE + BATCH.h / 2)}
+          w={80}
+          lines={[
+            { t: '③ スポット', size: 13 },
+            { t: 'インスタンス', size: 13 },
+          ]}
+        />
         <Label x={x(3)} y={y(BASE + BATCH.h) - 8} size={12.5} weight={700}>
           夜間のバッチ
         </Label>

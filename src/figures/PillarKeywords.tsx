@@ -2,9 +2,9 @@ import { C, Label, Svg, type FigureProps } from './kit'
 
 /**
  * 問題文のキーワードから Well-Architected の柱を引く対応表（静的な図）。
- * 上に見出しの行「問題文にこの言葉 → この柱」。その下に 6 つの柱を横長のバーで上から積む。
+ * 上に見出しの行「問題文にこの言葉 → この柱」（左はチップの形、右は柱のバーを小さくした形）。その下に 6 つの柱を横長のバーで上から積む。
  * 各バーは左端に柱ごとの色の帯、左上に番号と名前（太字）、その下にキーワードのチップ（角の丸い小さな四角）を折り返して並べる。
- * ②〜⑤ は名前の後ろに SAA の 4 分野との対応のタグ（「SAA：セキュア」など）を付ける。
+ * ②〜⑤ は名前の後ろに SAA の 4 分野との対応のタグ（「SAA：セキュア」など。375px でも読める 14）を付ける。
  * 柱の区別は色の帯だけでなく番号と名前の文字で示す。スマホでも横にスクロールせずに見られる幅（560）にする
  */
 
@@ -55,14 +55,14 @@ const PILLARS: Pillar[] = [
   },
 ]
 
-/** 帯の色と、チップの塗り（muted には薄い色が無いので panel） */
+/** 帯の色と、チップの塗り（muted には薄い色が無いので bg。バーの地 panel と同じ色にすると枠線だけに見える） */
 const TONE = {
   accent: { line: C.accent, soft: C.accentSoft },
   info: { line: C.info, soft: C.infoSoft },
   warn: { line: C.warn, soft: C.warnSoft },
   ok: { line: C.ok, soft: C.okSoft },
   amber: { line: C.amber, soft: C.amberSoft },
-  muted: { line: C.muted, soft: C.panel },
+  muted: { line: C.muted, soft: C.bg },
 } as const
 
 /** 文字の幅の見積もり（全角＝1em、半角＝0.56em、大文字＝0.68em、空白＝0.3em） */
@@ -131,7 +131,8 @@ function Heading() {
   const chipW = Math.ceil(textWidth(chipText, 14)) + 22
   const arrowW = 34
   const pillarText = 'この柱'
-  const pillarW = Math.ceil(textWidth(pillarText, 17)) + 14
+  /** 柱のバーを小さくした形：左の余白 8・帯 5・間 7・文字・右の余白 10 */
+  const pillarW = 8 + 5 + 7 + Math.ceil(textWidth(pillarText, 17)) + 10
   const total = chipW + 10 + arrowW + 10 + pillarW
   const x0 = (W - total) / 2
   const y = 10
@@ -139,14 +140,15 @@ function Heading() {
   const pillarX = arrowX + arrowW + 10
   return (
     <g>
-      <rect x={x0} y={y} width={chipW} height={28} rx={8} fill={C.panel} stroke={C.line} strokeWidth={1.5} />
+      <rect x={x0} y={y} width={chipW} height={28} rx={8} fill={C.bg} stroke={C.line} strokeWidth={1.5} />
       <Label x={x0 + chipW / 2} y={y + 19} size={14} weight={700}>
         {chipText}
       </Label>
       <line x1={arrowX} y1={y + 14} x2={arrowX + arrowW - 2} y2={y + 14} stroke={C.fg} strokeWidth={2.5} markerEnd="url(#arrow)" />
-      {/* 柱の見出しの形（左端の帯＋太字） */}
-      <rect x={pillarX} y={y + 3} width={5} height={22} rx={2.5} fill={C.fg} />
-      <Label x={pillarX + 12} y={y + 20} size={17} weight={700} anchor="start">
+      {/* 柱のバーを小さくした形（角丸の四角＋左端の帯＋太字） */}
+      <rect x={pillarX} y={y} width={pillarW} height={28} rx={8} fill={C.panel} stroke={C.line} strokeWidth={1.5} />
+      <rect x={pillarX + 8} y={y + 6} width={5} height={16} rx={2.5} fill={C.fg} />
+      <Label x={pillarX + 20} y={y + 20} size={17} weight={700} anchor="start">
         {pillarText}
       </Label>
     </g>
@@ -155,11 +157,11 @@ function Heading() {
 
 /** SAA の分野のタグ（名前の後ろ） */
 function SaaTag({ x, y, text, tone }: { x: number; y: number; text: string; tone: Tone }) {
-  const w = Math.ceil(textWidth(text, 12.5)) + 16
+  const w = Math.ceil(textWidth(text, 14)) + 18
   return (
     <g>
-      <rect x={x} y={y} width={w} height={22} rx={11} fill={C.bg} stroke={TONE[tone].line} strokeWidth={1.5} />
-      <Label x={x + w / 2} y={y + 15.5} size={12.5} weight={700}>
+      <rect x={x} y={y} width={w} height={24} rx={12} fill={C.bg} stroke={TONE[tone].line} strokeWidth={1.5} />
+      <Label x={x + w / 2} y={y + 17} size={14} weight={700}>
         {text}
       </Label>
     </g>
@@ -186,7 +188,7 @@ function Bar({ i, p }: { i: number; p: Pillar }) {
       <Label x={NAME_X} y={y + 27} size={NAME_SIZE} weight={700} anchor="start">
         {p.name}
       </Label>
-      {p.saa && <SaaTag x={NAME_X + nameW + 10} y={y + 10} text={p.saa} tone={p.tone} />}
+      {p.saa && <SaaTag x={NAME_X + nameW + 10} y={y + 9} text={p.saa} tone={p.tone} />}
       {/* キーワードのチップ */}
       {chips.map((c) => {
         const cy = y + BAR_HEAD + c.row * ROW_PITCH

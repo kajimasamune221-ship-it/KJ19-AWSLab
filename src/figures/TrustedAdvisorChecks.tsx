@@ -2,9 +2,10 @@ import { C, Label, Svg, type FigureProps } from './kit'
 
 /**
  * AWS Trusted Advisor の 6 つのカテゴリ（静的な図）。
- * 見出しの下に判定の凡例（赤 ×＝対応を推奨・黄 ！＝調査を推奨・緑 ✓＝問題なし。色に加えて記号と文字）。
+ * 見出しの下に判定の凡例（赤 ×＝対応を推奨・黄 ！＝調査を推奨・緑 ✓＝問題なし。色に加えて記号と文字）を小さな枠に入れる。
  * その下に 6 本の横長のバーを積む。各バーは 1 行目に小さなアイコン（お金・メーター・鍵・盾・目盛り・歯車）とカテゴリ名、
  * 右端にベーシックで使える範囲のチップ（文字）。2 行目にチェックの例。
+ * バー・アイコン・チップは判定の 3 色（赤・黄・緑）を使わず、すべて同じ青にする（カテゴリの色が判定に見えないように）。
  * いちばん下に、すべてのチェックを使えるプランの注記。スマホでも横にスクロールせずに見られる幅（560）にする
  */
 
@@ -30,24 +31,19 @@ interface Category {
   examples: string[]
   /** ベーシックで使える範囲のチップ */
   chip?: string
-  color: string
-  soft: string
 }
 
+/** カテゴリの目印の色。判定の 3 色（赤・黄・緑）と取り違えないよう、どのカテゴリも同じ青にする */
+const CAT_COLOR = C.info
+const CAT_SOFT = C.infoSoft
+
 const CATEGORIES: Category[] = [
-  { name: 'コスト最適化', icon: 'money', examples: ['使用率の低い EC2 インスタンス、関連付けられていない Elastic IP アドレス'], color: C.amber, soft: C.amberSoft },
-  { name: 'パフォーマンス', icon: 'meter', examples: ['使用率が高すぎる EC2 インスタンス'], color: C.info, soft: C.infoSoft },
-  {
-    name: 'セキュリティ',
-    icon: 'key',
-    examples: ['特定のポートを 0.0.0.0/0 に開いたセキュリティグループ', 'ルートユーザーの MFA が無効'],
-    chip: 'ベーシックでは一部',
-    color: C.warn,
-    soft: C.warnSoft,
-  },
-  { name: '耐障害性', icon: 'shield', examples: ['EBS のスナップショットが無い・古い', 'RDS がマルチ AZ 配置でない'], chip: 'ベーシックでは一部', color: C.ok, soft: C.okSoft },
-  { name: 'サービスの制限', icon: 'gauge', examples: ['使用量がサービスクォータ（上限）に近づいている'], chip: 'ベーシックでもすべて', color: C.accent, soft: C.accentSoft },
-  { name: '運用上の優秀性', icon: 'gear', examples: ['ログの記録が有効になっていないリソース'], color: C.muted, soft: C.panel },
+  { name: 'コスト最適化', icon: 'money', examples: ['使用率の低い EC2 インスタンス、関連付けられていない Elastic IP アドレス'] },
+  { name: 'パフォーマンス', icon: 'meter', examples: ['使用率が高すぎる EC2 インスタンス'] },
+  { name: 'セキュリティ', icon: 'key', examples: ['特定のポートを 0.0.0.0/0 に開いたセキュリティグループ', 'ルートユーザーの MFA が無効'], chip: 'ベーシックでは一部' },
+  { name: '耐障害性', icon: 'shield', examples: ['EBS のスナップショットが無い・古い', 'RDS がマルチ AZ 配置でない'], chip: 'ベーシックでは一部' },
+  { name: 'サービスの制限', icon: 'gauge', examples: ['使用量がサービスクォータ（上限）に近づいている'], chip: 'ベーシックでもすべて' },
+  { name: '運用上の優秀性', icon: 'gear', examples: ['ログの記録が有効になっていないリソース'] },
 ]
 
 const W = 560
@@ -55,8 +51,10 @@ const X0 = 10
 const X1 = W - X0
 const PAD = 14
 const TITLE_Y = 24
-const LEGEND_Y = 52
-const BARS_Y = 70
+/** 判定の凡例の枠（上端・高さ）と文字の基線 */
+const LEGEND_BOX = { y: 36, h: 30 }
+const LEGEND_Y = LEGEND_BOX.y + 20
+const BARS_Y = LEGEND_BOX.y + LEGEND_BOX.h + 10
 const GAP = 8
 const NAME_SIZE = 16
 const EX_SIZE = 13
@@ -82,15 +80,15 @@ function Verdict({ cx, cy, mark, color, soft }: { cx: number; cy: number; mark: 
   )
 }
 
-/** 凡例の 1 行：判定の丸と文字を左から並べる */
+/** 凡例の 1 行：判定の丸と文字を左から並べ、小さな枠に入れる（下のバーのカテゴリと分けて読めるように） */
 function Legend() {
   const items = [
     { mark: '×', text: '赤＝対応を推奨', color: C.warn, soft: C.warnSoft },
     { mark: '！', text: '黄＝調査を推奨', color: C.amber, soft: C.amberSoft },
     { mark: '✓', text: '緑＝問題なし', color: C.ok, soft: C.okSoft },
   ]
-  let x = X0
-  const head = '判定：'
+  let x = X0 + 10
+  const head = 'チェック結果：'
   const nodes = [
     <Label key="head" x={x} y={LEGEND_Y} size={13} anchor="start" weight={700}>
       {head}
@@ -105,9 +103,14 @@ function Legend() {
         {it.text}
       </Label>,
     )
-    x += Math.ceil(textWidth(it.text, 13)) + 18
+    x += Math.ceil(textWidth(it.text, 13)) + (i < items.length - 1 ? 18 : 0)
   })
-  return <g>{nodes}</g>
+  return (
+    <g>
+      <rect x={X0} y={LEGEND_BOX.y} width={x + 10 - X0} height={LEGEND_BOX.h} rx={8} fill={C.bg} stroke={C.line} strokeWidth={1.2} />
+      {nodes}
+    </g>
+  )
 }
 
 /** カテゴリのアイコン（簡単な形。公式アイコンは使わない） */
@@ -189,14 +192,14 @@ function Bar({ c, y }: { c: Category; y: number }) {
   return (
     <g>
       <rect x={X0} y={y} width={X1 - X0} height={h} rx={10} fill={C.panel} stroke={C.line} strokeWidth={1.5} />
-      {/* カテゴリごとの色の帯 */}
-      <rect x={X0 + 6} y={y + 8} width={5} height={h - 16} rx={2.5} fill={c.color} />
-      <circle cx={ICON_CX} cy={y + 22} r={15} fill={C.bg} stroke={c.color} strokeWidth={1.5} />
-      <CategoryIcon icon={c.icon} cx={ICON_CX} cy={y + 22} color={c.color} />
+      {/* カテゴリの帯（判定の色ではない。どのカテゴリも同じ色） */}
+      <rect x={X0 + 6} y={y + 8} width={5} height={h - 16} rx={2.5} fill={CAT_COLOR} />
+      <circle cx={ICON_CX} cy={y + 22} r={15} fill={C.bg} stroke={CAT_COLOR} strokeWidth={1.5} />
+      <CategoryIcon icon={c.icon} cx={ICON_CX} cy={y + 22} color={CAT_COLOR} />
       <Label x={NAME_X} y={y + 28} size={NAME_SIZE} weight={700} anchor="start">
         {c.name}
       </Label>
-      {c.chip && <Chip right={X1 - PAD} cy={y + 22} text={c.chip} color={c.color} soft={c.soft} />}
+      {c.chip && <Chip right={X1 - PAD} cy={y + 22} text={c.chip} color={CAT_COLOR} soft={CAT_SOFT} />}
       {c.examples.map((e, i) => (
         <Label key={i} x={NAME_X} y={y + 40 + (i + 1) * EX_LH - 4} size={EX_SIZE} anchor="start">
           {i === 0 ? `例：${e}` : `　　${e}`}
@@ -213,7 +216,7 @@ export default function TrustedAdvisorChecks(_: FigureProps) {
       <Svg
         w={W}
         h={H}
-        title="AWS Trusted Advisor の 6 つのカテゴリ（コスト最適化・パフォーマンス・セキュリティ・耐障害性・サービスの制限・運用上の優秀性）とチェックの例。判定は赤 ×＝対応を推奨・黄 ！＝調査を推奨・緑 ✓＝問題なし。サービスの制限はベーシックでもすべて、セキュリティと耐障害性はベーシックでは一部。すべてのチェックは Business Support+・Enterprise Support・Unified Operations で使える"
+        title="AWS Trusted Advisor の 6 つのカテゴリ（コスト最適化・パフォーマンス・セキュリティ・耐障害性・サービスの制限・運用上の優秀性）とチェックの例。チェック結果は赤 ×＝対応を推奨・黄 ！＝調査を推奨・緑 ✓＝問題なし。サービスの制限はベーシックでもすべて、セキュリティと耐障害性はベーシックでは一部。すべてのチェックは Business Support+・Enterprise Support・Unified Operations で使える"
         minWidth={0}
       >
         <Label x={X0} y={TITLE_Y} size={16} weight={700} anchor="start">

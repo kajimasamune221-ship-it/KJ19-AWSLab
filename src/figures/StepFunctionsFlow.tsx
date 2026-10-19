@@ -5,14 +5,14 @@ import { C, Label, Svg, type FigureProps } from './kit'
  * AWS Step Functions のステートマシン（6コマ）。上から下への流れ図：
  * 開始 → 在庫の確認（Lambda）→ ひし形「在庫あり？」→ はい：支払い（Lambda）→ 発送（Lambda）→ 成功。
  * ひし形の「いいえ」は右の小さな箱「入荷待ちの連絡」へ。支払いの箱には、自分に戻る輪の矢印（Retry）と、
- * 右の小さな箱「注文の取り消し」へ向かう点線（Catch）。主の流れは実線、例外の流れは点線。
+ * 右の小さな箱「注文の取り消し」へ向かう点線（Catch）。順番・分岐・再試行は実線、Catch（失敗したときの行き先）だけ点線。
  * 注文の札「注文 #1024」が、今のステップの左に付いて進む。
  * 0 全体を薄く出す → 1 在庫の確認 → 支払いへ札が進む（結果を渡す）→ 2 「いいえ」の枝（注文 #1025：在庫なし）
- * → 3 支払いがエラー：Retry（1 回目・2 回目の時計）→ 4 失敗：Catch で取り消しへ（実行の履歴の表）→ 5 まとめ（順番・分岐・再試行・エラー処理）
- * 各箱の状態は色に加えて「成功」「失敗」「再試行中」の文字で示す。幅 600（スマホでは縮小して横にスクロールしない）
+ * → 3 支払いがエラー：Retry（輪の矢印の上に 1 回目・2 回目の時計。右に時計の見方）→ 4 失敗：Catch で取り消しへ（実行の履歴の表）→ 5 まとめ（順番・分岐・再試行・エラー処理）
+ * 各箱の状態は色に加えて「成功」「失敗」「再試行中」の文字で示す。幅 560（スマホでは縮小して横にスクロールしない。ほかの図と同じ倍率）
  */
 
-const W = 600
+const W = 560
 /** 札（注文 #1024）の列のまん中 */
 const TK_X = 50
 /** 主の流れの箱 */
@@ -20,8 +20,8 @@ const MX = 100
 const MW = 180
 const MCX = MX + MW / 2
 /** 右の列（例外の箱・注記・履歴） */
-const RX = 320
-const RW = 200
+const RX = 314
+const RW = 196
 
 const START = { y: 34, h: 30 }
 const INV = { y: 88, h: 50 }
@@ -30,13 +30,20 @@ const PAY = { y: 258, h: 50 }
 const SHIP = { y: 340, h: 50 }
 const END = { y: 420, h: 30 }
 const WAIT = { x: RX, y: 200, w: RW, h: 44 }
-const CANCEL = { x: RX, y: 330, w: RW, h: 44 }
+/** 状態の札（右上）と補足（下）が重ならない高さ（補足が長く、札の下まで伸びるため） */
+const CANCEL = { x: RX, y: 334, w: RW, h: 48 }
 /** Retry の輪（支払いの箱の右上） */
-const LOOP = { outX: 296, topY: 240, inX: 246 }
-/** Catch の点線の折れ目 */
-const CATCH = { x: 270, y: 352 }
-const HIST = { x: RX, y: 390, w: W - RX - 10, h: 82 }
-const CAPTION_Y = 490
+const LOOP = { outX: 300, topY: 238, inX: 240 }
+/** 「いいえ」の枝が下へ折れる x（輪の右の辺より左。縦の区間は輪より上で終わる） */
+const NO_X = 296
+/** コマ 4 の時計：輪の上の辺に乗せる（矢印は右から左へ進むので、右が 1 回目・左が 2 回目） */
+const CLOCK1 = { x: LOOP.outX - 14, y: LOOP.topY, r: 7 }
+const CLOCK2 = { x: LOOP.inX + 16, y: LOOP.topY, r: 9 }
+/** Catch の点線：支払いの箱の右の辺（下寄り）から出て、主の列と右の列のあいだを下り、取り消しの箱へ
+ *  （箱の下から出すと、すぐ下の「発送」の箱の中を通ってしまうため） */
+const CATCH = { fromY: PAY.y + 40, x: 292, y: CANCEL.y + 24 }
+const HIST = { x: RX, y: 392, w: W - RX - 10, h: 82 }
+const CAPTION_Y = 492
 const H = CAPTION_Y + 12
 
 const LAST = 5
@@ -66,7 +73,7 @@ const FRAMES: Frame[] = [
   { tokenA: 2, inv: '成功', pay: '実行中', hi: 'pass', caption: 'ステートマシンが順番を管理し、前のステップの結果を次のステップへ渡す' },
   { tokenA: 2, tokenADim: true, tokenB: true, inv: '成功', wait: '実行中', hi: 'no', caption: '結果（在庫なし）を見て、Choice が進む先を切り替える' },
   { tokenA: 2, inv: '成功', pay: '再試行中', payNote: '一時的なエラー（応答なし）', hi: 'retry', caption: '一時的なエラーは、間隔を広げながら自動で再試行する（指数バックオフ）' },
-  { tokenA: 2, tokenANote: '失敗', inv: '成功', pay: '失敗', payNote: '3 回再試行しても失敗', cancel: '実行中', hi: 'catch', caption: '再試行しても失敗 → Catch で決めたステップへ。履歴でどこで失敗したか分かる' },
+  { tokenA: 2, tokenANote: '失敗', inv: '成功', pay: '失敗', payNote: '3 回再試行しても失敗', cancel: '成功', hi: 'catch', caption: '再試行しても失敗 → Catch で決めたステップへ。履歴でどこで失敗したか分かる' },
   { tokenA: 4, inv: '成功', pay: '成功', ship: '成功', hi: 'all', caption: '各 Lambda 関数は自分の仕事だけを書けばよい（流れの制御は Step Functions）' },
 ]
 
@@ -281,8 +288,9 @@ export default function StepFunctionsFlow({ step }: FigureProps) {
         <Label x={10} y={20} size={13.5} weight={700} anchor="start">
           ステートマシン（手順の定義）
         </Label>
+        {/* 「いいえ」の枝（Choice）と Retry の輪も実線なので、点線は Catch だけと書く */}
         <Label x={W - 10} y={20} size={12} anchor="end" color={C.muted}>
-          実線＝主の流れ／点線＝例外の流れ
+          実線＝順番・分岐・再試行／点線＝Catch（失敗したとき）
         </Label>
 
         <motion.g initial={false} animate={{ opacity: faint ? 0.5 : 1 }} transition={{ duration: 0.4 * k }}>
@@ -318,7 +326,7 @@ export default function StepFunctionsFlow({ step }: FigureProps) {
 
           {/* いいえ → 入荷待ちの連絡（折れ線） */}
           <polyline
-            points={`${diaRight + 2},${DIA.cy} 300,${DIA.cy} 300,${WAIT.y + 22} ${WAIT.x - 3},${WAIT.y + 22}`}
+            points={`${diaRight + 2},${DIA.cy} ${NO_X},${DIA.cy} ${NO_X},${WAIT.y + 22} ${WAIT.x - 3},${WAIT.y + 22}`}
             fill="none"
             stroke={noColor}
             strokeWidth={f.hi === 'no' ? 3 : 1.8}
@@ -349,14 +357,14 @@ export default function StepFunctionsFlow({ step }: FigureProps) {
 
           {/* Catch：注文の取り消しへ（点線） */}
           <polyline
-            points={`${CATCH.x},${PAY.y + PAY.h + 2} ${CATCH.x},${CATCH.y} ${CANCEL.x - 3},${CATCH.y}`}
+            points={`${MX + MW},${CATCH.fromY} ${CATCH.x},${CATCH.fromY} ${CATCH.x},${CATCH.y} ${CANCEL.x - 3},${CATCH.y}`}
             fill="none"
             stroke={catchColor}
             strokeWidth={f.hi === 'catch' ? 3 : 1.8}
             strokeDasharray="6 5"
             markerEnd={`url(#${f.hi === 'catch' ? 'arrow-warn' : 'arrow'})`}
           />
-          <Label x={CATCH.x + 8} y={CATCH.y - 6} size={13} weight={700} anchor="start" color={f.hi === 'catch' ? C.warn : C.fg}>
+          <Label x={CATCH.x + 6} y={CANCEL.y - 8} size={13} weight={700} anchor="start" color={f.hi === 'catch' ? C.warn : C.fg}>
             Catch
           </Label>
           <Step x={CANCEL.x} y={CANCEL.y} w={CANCEL.w} h={CANCEL.h} title="注文の取り消し" sub="再試行しても失敗したとき" status={f.cancel} k={k} />
@@ -368,15 +376,19 @@ export default function StepFunctionsFlow({ step }: FigureProps) {
           <Pill y={END.y} h={END.h} text="成功" active={f.hi === 'all'} tone="ok" />
         </motion.g>
 
-        {/* ---------- コマ 4：再試行の時計（間隔が広がる） ---------- */}
+        {/* ---------- コマ 4：再試行の時計（間隔が広がる） ----------
+            時計は輪の矢印の上の辺に置く（矢印の向きの順に 1 回目→2 回目で、だんだん大きく）。
+            右の列には同じ大きさの時計で、どちらが何回目かの見方を添える */}
         {f.hi === 'retry' && (
           <motion.g key="clocks" initial={{ opacity: k ? 0 : 1 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 * k, delay: 0.6 * k }}>
-            <Clock x={RX + 10} y={PAY.y + 44} r={7} color={C.amber} />
-            <Label x={RX + 24} y={PAY.y + 48.5} size={12.5} anchor="start" weight={700}>
+            <Clock x={CLOCK1.x} y={CLOCK1.y} r={CLOCK1.r} color={C.amber} />
+            <Clock x={CLOCK2.x} y={CLOCK2.y} r={CLOCK2.r} color={C.amber} />
+            <Clock x={RX + 8} y={PAY.y + 44} r={CLOCK1.r} color={C.amber} />
+            <Label x={RX + 20} y={PAY.y + 48.5} size={12.5} anchor="start" weight={700}>
               1 回目：少し待つ
             </Label>
-            <Clock x={RX + 144} y={PAY.y + 44} r={9} color={C.amber} />
-            <Label x={RX + 160} y={PAY.y + 48.5} size={12.5} anchor="start" weight={700}>
+            <Clock x={RX + 128} y={PAY.y + 44} r={CLOCK2.r} color={C.amber} />
+            <Label x={RX + 142} y={PAY.y + 48.5} size={12.5} anchor="start" weight={700}>
               2 回目：2 倍待つ
             </Label>
           </motion.g>

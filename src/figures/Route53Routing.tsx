@@ -23,6 +23,8 @@ const USER_Y = 10
 const USER1_X = 110
 const USER2_X = 330
 const USER_ARROW_Y1 = USER_Y + 62
+/** 吹き出しと補足文の左端（人の x から右へ。名前「利用者」と補足文がつながって読めないよう間をあける） */
+const BUBBLE_DX = 30
 
 // ---- Amazon Route 53（電話帳） ----
 const R53 = { x: 80, y: 118, w: 400, h: 86 }
@@ -222,7 +224,7 @@ const NOTES: [string, string][] = [
 /** まとめの表（コマ 5） */
 const TABLE: [string, string][] = [
   ['加重', '割合（重み。例：90 対 10）'],
-  ['レイテンシー', '遅延（利用者に近いリージョン）'],
+  ['レイテンシー', '遅延（応答が速いリージョン）'],
   ['フェイルオーバー', '正常かどうか（ヘルスチェック）'],
 ]
 
@@ -268,7 +270,7 @@ export default function Route53Routing({ step }: FigureProps) {
       >
         {/* ---------- 利用者 ---------- */}
         <Person x={USER1_X} y={USER_Y} label={s === 2 ? '日本の利用者' : '利用者'} on={s === 0 || s === 2} />
-        <Bubble x={USER1_X + 22} cy={USER_Y + 20} text="www.example.com は？" on={s === 0 || s === 2} />
+        <Bubble x={USER1_X + BUBBLE_DX} cy={USER_Y + 20} text="www.example.com は？" on={s === 0 || s === 2} />
         <line
           x1={USER1_X}
           y1={USER_ARROW_Y1}
@@ -281,12 +283,12 @@ export default function Route53Routing({ step }: FigureProps) {
         {s === 2 && (
           <Fade show k={k}>
             <Person x={USER2_X} y={USER_Y} label="アメリカの利用者" on />
-            <Bubble x={USER2_X + 22} cy={USER_Y + 20} text="www.example.com は？" on />
+            <Bubble x={USER2_X + BUBBLE_DX} cy={USER_Y + 20} text="www.example.com は？" on />
             <line x1={USER2_X} y1={USER_ARROW_Y1} x2={USER2_X} y2={R53.y - 3} stroke={C.accent} strokeWidth={3} markerEnd="url(#arrow-accent)" />
           </Fade>
         )}
         {s !== 2 && (
-          <Label x={USER1_X + 22} y={USER_Y + 56} size={12.5} anchor="start" color={C.muted}>
+          <Label x={USER1_X + BUBBLE_DX} y={USER_Y + 56} size={12.5} anchor="start" color={C.muted}>
             {s === 1 ? '同じ名前を 10 回問い合わせる' : '名前（ドメイン名）を問い合わせる'}
           </Label>
         )}

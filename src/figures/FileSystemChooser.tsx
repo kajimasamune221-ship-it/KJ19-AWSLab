@@ -18,7 +18,7 @@ const BW = W - X * 2
 const TIP = 16
 /** 質問の 1 行の高さと上下の余白 */
 const Q_LINE = 19
-const Q_PAD = 11
+const Q_PAD = 9
 /** 「いいえ ↓」の縦の矢印の x */
 const NO_X = 40
 /** 「はい」の文字の中心 x と、答えの箱の左端 */
@@ -29,9 +29,9 @@ const ANS_W = W - X - ANS_X
 const ANS_H = 76
 /** バー → 答えの行 ／ 答えの行 → 次のバー のすき間 */
 const GAP_A = 10
-const GAP_B = 18
+const GAP_B = 12
 /** 「ここから Linux から使う」の見出しの高さ */
-const HEAD_H = 30
+const HEAD_H = 28
 const TOP = 8
 
 interface Q {
@@ -91,10 +91,10 @@ const Q_Y: number[] = []
 const LAST = QUESTIONS.length - 1
 const Q4_END = Q_Y[LAST] + qHeight(QUESTIONS[LAST])
 /** 最後の「いいえ」→ EFS の箱（横幅いっぱい） */
-const EFS_Y = Q4_END + GAP_A + ANS_H + 50
-const EFS_H = 96
-const NOTE_Y = EFS_Y + EFS_H + 26
-const H = NOTE_Y + 36
+const EFS_Y = Q4_END + GAP_A + ANS_H + 46
+const EFS_H = 94
+const NOTE_Y = EFS_Y + EFS_H + 24
+const H = NOTE_Y + 28
 
 /** 文字のおおよその幅（全角＝文字の大きさ、半角＝0.58 倍） */
 const textWidth = (s: string, size: number) => [...s].reduce((a, ch) => a + (ch.charCodeAt(0) > 0x2e7f ? size : size * 0.58), 0)
@@ -211,16 +211,28 @@ export default function FileSystemChooser(_: FigureProps) {
               {q.heading && (
                 <g>
                   <line x1={NO_X + 70} y1={Q_TOP[i] + 14} x2={X + BW} y2={Q_TOP[i] + 14} stroke={C.line} strokeWidth={1} strokeDasharray="4 4" />
-                  <Label x={NO_X + 22} y={Q_TOP[i] + 18} size={13} weight={700} anchor="start" color={C.info}>
+                  {/* 点線が文字を横切らないよう、文字のまわりを背景の色でふちどる */}
+                  <text
+                    x={NO_X + 22}
+                    y={Q_TOP[i] + 18}
+                    fontSize={13}
+                    fontWeight={700}
+                    fill={C.info}
+                    stroke={C.bg}
+                    strokeWidth={8}
+                    strokeLinejoin="round"
+                    paintOrder="stroke"
+                  >
                     {q.heading}
-                  </Label>
+                  </text>
                 </g>
               )}
               <QBar y={y} q={q} />
               <Yes y={ansY + 21} />
               <AnswerBox x={ANS_X} y={ansY} w={ANS_W} h={ANS_H} a={q.answer} />
               {i < LAST ? (
-                <No y1={y + qh + 2} y2={nextTop - 3} />
+                // 次の質問に見出しがあるときも、矢印は見出しの左を通して次のバーの直前まで伸ばす（文字の位置はほかの「いいえ」とそろえる）
+                <No y1={y + qh + 2} y2={Q_Y[i + 1] - 3} textY={(y + qh + 2 + nextTop - 3) / 2} />
               ) : (
                 // 最後の「いいえ」の文字は、答えの箱と EFS の箱のあいだに置く
                 <No y1={y + qh + 2} y2={nextTop - 3} textY={(ansY + ANS_H + nextTop) / 2} lines={['いいえ（ふつうの共有）', 'Web のコンテンツ・ホームディレクトリ・コンテナの共有']} />

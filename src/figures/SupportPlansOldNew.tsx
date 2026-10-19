@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import { C, Label, Svg, type FigureProps } from './kit'
 
 /**
@@ -7,6 +8,8 @@ import { C, Label, Svg, type FigureProps } from './kit'
  *   右端の欄に目標の分数を大きな数字で書き、その下に長さで比べる目盛りの棒（30 分が長く、5 分が短い）。
  *   Enterprise Support と Unified Operations は左の括弧でくくり「TAM が付く」。表の下に「目標で保証ではない」の注記。料金の額は書かない。
  * 下の表「旧プランとの対応」：旧プラン 5 本の行。「旧プランの名前 → いまの扱い」。終了する 3 つは名前に取り消し線と「終了」のバッジ（色だけにしない）。
+ *   取り消し線の長さとバッジの位置は、描いたあとに名前の実際の文字の長さを測って決める（測れないときは見積もりを使う）。
+ *   右端の数字と目盛りの棒は、3 行目「…初回応答の目標 →」の矢印の先にそろえて、バーの下寄りに置く。
  * スマホでも横にスクロールせずに見られる幅（560）にする
  */
 
@@ -71,13 +74,17 @@ const TITLE1_Y = 22
 const HEAD_Y = 44
 const BARS_Y = 56
 const BAR_GAP = 8
+/** 2 行目以降（技術的な問い合わせ・目標の行）の文字の大きさ */
+const LINE_SIZE = 13
 const planH = (p: Plan) => 26 + p.lines.length * LINE_H + 12
+/** バーの上端 y から、2 行目以降の i 行目の基線 */
+const lineY = (y: number, i: number) => y + 26 + (i + 1) * LINE_H
 const PLAN_Y = PLANS.reduce<number[]>((ys, _, i) => [...ys, i === 0 ? BARS_Y : ys[i - 1] + planH(PLANS[i - 1]) + BAR_GAP], [])
 const PLANS_BOTTOM = PLAN_Y[PLANS.length - 1] + planH(PLANS[PLANS.length - 1])
 /** 括弧の文字の行（TAM が付く）と「下ほど速い」 */
 const TAM_Y = PLANS_BOTTOM + 20
 const NOTE_Y = TAM_Y + 26
-const NOTE_LH = 17
+const NOTE_LH = 18
 const NOTES = ['※ 応答時間は目標で、保証ではない。Unified Operations の 5 分は、', '　 AWS Incident Detection and Response を通して上げた重大なケースの目標']
 
 // ---------------- 下の表：旧プランとの対応 ----------------
@@ -122,6 +129,8 @@ function Badge({ x, cy, text, color, soft }: { x: number; cy: number; text: stri
 function PlanBar({ p, y }: { p: Plan; y: number }) {
   const h = planH(p)
   const nameW = Math.ceil(textWidth(p.name, NAME_SIZE))
+  /** いちばん下の行（「…初回応答の目標 →」）の文字の中心 */
+  const arrowCy = lineY(y, p.lines.length - 1) - LINE_SIZE * 0.35
   return (
     <g>
       <rect x={BAR_X} y={y} width={BAR_W} height={h} rx={10} fill={C.panel} stroke={p.minutes ? p.color : C.line} strokeWidth={1.6} />
@@ -132,18 +141,19 @@ function PlanBar({ p, y }: { p: Plan; y: number }) {
       </Label>
       {p.badge && <Badge x={TEXT_X + 6 + nameW + 10} cy={y + 18} text={p.badge} color={C.accent} soft={C.accentSoft} />}
       {p.lines.map((l, i) => (
-        <Label key={i} x={TEXT_X + 6} y={y + 26 + (i + 1) * LINE_H} size={i === 0 ? 13.5 : 12.5} anchor="start" weight={i === 0 ? 700 : 400}>
+        <Label key={i} x={TEXT_X + 6} y={lineY(y, i)} size={i === 0 ? 13.5 : LINE_SIZE} anchor="start" weight={i === 0 ? 700 : 400}>
           {l}
         </Label>
       ))}
       {/* 右端：応答時間の目標 */}
       {p.minutes ? (
         <g>
-          <Label x={TIME_R} y={y + 34} size={24} weight={700} anchor="end" color={p.color}>
+          {/* 数字と棒は、3 行目の「→」が指す高さ（棒の中心＝3 行目の文字の中心）にそろえる */}
+          <Label x={TIME_R} y={arrowCy - 13} size={24} weight={700} anchor="end" color={p.color}>
             {`${p.minutes} 分`}
           </Label>
-          <rect x={TIME_X} y={y + 44} width={TIME_W} height={12} rx={6} fill={C.bg} stroke={C.line} strokeWidth={1} />
-          <rect x={TIME_X} y={y + 44} width={p.minutes * SCALE} height={12} rx={6} fill={p.color} />
+          <rect x={TIME_X} y={arrowCy - 6} width={TIME_W} height={12} rx={6} fill={C.bg} stroke={C.line} strokeWidth={1} />
+          <rect x={TIME_X} y={arrowCy - 6} width={p.minutes * SCALE} height={12} rx={6} fill={p.color} />
         </g>
       ) : (
         <Label x={TIME_R} y={y + 34} size={24} weight={700} anchor="end" color={C.muted}>
@@ -157,7 +167,24 @@ function PlanBar({ p, y }: { p: Plan; y: number }) {
 /** 旧プランの行 */
 function OldRow({ o, y }: { o: Old; y: number }) {
   const h = oldH(o)
-  const nameW = Math.ceil(textWidth(o.name, OLD_NAME_SIZE))
+  const nameRef = useRef<SVGTextElement>(null)
+  /** 名前の幅。最初は見積もり、描いたあとに実際の文字の長さに置きかえる（取り消し線を文字の端にそろえるため） */
+  const [nameW, setNameW] = useState(() => Math.ceil(textWidth(o.name, OLD_NAME_SIZE)))
+  useLayoutEffect(() => {
+    const el = nameRef.current
+    if (!el || typeof el.getComputedTextLength !== 'function') return
+    const measure = () => {
+      const w = el.getComputedTextLength()
+      if (w > 0) setNameW(Math.ceil(w))
+    }
+    measure()
+    // 文字の形（フォント）が後から決まったときにも測り直す
+    let alive = true
+    document.fonts?.ready.then(() => alive && measure())
+    return () => {
+      alive = false
+    }
+  }, [o.name])
   const nameX = X0 + PAD
   const badgeX = nameX + nameW + 8
   const badgeW = o.ended ? Math.ceil(textWidth('終了', 12)) + 14 : 0
@@ -165,13 +192,13 @@ function OldRow({ o, y }: { o: Old; y: number }) {
   return (
     <g>
       <rect x={X0} y={y} width={X1 - X0} height={h} rx={10} fill={C.panel} stroke={o.ended ? C.warn : C.line} strokeWidth={1.5} strokeDasharray={o.ended ? '6 4' : undefined} />
-      <Label x={nameX} y={y + 25} size={OLD_NAME_SIZE} weight={700} anchor="start" color={o.ended ? C.muted : C.fg}>
+      <text ref={nameRef} x={nameX} y={y + 25} fontSize={OLD_NAME_SIZE} fontWeight={700} fill={o.ended ? C.muted : C.fg}>
         {o.name}
-      </Label>
+      </text>
       {o.ended && (
         <>
           {/* 取り消し線 */}
-          <line x1={nameX - 2} y1={y + 20} x2={nameX + nameW + 2} y2={y + 20} stroke={C.warn} strokeWidth={2.2} />
+          <line x1={nameX - 2} y1={y + 20} x2={nameX + nameW + 2} y2={y + 20} stroke={C.warn} strokeWidth={2.2} strokeLinecap="round" />
           <Badge x={badgeX} cy={y + 20} text="終了" color={C.warn} soft={C.warnSoft} />
         </>
       )}
@@ -179,7 +206,7 @@ function OldRow({ o, y }: { o: Old; y: number }) {
         {o.now}
       </Label>
       {o.sub && (
-        <Label x={nameX} y={y + 47} size={12.5} anchor="start" color={C.fg}>
+        <Label x={nameX} y={y + 47} size={13} anchor="start" color={C.fg}>
           {o.sub}
         </Label>
       )}
@@ -204,7 +231,7 @@ export default function SupportPlansOldNew(_: FigureProps) {
         <Label x={X0} y={TITLE1_Y} size={15} weight={700} anchor="start">
           いまのプラン（2025-12-02 から）
         </Label>
-        <Label x={X0} y={HEAD_Y} size={12} anchor="start" color={C.fg}>
+        <Label x={X0} y={HEAD_Y} size={13} anchor="start" color={C.fg}>
           右の数字＝最も重大なケース（業務に欠かせないシステムが止まった）の初回応答の目標
         </Label>
         {PLANS.map((p, i) => (
@@ -221,7 +248,7 @@ export default function SupportPlansOldNew(_: FigureProps) {
         </Label>
 
         {NOTES.map((n, i) => (
-          <Label key={i} x={X0} y={NOTE_Y + i * NOTE_LH} size={12} anchor="start" color={C.fg}>
+          <Label key={i} x={X0} y={NOTE_Y + i * NOTE_LH} size={13} anchor="start" color={C.fg}>
             {n}
           </Label>
         ))}

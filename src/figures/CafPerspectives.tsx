@@ -3,7 +3,7 @@ import { C, Label, Svg, type FigureProps } from './kit'
 /**
  * AWS クラウド導入フレームワーク（CAF）の 6 つのパースペクティブ（静的な図）。
  * 上段「ビジネス寄り：ビジネスの能力に焦点」（枠は実線）と下段「技術寄り：技術の能力に焦点」（枠は二重線）の 2 つのまとまりを縦に積み、
- * 各段に横長のバーを 3 本ずつ：1 行目にパースペクティブの名前（日本語＋英語・太字）、2 行目に何を見る視点か、3 行目に主な関係者。
+ * 各段に横長のバーを 3 本ずつ：1 行目にパースペクティブの名前（日本語＋英語・太字）、2 行目に何を見る視点か、3 行目に主な関係者（名前より小さいが 375px でも読める 14）。
  * 段の区別は見出しの文字と枠の線の種類で示し、色は補助。図の下に「得られる効果」のバーと 4 つのチップ。
  * スマホでも横にスクロールせずに見られる幅（560）にする
  */
@@ -121,14 +121,14 @@ function Frame({ g, y }: { g: Group; y: number }) {
         <rect x={FRAME_X} y={y} width={FRAME_W} height={FRAME_H} rx={14} fill="none" stroke={color} strokeWidth={2.2} />
       ) : (
         <g>
-          <rect x={FRAME_X} y={y} width={FRAME_W} height={FRAME_H} rx={14} fill="none" stroke={color} strokeWidth={1.4} />
-          <rect x={FRAME_X + 4} y={y + 4} width={FRAME_W - 8} height={FRAME_H - 8} rx={11} fill="none" stroke={color} strokeWidth={1.4} />
+          <rect x={FRAME_X} y={y} width={FRAME_W} height={FRAME_H} rx={14} fill="none" stroke={color} strokeWidth={1.6} />
+          <rect x={FRAME_X + 6} y={y + 6} width={FRAME_W - 12} height={FRAME_H - 12} rx={9} fill="none" stroke={color} strokeWidth={1.6} />
         </g>
       )}
       <Label x={BAR_X} y={y + 25} size={15} weight={700} anchor="start">
         {g.title}
       </Label>
-      <Label x={BAR_X + BAR_W} y={y + 25} size={12} anchor="end" color={C.muted}>
+      <Label x={BAR_X + BAR_W} y={y + 25} size={13} anchor="end" color={C.muted}>
         {g.frame === 'solid' ? '枠：実線' : '枠：二重線'}
       </Label>
     </g>
@@ -150,7 +150,7 @@ function Bar({ p, y, tone }: { p: Perspective; y: number; tone: 'info' | 'accent
       <Label x={BAR_X + 24} y={y + 48} size={14} anchor="start">
         {p.focus}
       </Label>
-      <Label x={BAR_X + 24} y={y + 67} size={12.5} anchor="start" color={C.muted}>
+      <Label x={BAR_X + 24} y={y + 67} size={14} anchor="start" color={C.muted}>
         主な関係者：{p.people}
       </Label>
     </g>

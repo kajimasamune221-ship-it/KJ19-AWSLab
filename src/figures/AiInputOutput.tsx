@@ -5,7 +5,8 @@ import { C, Label, Line, Svg, type FigureProps } from './kit'
  * 「何を入れて何が出るか」で引く表：上に見出しの行「入力 → 出力：サービス」、その下に横長のバーを 7 本積む。
  * 各バーの 1 行目は「入力のチップ → 出力のチップ」（チップは小さな形と文字で種類を示す：音声＝波形、文字＝「Aa」、
  * 画像・動画＝山の絵、文書＝角の折れた紙、ラベル＝札、表＝マス目、項目の一覧＝箇条書き、会話＝吹き出し・ロボット）、
- * 2 行目はサービス名（太字）と一言。取り違えやすい組（① と ②、③ と ④）のバーの右上に「取り違え注意」のタグを文字で付ける。
+ * 2 行目はサービス名（太字）と一言。取り違えやすい組（① と ②、③ と ④）のバーの右上に「②と取り違え注意」のように
+ * 相手の番号を入れたタグを文字で付ける（タグはバーの上の縁にかかる位置。下の 1 行目のチップとは間を空ける）。
  * 図の下に 2 行の補足（自分でモデルを作る → Amazon SageMaker AI、生成 AI のアシスタント → Amazon Q）。
  * スマホでも横にスクロールせずに見られる幅（560）にする
  */
@@ -21,26 +22,26 @@ interface Row {
   output: Chip
   name: string
   desc: string
-  /** 取り違えやすい組 */
-  confusable?: boolean
+  /** 取り違えやすい相手のバーの番号（1 始まり） */
+  confusableWith?: number
 }
 
 const ROWS: Row[] = [
-  { input: { kind: 'audio', text: '音声' }, output: { kind: 'text', text: '文字' }, name: 'Amazon Transcribe', desc: '文字起こし', confusable: true },
-  { input: { kind: 'text', text: '文字' }, output: { kind: 'audio', text: '音声' }, name: 'Amazon Polly', desc: '読み上げ（音声合成）', confusable: true },
+  { input: { kind: 'audio', text: '音声' }, output: { kind: 'text', text: '文字' }, name: 'Amazon Transcribe', desc: '文字起こし', confusableWith: 2 },
+  { input: { kind: 'text', text: '文字' }, output: { kind: 'audio', text: '音声' }, name: 'Amazon Polly', desc: '読み上げ（音声合成）', confusableWith: 1 },
   {
     input: { kind: 'image', text: '画像・動画' },
     output: { kind: 'tag', text: 'ラベル' },
     name: 'Amazon Rekognition',
     desc: '写っている物・顔・文字などを見つける',
-    confusable: true,
+    confusableWith: 4,
   },
   {
     input: { kind: 'doc', text: '文書（スキャンした紙・PDF）' },
     output: { kind: 'table', text: '文字と表・フォームの項目' },
     name: 'Amazon Textract',
     desc: '文書から文字と項目を読み取る',
-    confusable: true,
+    confusableWith: 3,
   },
   { input: { kind: 'text', text: '文章' }, output: { kind: 'list', text: '感情・キーフレーズ・言語' }, name: 'Amazon Comprehend', desc: '自然言語処理（文章の意味を読み取る）' },
   { input: { kind: 'text', text: '文章' }, output: { kind: 'text', text: '別の言語の文章' }, name: 'Amazon Translate', desc: '翻訳' },
@@ -54,19 +55,26 @@ const BAR_X = 16
 const BAR_W = W - BAR_X - PAD
 const RIGHT = BAR_X + BAR_W
 const HEAD_Y = 22
-const TOP = 40
+/** 1 本目のバーの上端（取り違え注意のタグが見出しの行に触れないように空ける） */
+const TOP = 50
 const BAR_H = 72
-const GAP = 16
+/** バーの間（取り違え注意のタグが上のバーに触れないように空ける） */
+const GAP = 22
+/** 1 行目（チップ）の中央・2 行目（サービス名）のベースライン。バーの上端から */
+const ROW1_DY = 26
+const ROW2_DY = 60
 const CHIP_H = 26
 const CHIP_TEXT = 13.5
 const ICON = 18
 const TEXT_X = BAR_X + 14
-const TAG_W = 84
-const TAG_H = 18
+const TAG_H = 20
+const TAG_TEXT = 12.5
+/** タグの中央の高さ（バーの上端から。上へ出して、1 行目のチップと 7 以上離す） */
+const TAG_DY = -4
 
 const BARS_BOTTOM = TOP + ROWS.length * BAR_H + (ROWS.length - 1) * GAP
 const FOOT_Y = BARS_BOTTOM + 14
-const FOOT_H = 68
+const FOOT_H = 72
 const H = FOOT_Y + FOOT_H + 10
 
 const barY = (i: number) => TOP + i * (BAR_H + GAP)
@@ -79,6 +87,9 @@ function estimateWidth(text: string, size: number): number {
 }
 
 const chipWidth = (c: Chip) => 8 + ICON + 6 + estimateWidth(c.text, CHIP_TEXT) + 10
+
+/** 番号の丸数字（タグの文字に使う） */
+const circled = (n: number) => String.fromCodePoint(0x245f + n)
 
 /** 種類のしるし（18×18 の中に簡単な形で描く） */
 function KindIcon({ x, y, kind, color }: { x: number; y: number; kind: Kind; color: string }) {
@@ -191,10 +202,25 @@ function ChipBox({ x, cy, chip, role }: { x: number; cy: number; chip: Chip; rol
   )
 }
 
+/** 取り違え注意のタグ（右端は RIGHT − 14、y はバーの上端） */
+function ConfuseTag({ y, text }: { y: number; text: string }) {
+  const w = estimateWidth(text, TAG_TEXT) + 18
+  const x = RIGHT - 14 - w
+  const cy = y + TAG_DY
+  return (
+    <g>
+      <rect x={x} y={cy - TAG_H / 2} width={w} height={TAG_H} rx={TAG_H / 2} fill={C.warnSoft} stroke={C.warn} strokeWidth={1.5} />
+      <Label x={x + w / 2} y={cy + 4.5} size={TAG_TEXT} weight={700} color={C.fg}>
+        {text}
+      </Label>
+    </g>
+  )
+}
+
 /** 1 本のバー */
 function RowBar({ row, index }: { row: Row; index: number }) {
   const y = barY(index)
-  const cy = y + 23
+  const cy = y + ROW1_DY
   const inW = chipWidth(row.input)
   const arrowX1 = TEXT_X + inW + 6
   const arrowX2 = arrowX1 + 26
@@ -212,19 +238,12 @@ function RowBar({ row, index }: { row: Row; index: number }) {
       <Line x1={arrowX1} y1={cy} x2={arrowX2} y2={cy} active arrow tone="accent" />
       <ChipBox x={outX} cy={cy} chip={row.output} role="out" />
       {/* 2 行目：サービス名と一言 */}
-      <text x={TEXT_X} y={y + 58} fontSize={15} fill={C.fg}>
+      <text x={TEXT_X} y={y + ROW2_DY} fontSize={15} fill={C.fg}>
         <tspan fontWeight={700}>{row.name}</tspan>
         <tspan fontSize={14}>{`：${row.desc}`}</tspan>
       </text>
-      {/* 取り違え注意のタグ（バーの右上の縁に重ねる） */}
-      {row.confusable && (
-        <g>
-          <rect x={RIGHT - 14 - TAG_W} y={y - TAG_H / 2} width={TAG_W} height={TAG_H} rx={TAG_H / 2} fill={C.warnSoft} stroke={C.warn} strokeWidth={1.5} />
-          <Label x={RIGHT - 14 - TAG_W / 2} y={y + 4.5} size={11.5} weight={700} color={C.fg}>
-            取り違え注意
-          </Label>
-        </g>
-      )}
+      {/* 取り違え注意のタグ（バーの右上の縁にかける。相手の番号を入れる） */}
+      {row.confusableWith && <ConfuseTag y={y} text={`${circled(row.confusableWith)}と取り違え注意`} />}
     </g>
   )
 }
@@ -243,7 +262,7 @@ export default function AiInputOutput(_: FigureProps) {
         <Label x={TEXT_X} y={HEAD_Y} size={14} weight={700} anchor="start">
           入力 → 出力：サービス
         </Label>
-        <Label x={TEXT_X + 150} y={HEAD_Y} size={12.5} anchor="start" color={C.muted}>
+        <Label x={TEXT_X + 150} y={HEAD_Y} size={13} anchor="start" color={C.muted}>
           （1 行目が入力 → 出力、2 行目がサービス名と一言）
         </Label>
 
@@ -259,7 +278,7 @@ export default function AiInputOutput(_: FigureProps) {
         <text x={TEXT_X} y={FOOT_Y + 46} fontSize={14} fill={C.fg}>
           仕事を手伝う生成 AI のアシスタント → <tspan fontWeight={700}>Amazon Q</tspan>
         </text>
-        <Label x={TEXT_X + 14} y={FOOT_Y + 62} size={12} anchor="start" color={C.muted}>
+        <Label x={TEXT_X + 14} y={FOOT_Y + 64} size={13} anchor="start" color={C.muted}>
           （例：開発を手伝う Amazon Q Developer）
         </Label>
       </Svg>

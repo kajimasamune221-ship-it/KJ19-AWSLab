@@ -9,7 +9,8 @@ import { C, Label, Svg, type FigureProps } from './kit'
  * → ④ 分析（Amazon Athena・Amazon EMR・Amazon Redshift の 3 つの箱を 1 行に。鍵の印＝Lake Formation の権限が効く）
  * → ⑤ Amazon Quick Sight（グラフ・ダッシュボード）
  * ②〜④ を点線の大きな枠で囲み、枠の見出しに AWS Lake Formation（だれが何を見られるかをまとめて決める）。
- * ① の 3 つの箱からは 1 本の集める線（右端）で ② へ下りる。スマホでも横にスクロールせずに見られる幅（560）にする
+ * ① の 3 つの箱からは 1 本の集める線で ② へ下りる。下りる線は左端（raw/ の上）に置き、Lake Formation の見出しはその右から書く。
+ * スマホでも横にスクロールせずに見られる幅（560）にする
  */
 
 const W = 560
@@ -19,15 +20,17 @@ const IN_HEAD_Y = 20
 const IN_BOX = { y: 28, h: 76, w: 172, gap: 8, x0: 14 }
 const inX = (i: number) => IN_BOX.x0 + i * (IN_BOX.w + IN_BOX.gap)
 const IN_BOTTOM = IN_BOX.y + IN_BOX.h
-/** ① から ② へ集める線（横の線の y と、下りる線の x） */
+/** ① から ② へ集める線（横の線の y と、下りる線の x。下りる線は raw/ のフォルダの上に着く） */
 const BUS_Y = IN_BOTTOM + 12
-const BUS_X = 496
+const BUS_X = 60
 
 // ---- Lake Formation の枠 ----
 const LF = { x: 8, y: 138 }
 const INNER_X = 22
 const INNER_W = W - INNER_X * 2
 const INNER_TX = INNER_X + 14
+/** Lake Formation の見出しの x（左の下りる線をよけて、その右から書く） */
+const LF_TX = BUS_X + 16
 
 // ---- ② Amazon S3 ----
 const S3 = { y: LF.y + 50, h: 80 }
@@ -177,26 +180,26 @@ export default function DataLake(_: FigureProps) {
         ))}
         {/* 3 つの箱から集めて ② へ下りる線 */}
         <path
-          d={`M${inX(0) + IN_BOX.w / 2} ${IN_BOTTOM}V${BUS_Y}M${inX(1) + IN_BOX.w / 2} ${IN_BOTTOM}V${BUS_Y}M${inX(2) + IN_BOX.w / 2} ${IN_BOTTOM}V${BUS_Y}M${inX(0) + IN_BOX.w / 2} ${BUS_Y}H${BUS_X}V${S3.y - 3}`}
+          d={`M${inX(0) + IN_BOX.w / 2} ${IN_BOTTOM}V${BUS_Y}M${inX(1) + IN_BOX.w / 2} ${IN_BOTTOM}V${BUS_Y}M${inX(2) + IN_BOX.w / 2} ${IN_BOTTOM}V${BUS_Y}M${inX(2) + IN_BOX.w / 2} ${BUS_Y}H${BUS_X}V${S3.y - 3}`}
           fill="none"
           stroke={C.fg}
           strokeWidth={2}
           strokeLinejoin="round"
           markerEnd="url(#arrow)"
         />
-        <Label x={BUS_X - 10} y={LF.y - 7} size={12.5} anchor="end" color={C.fg}>
+        <Label x={BUS_X + 10} y={LF.y - 7} size={12.5} anchor="start" color={C.fg}>
           届いたデータを raw/ に置く
         </Label>
 
         {/* ---------- AWS Lake Formation の枠（②〜④） ---------- */}
         <rect x={LF.x} y={LF.y} width={W - LF.x * 2} height={LF_BOTTOM - LF.y} rx={12} fill="none" stroke={C.amber} strokeWidth={1.8} strokeDasharray="7 5" />
-        <text x={INNER_X} y={LF.y + 20} fontSize={13.5} fontWeight={700} fill={C.fg}>
+        <text x={LF_TX} y={LF.y + 20} fontSize={13.5} fontWeight={700} fill={C.fg}>
           AWS Lake Formation
           <tspan dx={8} fontSize={12.5} fontWeight={400} fill={C.muted}>
             ②〜④ をまとめて守る
           </tspan>
         </text>
-        <Label x={INNER_X} y={LF.y + 38} size={12.5} anchor="start" color={C.fg}>
+        <Label x={LF_TX} y={LF.y + 38} size={12.5} anchor="start" color={C.fg}>
           データベース・表・列・行の単位で、だれが何を見られるかをまとめて決める
         </Label>
 

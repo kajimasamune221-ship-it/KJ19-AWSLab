@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import { C, Label, Svg, type FigureProps } from './kit'
 
 /**
@@ -5,7 +6,8 @@ import { C, Label, Svg, type FigureProps } from './kit'
  * 6 本の横長のバーを上から積む：① アプリケーション統合・② ビジネスアプリケーション・③ 開発者ツール・
  * ④ エンドユーザーコンピューティング・⑤ フロントエンドウェブとモバイル・⑥ IoT。
  * 各バーの上端に番号の丸とカテゴリの名前（太字・左端に色の帯）と一言、その下にサービスを 1 行に 1 つずつ「サービス名：何をするか」で並べる。
- * SAA の範囲にも入るサービスには、行の右端に「SAA」のチップを置く（右端にそろえると、どれが SAA かを縦に見て拾える）。
+ * SAA の範囲にも入るサービスには、サービス名のすぐ後ろに「SAA」のチップを置く（名前との対応が一目で分かるように。
+ * 名前の幅は描いたあとに実際の文字の長さを測って決める。測れないときは少し広めの見積もりを使う）。
  * カテゴリの区別は色の帯だけでなく番号と名前の文字で示す。スマホでも横にスクロールせずに見られる幅（560）にする
  */
 type Tone = 'accent' | 'info' | 'warn' | 'ok' | 'amber' | 'fg'
@@ -94,17 +96,23 @@ const GAP = 10
 /** 見出しの行の高さ（バーの上端から最初のサービスの行まで） */
 const HEAD_H = 44
 const LINE_H = 24
-const NOTE_H = 17
+const NOTE_H = 18
 const BOTTOM_PAD = 8
 const TEXT_X = 54
 const NAME_SIZE = 17
-const CHIP_W = 40
-const CHIP_H = 19
+const SVC_SIZE = 15
+const CHIP_W = 42
+const CHIP_H = 20
+/** サービス名とチップ、チップと「：何をするか」のあいだ */
+const CHIP_GAP = 6
 
-/** 日本語の文字は全角（font-size と同じ幅）、英数字は約 0.62 倍として幅を見積もる（見出しの一言の位置に使う） */
+/**
+ * 文字の幅の見積もり（実際の長さを測れないときだけ使う）。日本語の文字は全角（font-size と同じ幅）、
+ * 英数字は太字でも収まるよう約 0.68 倍と広めに見積もる（チップが名前に重ならない側に外す）
+ */
 function estimateWidth(text: string, size: number): number {
   let w = 0
-  for (const ch of text) w += /[ -~]/.test(ch) ? size * 0.62 : size
+  for (const ch of text) w += /[ -~]/.test(ch) ? size * 0.68 : size
   return w
 }
 
@@ -126,14 +134,52 @@ const H = FOOT_Y + 16
 
 const toneColor = (tone: Tone) => (tone === 'fg' ? C.fg : C[tone])
 
-/** 「SAA」のチップ（右端が x） */
+/** 「SAA」のチップ（左端が x、中央の高さが cy） */
 function SaaChip({ x, cy }: { x: number; cy: number }) {
   return (
     <g>
-      <rect x={x - CHIP_W} y={cy - CHIP_H / 2} width={CHIP_W} height={CHIP_H} rx={CHIP_H / 2} fill={C.infoSoft} stroke={C.info} strokeWidth={1.5} />
-      <Label x={x - CHIP_W / 2} y={cy + 4} size={11.5} weight={700} color={C.fg}>
+      <rect x={x} y={cy - CHIP_H / 2} width={CHIP_W} height={CHIP_H} rx={CHIP_H / 2} fill={C.infoSoft} stroke={C.info} strokeWidth={1.5} />
+      <Label x={x + CHIP_W / 2} y={cy + 4.5} size={12.5} weight={700} color={C.fg}>
         SAA
       </Label>
+    </g>
+  )
+}
+
+/** サービスの 1 行。SAA のサービスは「サービス名［SAA］：何をするか」、それ以外は「サービス名：何をするか」 */
+function ServiceRow({ s, y }: { s: Service; y: number }) {
+  const nameRef = useRef<SVGTextElement>(null)
+  const [nameW, setNameW] = useState(() => estimateWidth(s.name, SVC_SIZE))
+  useLayoutEffect(() => {
+    const el = nameRef.current
+    if (!s.saa || !el || typeof el.getComputedTextLength !== 'function') return
+    const w = el.getComputedTextLength()
+    if (w > 0) setNameW(w)
+  }, [s.saa, s.name])
+  const chipX = TEXT_X + nameW + CHIP_GAP
+  return (
+    <g>
+      {s.saa ? (
+        <>
+          <text ref={nameRef} x={TEXT_X} y={y} fontSize={SVC_SIZE} fontWeight={700} fill={C.fg}>
+            {s.name}
+          </text>
+          <SaaChip x={chipX} cy={y - 5} />
+          <text x={chipX + CHIP_W + 2} y={y} fontSize={14} fill={C.fg}>
+            {`：${s.desc}`}
+          </text>
+        </>
+      ) : (
+        <text x={TEXT_X} y={y} fontSize={SVC_SIZE} fill={C.fg}>
+          <tspan fontWeight={700}>{s.name}</tspan>
+          <tspan fontSize={14}>{`：${s.desc}`}</tspan>
+        </text>
+      )}
+      {s.note && (
+        <Label x={TEXT_X + 14} y={y + NOTE_H} size={13} anchor="start" color={C.muted}>
+          {`（${s.note}）`}
+        </Label>
+      )}
     </g>
   )
 }
@@ -143,7 +189,6 @@ function CategoryBar({ c, index, y }: { c: Category; index: number; y: number })
   const color = toneColor(c.tone)
   const h = barHeight(c)
   const headY = y + 24
-  const nameW = estimateWidth(c.name, NAME_SIZE)
   let lineY = y + HEAD_H + 14
   return (
     <g>
@@ -155,32 +200,20 @@ function CategoryBar({ c, index, y }: { c: Category; index: number; y: number })
       <Label x={36} y={headY - 0.5} size={13} weight={700} color={C.bg}>
         {index + 1}
       </Label>
-      {/* カテゴリの名前と一言 */}
-      <Label x={TEXT_X} y={headY} size={NAME_SIZE} weight={700} anchor="start">
-        {c.name}
-      </Label>
-      <Label x={TEXT_X + nameW + 2} y={headY} size={13.5} anchor="start" color={C.muted}>
-        {`（${c.hint}）`}
-      </Label>
+      {/* カテゴリの名前と一言（1 つの text に続けて書く。端末の字幅が違っても間が空きすぎない） */}
+      <text x={TEXT_X} y={headY} fill={C.fg}>
+        <tspan fontSize={NAME_SIZE} fontWeight={700}>
+          {c.name}
+        </tspan>
+        <tspan fontSize={13.5} fill={C.muted} dx={2}>
+          {`（${c.hint}）`}
+        </tspan>
+      </text>
       {/* 見出しとサービスのあいだの区切り */}
       <line x1={TEXT_X} y1={y + HEAD_H - 8} x2={RIGHT - 12} y2={y + HEAD_H - 8} stroke={C.line} strokeWidth={1} strokeDasharray="3 3" />
       {/* サービスの行 */}
       {c.services.map((s) => {
-        const cy = lineY - 5
-        const el = (
-          <g key={s.name}>
-            <text x={TEXT_X} y={lineY} fontSize={15} fill={C.fg}>
-              <tspan fontWeight={700}>{s.name}</tspan>
-              <tspan fontSize={14}>{`：${s.desc}`}</tspan>
-            </text>
-            {s.saa && <SaaChip x={RIGHT - 10} cy={cy} />}
-            {s.note && (
-              <Label x={TEXT_X + 14} y={lineY + NOTE_H} size={12} anchor="start" color={C.muted}>
-                {`（${s.note}）`}
-              </Label>
-            )}
-          </g>
-        )
+        const el = <ServiceRow key={s.name} s={s} y={lineY} />
         lineY += LINE_H + (s.note ? NOTE_H : 0)
         return el
       })}
@@ -202,7 +235,7 @@ export default function ServiceCategoryMap(_: FigureProps) {
           <CategoryBar key={c.name} c={c} index={i} y={BAR_Y[i]} />
         ))}
         {/* 図の下の 1 行 */}
-        <SaaChip x={BAR_X + 4 + CHIP_W} cy={FOOT_Y - 4} />
+        <SaaChip x={BAR_X + 4} cy={FOOT_Y - 4.5} />
         <Label x={BAR_X + 4 + CHIP_W + 8} y={FOOT_Y} size={13.5} anchor="start">
           どれも CLF の範囲。「SAA」のチップは SAA でも問われるサービス
         </Label>

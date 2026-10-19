@@ -2,11 +2,12 @@ import { C, Label, Svg, type FigureProps } from './kit'
 
 /**
  * EBS のボリュームタイプ（静的な図）。
- * 4 本の横長のバーを上から積む：プロビジョンド IOPS SSD（io2 Block Express）／汎用 SSD（gp3）／スループット最適化 HDD（st1）／Cold HDD（sc1）。
+ * 4 本の横長のバーを上から積む（仕様の順）：汎用 SSD（gp3）／プロビジョンド IOPS SSD（io2 Block Express）／スループット最適化 HDD（st1）／Cold HDD（sc1）。
  * 上 2 本を括弧でくくって「SSD」、下 2 本を「HDD」。各バー：1 行目に名前と、起動ディスクに使えるかのチップ（○・× に文字を添える）。
  * 2 行目に IOPS の 4 段階の目盛り（■ の数＋文字）。3 行目に得意なこと、4 行目に用途。
- * 右側に下から上への細い矢印「容量あたりの料金」（下が安い・上が高い）。GB あたりの料金は sc1 < st1 < gp3 < io2 なので、
- * 矢印と並びが合うように io2 を gp3 の上に置く（仕様の列挙順は gp3 → io2 だが、その順だと矢印と食い違う）。
+ * 右側に下から上への細い矢印「容量あたりの料金」（下が安い・上が高い）。GB あたりの料金は sc1 < st1 < gp3 < io2 で、
+ * 上の 2 本（gp3・io2）だけはバーの並びと逆になる。レッスン（u33）の本文が「矢印は文字の順に読む。バーの並び（上から gp3・io2）とは
+ * 入れ替わっている」と説明しているので、バーは仕様の順のままにし、下の注記に文字の順と「io2 のほうが gp3 より高い」を書く。
  * IOPS・スループットの最大値などの数値は変わるので書かない。下に gp2 → gp3 の注記
  */
 
@@ -23,22 +24,22 @@ interface Vol {
 
 const VOLS: Vol[] = [
   {
-    name: '① プロビジョンド IOPS SSD',
-    code: 'io2 Block Express',
-    boot: true,
-    iops: 4,
-    iopsWord: '最も高い',
-    good: ['遅れが小さく安定している', 'マルチアタッチ（同じ AZ の複数の EC2 に付ける）ができる'],
-    use: 'IOPS をたくさん使う大事な DB',
-  },
-  {
-    name: '② 汎用 SSD',
+    name: '① 汎用 SSD',
     code: 'gp3',
     boot: true,
     iops: 3,
     iopsWord: '高い',
     good: ['IOPS とスループットを、容量と別に指定できる'],
     use: '起動ディスク、ふつうのアプリ、小〜中規模の DB',
+  },
+  {
+    name: '② プロビジョンド IOPS SSD',
+    code: 'io2 Block Express',
+    boot: true,
+    iops: 4,
+    iopsWord: '最も高い',
+    good: ['遅れが小さく安定している', 'マルチアタッチ（同じ AZ の複数の EC2 に付ける）ができる'],
+    use: 'IOPS をたくさん使う大事な DB',
   },
   {
     name: '③ スループット最適化 HDD',
@@ -84,7 +85,7 @@ const barH = (v: Vol) => 46 + LINE_H * (v.good.length + 1) + 14
 const BAR_Y = VOLS.reduce<number[]>((ys, _, i) => [...ys, i === 0 ? BARS_TOP : ys[i - 1] + barH(VOLS[i - 1]) + BAR_GAP], [])
 const BARS_BOT = BAR_Y[VOLS.length - 1] + barH(VOLS[VOLS.length - 1])
 const NOTE_Y = BARS_BOT + 34
-const H = NOTE_Y + 44
+const H = NOTE_Y + 64
 
 /** 文字の幅の見積もり（全角＝1em、半角＝0.56em、大文字＝0.68em、空白＝0.3em） */
 function textWidth(s: string, size: number): number {
@@ -220,7 +221,7 @@ export default function EbsVolumeTypes(_: FigureProps) {
         w={W}
         h={H}
         minWidth={0}
-        title="EBS のボリュームタイプの比べ方：SSD のプロビジョンド IOPS SSD（io2 Block Express）と汎用 SSD（gp3）は起動ディスクに使え IOPS が高い。HDD のスループット最適化 HDD（st1）と Cold HDD（sc1）は起動ディスクに使えず IOPS が低いが安い。GB あたりの料金は sc1、st1、gp3、io2 の順に高くなる"
+        title="EBS のボリュームタイプの比べ方：SSD の汎用 SSD（gp3）とプロビジョンド IOPS SSD（io2 Block Express）は起動ディスクに使え IOPS が高い（io2 が最も高い）。HDD のスループット最適化 HDD（st1）と Cold HDD（sc1）は起動ディスクに使えず IOPS が低いが安い。GB あたりの料金は sc1、st1、gp3、io2 の順に高くなり、SSD の 2 本はバーの並びと逆で io2 のほうが高い"
       >
         <Label x={BAR_X} y={24} size={16} weight={700} anchor="start">
           EBS ボリュームタイプの比べ方
@@ -250,10 +251,13 @@ export default function EbsVolumeTypes(_: FigureProps) {
         <Label x={BAR_X} y={NOTE_Y} size={13} weight={700} anchor="start" color={C.info}>
           GB あたりの料金：安い順に sc1 → st1 → gp3 → io2（右の矢印）
         </Label>
-        <Label x={BAR_X} y={NOTE_Y + 20} size={12.5} anchor="start" color={C.muted}>
+        <Label x={BAR_X} y={NOTE_Y + 20} size={12.5} anchor="start" color={C.info}>
+          矢印は文字の順に読む。SSD の 2 本はバーの並びと逆で、io2 のほうが高い
+        </Label>
+        <Label x={BAR_X} y={NOTE_Y + 40} size={12.5} anchor="start" color={C.muted}>
           ※ gp2（前の世代の汎用 SSD）は、容量に比例して IOPS が決まる。
         </Label>
-        <Label x={BAR_X} y={NOTE_Y + 38} size={12.5} anchor="start" color={C.muted}>
+        <Label x={BAR_X} y={NOTE_Y + 58} size={12.5} anchor="start" color={C.muted}>
           　gp3 に移すと、IOPS を容量と別に決められる
         </Label>
       </Svg>

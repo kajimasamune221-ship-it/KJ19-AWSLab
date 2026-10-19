@@ -4,6 +4,7 @@ import { C, Label, Svg, type FigureProps } from './kit'
 /**
  * サーバーレスの API（静的な図）。上から下へ 4 つの箱を矢印でつなぐ：
  * クライアント（スマホ・ブラウザ）→ Amazon API Gateway（REST API。認証・キャッシュ）→ AWS Lambda（関数）→ Amazon DynamoDB（テーブル）。
+ * API Gateway の認証の 3 方式は「認証：」の行のチップ、キャッシュは認証の一覧と取り違えないよう「機能：」の別の行に、別の色・形のチップで置く。
  * 矢印の横に「HTTPS のリクエスト」「イベントとして渡す」「読み書き」。
  * スロットリング（多すぎるリクエストを断ること）が起きる 3 か所を、門の印と番号（①②③）と「スロットリング」の文字で示し、
  * 箱の中にその説明を 1〜3 行。いちばん下に、サーバーの管理が要らないこと・料金・SQS を挟む案の注記。
@@ -22,6 +23,8 @@ const LINE = 18
 const HEAD_H = 32
 const CHIP_SIZE = 12.5
 const CHIP_H = 22
+/** チップの行（認証・機能の 2 行）の高さ */
+const CHIP_ROWS_H = (CHIP_H + 6) * 2
 
 /** 文字の幅の見積もり（全角＝1em、半角＝0.56em、大文字＝0.68em、空白＝0.3em） */
 function textWidth(s: string, size: number): number {
@@ -38,9 +41,9 @@ function textWidth(s: string, size: number): number {
 
 // ---------------- 縦の配置 ----------------
 const CLIENT = { y: 12, h: 46 }
-const GAP = 40
-const GAP_SQS = 46
-const APIGW = { y: CLIENT.y + CLIENT.h + GAP, h: HEAD_H + 28 + LINE * 3 + 12 }
+const GAP = 36
+const GAP_SQS = 44
+const APIGW = { y: CLIENT.y + CLIENT.h + GAP, h: HEAD_H + CHIP_ROWS_H + LINE * 3 + 12 }
 const LAMBDA = { y: APIGW.y + APIGW.h + GAP_SQS, h: HEAD_H + LINE * 3 + 12 }
 const DDB = { y: LAMBDA.y + LAMBDA.h + GAP, h: HEAD_H + LINE * 3 + 12 }
 const NOTE = { y: DDB.y + DDB.h + 16, h: LINE * 5 + 18 }
@@ -74,12 +77,21 @@ function ThrottleTag({ y, n }: { y: number; n: string }) {
   )
 }
 
-/** 認証などのチップ */
-function Chip({ x, y, text }: { x: number; y: number; text: string }) {
+/** 認証の方式のチップ（丸い端）。feature は機能のチップ（角の丸い四角・別の色。認証の一覧と見分ける） */
+function Chip({ x, y, text, feature }: { x: number; y: number; text: string; feature?: boolean }) {
   const w = chipW(text)
   return (
     <g>
-      <rect x={x} y={y} width={w} height={CHIP_H} rx={CHIP_H / 2} fill={C.accentSoft} stroke={C.accent} strokeWidth={1.4} />
+      <rect
+        x={x}
+        y={y}
+        width={w}
+        height={CHIP_H}
+        rx={feature ? 5 : CHIP_H / 2}
+        fill={feature ? C.infoSoft : C.accentSoft}
+        stroke={feature ? C.info : C.accent}
+        strokeWidth={1.4}
+      />
       <Label x={x + w / 2} y={y + 15.5} size={CHIP_SIZE} weight={700} color={C.fg}>
         {text}
       </Label>
@@ -156,14 +168,15 @@ function Browser({ x, y }: { x: number; y: number }) {
 export default function ApiServerless(_: FigureProps) {
   const body = (b: { y: number }, i: number, extra = 0) => b.y + HEAD_H + 16 + extra + LINE * i
   const chipY = APIGW.y + HEAD_H + 8
+  const chipY2 = chipY + CHIP_H + 6
   const chips = ['Cognito ユーザープール', 'IAM', 'Lambda オーソライザー']
-  let cx = TX + Math.ceil(textWidth('認証：', 13)) + 4
+  const chipX0 = TX + Math.ceil(textWidth('認証：', 13)) + 4
+  let cx = chipX0
   const chipXs = chips.map((c) => {
     const x = cx
     cx += chipW(c) + 6
     return x
   })
-  const cacheX = cx + 10
   const sqsBoxX = CX + 14
   const sqsBoxW = BAR_R - sqsBoxX
   const sqsY = APIGW.y + APIGW.h + 9
@@ -197,10 +210,17 @@ export default function ApiServerless(_: FigureProps) {
           {chips.map((c, i) => (
             <Chip key={c} x={chipXs[i]} y={chipY} text={c} />
           ))}
-          <Chip x={cacheX} y={chipY} text="キャッシュ" />
-          <Row y={body(APIGW, 0, 28)} text="1 秒あたりのリクエスト数（レート）と、一時的な急増（バースト）に上限がある" />
-          <Row y={body(APIGW, 1, 28)} text="使用量プランで、API キーごとにも絞れる" />
-          <Row y={body(APIGW, 2, 28)} bold="超えると 429 Too Many Requests" text=" を返す（断られたリクエスト）" />
+          {/* キャッシュは認証の方式ではないので、別の行（機能：）に別の色・形で置く */}
+          <Label x={TX} y={chipY2 + 15.5} size={13} anchor="start">
+            機能：
+          </Label>
+          <Chip x={chipX0} y={chipY2} text="キャッシュ" feature />
+          <Label x={chipX0 + chipW('キャッシュ') + 8} y={chipY2 + 15.5} size={12.5} anchor="start" color={C.muted}>
+            応答を一時保存して、Lambda の呼び出しを減らす
+          </Label>
+          <Row y={body(APIGW, 0, CHIP_ROWS_H)} text="1 秒あたりのリクエスト数（レート）と、一時的な急増（バースト）に上限がある" />
+          <Row y={body(APIGW, 1, CHIP_ROWS_H)} text="使用量プランで、API キーごとにも絞れる" />
+          <Row y={body(APIGW, 2, CHIP_ROWS_H)} bold="超えると 429 Too Many Requests" text=" を返す（断られたリクエスト）" />
         </Bar>
 
         {/* ① → ②：イベントとして渡す。右に SQS を挟む案 */}
@@ -213,7 +233,7 @@ export default function ApiServerless(_: FigureProps) {
         {/* ---------- ② AWS Lambda ---------- */}
         <Bar y={LAMBDA.y} h={LAMBDA.h} title="AWS Lambda" note="（関数）" throttle="②">
           <Row y={body(LAMBDA, 0)} text="同時実行の上限を超えた呼び出しは、スロットリングされる" />
-          <Row y={body(LAMBDA, 1)} bold="予約された同時実行" text="で、関数ごとの枠を確保できる" />
+          <Row y={body(LAMBDA, 1)} bold="予約済み同時実行" text="で、関数ごとの枠を確保できる" />
           <Row y={body(LAMBDA, 2)} indent={13} text="（確保した数が、その関数の上限にもなる）" />
         </Bar>
         <Down y1={LAMBDA.y + LAMBDA.h} y2={DDB.y} label="読み書き" />

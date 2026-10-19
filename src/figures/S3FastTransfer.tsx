@@ -7,8 +7,9 @@ import { C, Label, Svg, type FigureProps } from './kit'
  * 1 1 本の細い矢印でまるごと送る → 途中で × 「切れた → 最初からやり直し」
  * 2 マルチパートアップロード：4 つのパート（1/4〜4/4）が並列に進む。1 本だけ × になり、その 1 本だけ再送
  * 3 「完了」の札が届き、バケットの中でパートが 1 つにくっつく（組み立て完了）
- * 4 S3 Transfer Acceleration：近くのエッジロケーションへ短い矢印 → AWS のネットワーク（太い線）でバケットへ。
+ * 4 S3 Transfer Acceleration：近くのエッジロケーションへ短い矢印 → AWS のネットワーク（最適化された経路。太い線）でバケットへ。
  *   比べるために公衆のインターネット（遠回り）の点線を薄く残す
+ * 自動再生（1 コマ 3 秒、2 倍速で 1.5 秒）で最後まで見えるよう、各コマの動きは 2 秒前後で終える
  * 5 2 つの方法を 2 行の表（使う場面・何が速くなる）にまとめる
  * 失敗は色に加えて × と文字で示す。スマホでも横にスクロールせずに見られる幅（560）
  */
@@ -24,15 +25,16 @@ const FILE_C = { x: FILE.x + FILE.w / 2, y: FILE.y + FILE.h / 2 }
 const TOP_Y = SENDER.y + SENDER.h + 2
 const BOT_Y = 434
 /** 東京リージョンの枠とバケット */
-const REGION = { x: 100, y: 426, w: 360, h: 120 }
-const BUCKET = { top: 440, bottom: 522, l: 140, r: 420, slant: 14 }
+const REGION = { x: 100, y: 426, w: 360, h: 146 }
+/** バケットの下の段はバケットの名前の行（上の段の札・「組み立て完了」と分ける） */
+const BUCKET = { top: 440, bottom: 546, l: 140, r: 420, slant: 14 }
 /** バケットの中のパートの札の y と「完了」の札の y */
 const IN_Y = 486
 const DONE_Y = 456
-const H = 554
+const H = 580
 
-/** 4 つのパートの列の x */
-const COLS = [180, 250, 330, 400] as const
+/** 4 つのパートの列の x（バケットの中に着いた札が、台形の斜めの辺にかからない範囲） */
+const COLS = [178, 246, 314, 382] as const
 /** 失敗するパート（4/4） */
 const FAIL = 3
 /** 失敗した札が止まる y と × の y */
@@ -43,6 +45,10 @@ const CROSS_Y = 266
 const EX = 150
 const EDGE = { x: 30, y: 170, w: 270, h: 84 }
 const NET_X = 410
+/** Transfer Acceleration の矢印の横の文字の x（動く札〈幅 72〉にかからない位置） */
+const EX_LABEL = EX + 44
+/** Transfer Acceleration の札が止まる y（東京リージョンの枠と矢印の先が見えるよう、枠の上で止める） */
+const EX_STOP = 400
 
 /** 札（パート・ファイル名）の大きさ */
 const PART_W = 44
@@ -172,7 +178,8 @@ export default function S3FastTransfer({ step }: FigureProps) {
             strokeWidth={endsActive ? 2.4 : 1.5}
             strokeLinejoin="round"
           />
-          <Label x={BUCKET.l + 12} y={BUCKET.top + 19} size={13} weight={700} anchor="start">
+          {/* バケットの名前は、上から降りてくる札の通り道にかからない左下の段に置く */}
+          <Label x={BUCKET.l + 22} y={BUCKET.bottom - 10} size={13} weight={700} anchor="start">
             S3 バケット
           </Label>
         </motion.g>
@@ -194,16 +201,17 @@ export default function S3FastTransfer({ step }: FigureProps) {
         {s === 1 && (
           <g key="s1">
             <VArrow x={CX} y1={TOP_Y} y2={BOT_Y} tone="line" width={1.5} />
-            <Label x={CX - 14} y={160} size={13} weight={700} anchor="end">
+            {/* 文字は、動く札（幅 72）が通る場所の左に置く */}
+            <Label x={CX - FILE_W / 2 - 10} y={160} size={13} weight={700} anchor="end">
               1 本の通信で
             </Label>
-            <Label x={CX - 14} y={178} size={13} anchor="end">
+            <Label x={CX - FILE_W / 2 - 10} y={178} size={13} anchor="end">
               まるごと送る
             </Label>
-            <motion.g initial={{ x: CX, y: TOP_Y + 20 }} animate={{ x: CX, y: FAIL_Y }} transition={{ duration: 1.8 * k, ease: 'linear' }}>
+            <motion.g initial={{ x: CX, y: TOP_Y + 20 }} animate={{ x: CX, y: FAIL_Y }} transition={{ duration: 0.9 * k, ease: 'linear' }}>
               <Tag w={FILE_W} h={FILE_H} label="video.mp4" mono />
             </motion.g>
-            <motion.g initial={{ opacity: k ? 0 : 1 }} animate={{ opacity: 1 }} transition={{ delay: 1.8 * k, duration: 0.3 * k }}>
+            <motion.g initial={{ opacity: k ? 0 : 1 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 * k, duration: 0.3 * k }}>
               <Cross x={CX} y={CROSS_Y} />
               <Label x={CX + 18} y={CROSS_Y + 4.5} size={13} weight={700} anchor="start" color={C.warn}>
                 切れた → 最初からやり直し
@@ -234,14 +242,14 @@ export default function S3FastTransfer({ step }: FigureProps) {
                   key={i}
                   initial={{ x: FILE_C.x, y: FILE_C.y, opacity: k ? 0 : 1 }}
                   animate={{ x: [FILE_C.x, x, x], y: [FILE_C.y, TOP_Y + 20, fail ? FAIL_Y : IN_Y], opacity: 1 }}
-                  transition={{ duration: (fail ? 1.3 : 2.2) * k, times: [0, fail ? 0.4 : 0.25, 1], ease: 'easeInOut' }}
+                  transition={{ duration: (fail ? 0.7 : 1.1) * k, times: [0, fail ? 0.4 : 0.27, 1], ease: 'easeInOut' }}
                 >
                   <Tag w={PART_W} h={PART_H} label={`${i + 1}/4`} />
                 </motion.g>
               )
             })}
             {/* 失敗した 1 本だけ再送 */}
-            <motion.g initial={{ opacity: k ? 0 : 1 }} animate={{ opacity: 1 }} transition={{ delay: 1.3 * k, duration: 0.3 * k }}>
+            <motion.g initial={{ opacity: k ? 0 : 1 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 * k, duration: 0.2 * k }}>
               <Cross x={COLS[FAIL]} y={CROSS_Y} />
               <Label x={COLS[FAIL] + 18} y={CROSS_Y + 4.5} size={13} weight={700} anchor="start" color={C.warn}>
                 失敗
@@ -253,7 +261,7 @@ export default function S3FastTransfer({ step }: FigureProps) {
             <motion.g
               initial={{ x: COLS[FAIL], y: TOP_Y + 20, opacity: 0 }}
               animate={{ x: COLS[FAIL], y: [TOP_Y + 20, TOP_Y + 20, IN_Y], opacity: [0, 1, 1] }}
-              transition={{ delay: 1.8 * k, duration: 1.8 * k, times: [0, 0.12, 1], ease: 'easeInOut' }}
+              transition={{ delay: 0.8 * k, duration: 0.6 * k, times: [0, 0.15, 1], ease: 'easeInOut' }}
             >
               <Tag w={PART_W} h={PART_H} label="4/4" tone="ok" />
             </motion.g>
@@ -264,16 +272,17 @@ export default function S3FastTransfer({ step }: FigureProps) {
         {s === 3 && (
           <g key="s3">
             <VArrow x={CX} y1={TOP_Y} y2={BOT_Y} tone="line" width={1.5} />
-            <Label x={CX + 14} y={196} size={12.5} anchor="start">
+            {/* 文字は、動く「完了」の札（幅 44）が通る場所の右に置く */}
+            <Label x={CX + 32} y={196} size={12.5} anchor="start">
               全部のパートを送ったら
             </Label>
-            <Label x={CX + 14} y={215} size={13} weight={700} anchor="start">
+            <Label x={CX + 32} y={215} size={13} weight={700} anchor="start">
               「完了」を伝える
             </Label>
-            <Label x={CX + 14} y={234} size={12} anchor="start" color={C.muted}>
+            <Label x={CX + 32} y={234} size={12} anchor="start" color={C.muted}>
               （100 MB 以上のファイルで勧められる）
             </Label>
-            <motion.g initial={{ x: CX, y: TOP_Y + 20 }} animate={{ x: CX, y: DONE_Y }} transition={{ duration: 1.4 * k, ease: 'easeInOut' }}>
+            <motion.g initial={{ x: CX, y: TOP_Y + 20 }} animate={{ x: CX, y: DONE_Y }} transition={{ duration: 0.6 * k, ease: 'easeInOut' }}>
               <Tag w={44} h={22} label="完了" tone="ok" />
             </motion.g>
             {COLS.map((x, i) => (
@@ -281,12 +290,12 @@ export default function S3FastTransfer({ step }: FigureProps) {
                 key={i}
                 initial={{ x, y: IN_Y, opacity: 1 }}
                 animate={{ x: [x, x, CX + (i - 1.5) * (PART_W + 2), CX + (i - 1.5) * (PART_W + 2)], y: IN_Y, opacity: [1, 1, 1, 0] }}
-                transition={{ duration: 2.8 * k, times: [0, 0.55, 0.8, 1], ease: 'easeInOut' }}
+                transition={{ duration: 1.2 * k, times: [0, 0.5, 0.8, 1], ease: 'easeInOut' }}
               >
                 <Tag w={PART_W} h={PART_H} label={`${i + 1}/4`} />
               </motion.g>
             ))}
-            <motion.g initial={{ opacity: k ? 0 : 1 }} animate={{ opacity: [0, 0, 1] }} transition={{ duration: 2.8 * k, times: [0, 0.8, 1] }}>
+            <motion.g initial={{ opacity: k ? 0 : 1 }} animate={{ opacity: [0, 0, 1] }} transition={{ duration: 1.4 * k, times: [0, 0.86, 1] }}>
               <g transform={`translate(${CX} ${IN_Y})`}>
                 <Tag w={PART_W * 4 + 6} h={PART_H} label="video.mp4（1 つのオブジェクト）" />
               </g>
@@ -312,7 +321,7 @@ export default function S3FastTransfer({ step }: FigureProps) {
             </g>
             {/* 送り手 → エッジ（短い） */}
             <VArrow x={EX} y1={TOP_Y} y2={EDGE.y - 3} tone="accent" />
-            <Label x={EX + 14} y={134} size={13} weight={700} anchor="start">
+            <Label x={EX_LABEL} y={134} size={13} weight={700} anchor="start">
               近いので短い
             </Label>
             <rect x={EDGE.x} y={EDGE.y} width={EDGE.w} height={EDGE.h} rx={10} fill={C.accentSoft} stroke={C.accent} strokeWidth={2.4} />
@@ -327,16 +336,17 @@ export default function S3FastTransfer({ step }: FigureProps) {
             </Label>
             {/* エッジ → バケット（AWS のネットワーク。太い線） */}
             <VArrow x={EX} y1={EDGE.y + EDGE.h} y2={BOT_Y} tone="accent" width={6} />
-            <Label x={EX + 16} y={335} size={13} weight={700} anchor="start">
+            {/* 利用者専用の回線（Direct Connect）ではなく、AWS のグローバルなネットワークの最適化された経路 */}
+            <Label x={EX_LABEL} y={335} size={13} weight={700} anchor="start">
               AWS のネットワーク
             </Label>
-            <Label x={EX + 16} y={353} size={12} anchor="start" color={C.muted}>
-              （速くて安定した専用の回線）
+            <Label x={EX_LABEL} y={353} size={12} anchor="start" color={C.muted}>
+              （最適化された経路で運ぶ）
             </Label>
             <motion.g
               initial={{ x: EX, y: TOP_Y + 20 }}
-              animate={{ x: EX, y: [TOP_Y + 20, EDGE.y - 16, EDGE.y + EDGE.h + 14, BOT_Y - 16] }}
-              transition={{ duration: 2.6 * k, times: [0, 0.3, 0.45, 1], ease: 'easeInOut' }}
+              animate={{ x: EX, y: [TOP_Y + 20, EDGE.y - 16, EDGE.y + EDGE.h + 14, EX_STOP] }}
+              transition={{ duration: 2.0 * k, times: [0, 0.3, 0.45, 1], ease: 'easeInOut' }}
             >
               <Tag w={FILE_W} h={FILE_H} label="video.mp4" mono />
             </motion.g>

@@ -77,12 +77,15 @@ const BARS_TOP = 62
 const DESC_Y = 92
 const DESC_LH = 18
 /** RPO の札 */
-const TAG = { w: 116, h: 44, dy: 8 }
-/** 2 行目の流れ：東京の箱 → 矢印 → 大阪の箱 */
-const FLOW = { boxW: 104, boxH: 28, dy: 42, gap: 8 }
+const TAG = { w: 104, h: 44, dy: 8 }
+/**
+ * 2 行目の流れ：東京の箱 → 矢印 → 大阪の箱。大阪の箱は RPO の札の左に収める。
+ * 矢印は、上の文字（③ の『両方で書ける・非同期』がいちばん長い）より両端の矢じりの分だけ長くとる
+ */
+const FLOW = { boxW: 98, boxH: 28, dy: 42, gap: 6 }
 const FLOW_ARROW_L = TEXT_X + FLOW.boxW + FLOW.gap
-const FLOW_ARROW_R = FLOW_ARROW_L + 128
-const FLOW_BOX2_X = FLOW_ARROW_R + FLOW.gap
+const FLOW_BOX2_X = TEXT_R - TAG.w - FLOW.gap - FLOW.boxW
+const FLOW_ARROW_R = FLOW_BOX2_X - FLOW.gap
 
 const barH = (it: Item) => DESC_Y + DESC_LH * (it.lines.length - 1) + 12
 const BAR_Y = ITEMS.reduce<number[]>((ys, _, i) => [...ys, i === 0 ? BARS_TOP : ys[i - 1] + barH(ITEMS[i - 1]) + BAR_GAP], [])
@@ -126,7 +129,7 @@ function Bar({ it, i }: { it: Item; i: number }) {
       </Label>
       {/* RPO の札（右端） */}
       <rect x={tagX} y={y + TAG.dy} width={TAG.w} height={TAG.h} rx={8} fill={C.accentSoft} stroke={C.accent} strokeWidth={1.5} />
-      <Label x={tagX + TAG.w / 2} y={y + TAG.dy + 15} size={11.5} color={C.fg}>
+      <Label x={tagX + TAG.w / 2} y={y + TAG.dy + 15} size={12} color={C.fg}>
         RPO の目安
       </Label>
       <Label x={tagX + TAG.w / 2} y={y + TAG.dy + 36} size={18} weight={700} color={C.accent}>
@@ -147,10 +150,10 @@ function Bar({ it, i }: { it: Item; i: number }) {
         markerEnd={`url(#${it.both ? 'arrow-info' : 'arrow-accent'})`}
         markerStart={it.both ? 'url(#arrow-info)' : undefined}
       />
-      <Label x={(FLOW_ARROW_L + FLOW_ARROW_R) / 2} y={ay - 6} size={11.5} weight={700} color={it.both ? C.info : C.accent}>
+      <Label x={(FLOW_ARROW_L + FLOW_ARROW_R) / 2} y={ay - 8} size={12} weight={700} color={it.both ? C.info : C.accent}>
         {it.arrowText}
       </Label>
-      <Label x={(FLOW_ARROW_L + FLOW_ARROW_R) / 2} y={ay + 15} size={11.5} color={C.muted}>
+      <Label x={(FLOW_ARROW_L + FLOW_ARROW_R) / 2} y={ay + 17} size={12} color={C.muted}>
         {it.what}
       </Label>
       <rect x={FLOW_BOX2_X} y={fy} width={FLOW.boxW} height={FLOW.boxH} rx={6} fill={C.bg} stroke={C.line} strokeWidth={1.3} />
@@ -181,7 +184,7 @@ export default function CrossRegionCopy(_: FigureProps) {
           東京リージョン → 大阪リージョンへの複製
         </Label>
         <Label x={BAR_X} y={45} size={12.5} anchor="start" color={C.muted}>
-          RPO（復旧時点目標）＝ 災害のとき、どれだけ前までのデータを失うか。札の時間は目安
+          RPO（目標復旧時点）＝ 災害のとき、どれだけ前までのデータを失うか。札の時間は目安
         </Label>
 
         {/* 左の縦の矢印：下ほど RPO が短い */}

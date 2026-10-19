@@ -95,7 +95,8 @@ const CARD_PAD = 10
 const CARD_GAP = 8
 const ROW_GAP = 8
 const MAIN_SIZE = 14
-const SUB_SIZE = 11.5
+/** パッチのカードの添え書き（スマホで 0.57 倍に縮んでも読めるよう、13 にして本文と同じ色にする） */
+const SUB_SIZE = 13
 /** 共有のカードの 2 行目 */
 const SPLIT_SUB_SIZE = 13
 const BAND_GAP = 12
@@ -128,7 +129,7 @@ interface BandLayout {
 function cardSize(card: Card, split: boolean): { w: number; h: number } {
   const subSize = split ? SPLIT_SUB_SIZE : SUB_SIZE
   const w = Math.ceil(Math.max(textWidth(card.main, MAIN_SIZE), card.sub ? textWidth(card.sub, subSize) : 0)) + CARD_PAD * 2
-  const h = card.sub ? (split ? 48 : 44) : 30
+  const h = card.sub ? 48 : 30
   return { w, h }
 }
 
@@ -184,7 +185,7 @@ function BandView({ y, layout }: { y: number; layout: BandLayout }) {
         {band.title}
       </Label>
       {band.note && (
-        <Label x={BAND_X + 16} y={y + 45} size={12.5} anchor="start" color={C.fg}>
+        <Label x={BAND_X + 16} y={y + 45} size={13} anchor="start" color={C.fg}>
           {band.note}
         </Label>
       )}
@@ -207,10 +208,10 @@ function BandView({ y, layout }: { y: number; layout: BandLayout }) {
                 </>
               ) : (
                 <>
-                  <Label x={cx} y={cy + h / 2 - 3} size={MAIN_SIZE}>
+                  <Label x={cx} y={cy + h / 2 - 4} size={MAIN_SIZE}>
                     {p.card.main}
                   </Label>
-                  <Label x={cx} y={cy + h / 2 + 13} size={SUB_SIZE} color={C.muted}>
+                  <Label x={cx} y={cy + h / 2 + 14} size={SUB_SIZE}>
                     {p.card.sub}
                   </Label>
                 </>

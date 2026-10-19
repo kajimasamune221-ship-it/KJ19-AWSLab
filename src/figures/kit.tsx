@@ -31,6 +31,8 @@ export const C = {
 /**
  * 図全体の枠。viewBox の幅に合わせて横幅いっぱいに伸縮する。
  * スマホでは文字が小さくなりすぎないよう、最小幅（既定 560px）を保って図の中だけ横にスクロールさせる
+ * PC（lg 以上）では画面の高さに収めるが、縦長の図が小さくなりすぎないよう、元の大きさの 1.1 倍の高さまでは縮めない
+ * （そのぶん縦にスクロールする）。アニメは StepPlayer が画面に収める決まりで上書きする（コマ送りのボタンが見えるように）
  */
 export function Svg({ w, h, title, children, minWidth = 560 }: { w: number; h: number; title: string; children: ReactNode; minWidth?: number }) {
   return (
@@ -40,8 +42,8 @@ export function Svg({ w, h, title, children, minWidth = 560 }: { w: number; h: n
         viewBox={`0 0 ${w} ${h}`}
         role="img"
         aria-label={title}
-        className="block h-auto w-full select-none lg:max-h-[calc(100dvh-15rem)]"
-        style={{ color: C.fg, minWidth: Math.min(minWidth, w) }}
+        className="block h-auto w-full select-none lg:max-h-[max(calc(100dvh-15rem),var(--fig-floor-h))]"
+        style={{ color: C.fg, minWidth: Math.min(minWidth, w), ['--fig-floor-h' as string]: `${Math.round(h * 1.1)}px` }}
       >
         <title>{title}</title>
         <defs>

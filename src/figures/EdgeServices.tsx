@@ -19,10 +19,10 @@ const SW = W - SX * 2
 const TX = SX + 14
 const TR = SX + SW - 14
 
-// ---- 通り道の列（2 つの区画で同じ位置） ----
-const COL_USER = { x: 18, w: 60 }
-const COL_EDGE = { x: 104, w: 140 }
-const COL_NET = { x: 268, w: 126 }
+// ---- 通り道の列（2 つの区画で同じ位置。箱の間は 30 あけて、矢印の線が見えるようにする） ----
+const COL_USER = { x: 14, w: 54 }
+const COL_EDGE = { x: 98, w: 134 }
+const COL_NET = { x: 262, w: 126 }
 const COL_END = { x: 418, w: 126 }
 const NODE_H = 68
 
@@ -68,7 +68,7 @@ const ITEMS: Item[] = [
     title: 'IP アドレス',
     rows: [
       [CF_P, { t: 'ふつうはドメイン名（xxx.cloudfront.net）で使う。' }],
-      [{ t: 'IP アドレスは決まっていない' }],
+      [{ t: 'IP アドレスは決まっていない（固定の IP は申請して使うオプション）' }],
       [GA_P, { t: '固定のエニーキャスト IP アドレス（IPv4 で 2 つ）。' }],
       [{ t: '相手のファイアウォールの許可リストに登録しやすい' }],
     ],
@@ -212,9 +212,9 @@ export default function EdgeServices(_: FigureProps) {
         <Section y={GA.y} h={GA.h} title="AWS Global Accelerator" desc="固定 IP の入口から、AWS のネットワークで近道">
           <Person cx={COL_USER.x + COL_USER.w / 2} y={gaRow} />
           <Right x1={COL_USER.x + COL_USER.w} x2={COL_EDGE.x} y={gaRow + mid} />
-          <Node col={COL_EDGE} y={gaRow} title="エッジロケーション" tag="固定の IP アドレス" tone="info" subs={['AWS の網への入口']} />
+          <Node col={COL_EDGE} y={gaRow} title="エッジロケーション" tag="固定の IP アドレス" tone="info" subs={['いちばん近い入口']} />
           <Right x1={COL_EDGE.x + COL_EDGE.w} x2={COL_NET.x} y={gaRow + mid} />
-          <Node col={COL_NET} y={gaRow} title="AWS のネットワーク" subs={['混雑した経路を避け', 'AWS の網で近道']} />
+          <Node col={COL_NET} y={gaRow} title="AWS のネットワーク" subs={['混雑した経路を避け', 'ここを通って近道']} />
           <Right x1={COL_NET.x + COL_NET.w} x2={COL_END.x} y={gaRow + mid} />
           <Node col={COL_END} y={gaRow} title="エンドポイント" subs={['ALB・NLB・EC2', 'Elastic IP アドレス']} />
         </Section>

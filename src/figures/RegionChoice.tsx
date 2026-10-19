@@ -127,7 +127,7 @@ export default function RegionChoice(_: FigureProps) {
           どのリージョンに置く？
         </Label>
         <line x1={W / 2} y1={HEAD.y + HEAD.h} x2={W / 2} y2={ARROW_BOTTOM} stroke={C.fg} strokeWidth={2.5} markerEnd="url(#arrow)" />
-        <Label x={W / 2 + 12} y={HEAD.y + HEAD.h + 19} size={12} anchor="start" color={C.muted}>
+        <Label x={W / 2 + 12} y={HEAD.y + HEAD.h + 19} size={13} anchor="start" color={C.muted}>
           4 つの物差しで決める
         </Label>
 

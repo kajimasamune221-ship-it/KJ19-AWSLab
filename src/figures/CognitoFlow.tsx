@@ -95,6 +95,25 @@ function Chip({ x, y, w, tone, children, size = 12, h = 24 }: { x: number; y: nu
   )
 }
 
+/**
+ * 右側の「アプリが受け取る」。利用者の箱と同じスマホの小さな印を付け、受け取るコマ（now）では太字・強調色にする
+ * （縦 1 列の流れのまま、STS が S3 へ直接渡すのではなく、いったんアプリへ戻ることを示す）
+ */
+function ToApp({ y, now }: { y: number; now: boolean }) {
+  const color = now ? C.accent : C.muted
+  return (
+    <g>
+      <g fill="none" stroke={color} strokeWidth={now ? 2.2 : 1.8} strokeLinecap="round">
+        <rect x={RX} y={y - 10} width={12} height={20} rx={2.5} />
+        <line x1={RX + 4} y1={y + 5} x2={RX + 8} y2={y + 5} />
+      </g>
+      <Label x={RX + 19} y={y + 4.5} size={13} weight={now ? 700 : 400} anchor="start" color={color}>
+        アプリが受け取る
+      </Label>
+    </g>
+  )
+}
+
 /** 箱（サービス）。now は太枠で強調 */
 function Service({ x = COL.x, w = COL.w, y, h, now, tone = 'accent', children }: { x?: number; w?: number; y: number; h: number; now: boolean; tone?: Tone; children: ReactNode }) {
   return (
@@ -384,9 +403,7 @@ export default function CognitoFlow({ step }: FigureProps) {
           <Label x={TOKEN.x + 28} y={TOKEN.y + 36} size={12} anchor="start" color={C.muted}>
             ID トークン・アクセストークン
           </Label>
-          <Label x={RX} y={TOKEN.y + TOKEN.h / 2 + 4.5} size={12} anchor="start" color={C.muted}>
-            アプリが受け取る
-          </Label>
+          <ToApp y={TOKEN.y + TOKEN.h / 2} now={s === 1} />
         </motion.g>
 
         {/* ---------- ID プール ---------- */}
@@ -437,9 +454,7 @@ export default function CognitoFlow({ step }: FigureProps) {
               （切れたら使えない）
             </Label>
           </Service>
-          <Label x={RX} y={CRED.y + CRED.h / 2 + 4.5} size={12} anchor="start" color={C.muted}>
-            アプリが受け取る
-          </Label>
+          <ToApp y={CRED.y + CRED.h / 2} now={s === 3} />
         </motion.g>
 
         {/* ---------- S3 バケット ---------- */}

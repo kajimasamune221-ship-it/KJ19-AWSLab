@@ -53,7 +53,7 @@ function Cyl({ cx, y, w, on, children }: { cx: number; y: number; w: number; on:
 }
 
 /** 札（社内／AWS・まとめのタグ） */
-function Pill({ cx, cy, text, w, tone = 'line', bold = true, size = 12.5 }: { cx: number; cy: number; text: string; w: number; tone?: 'line' | 'accent'; bold?: boolean; size?: number }) {
+function Pill({ cx, cy, text, w, tone = 'line', bold = true, size = 13 }: { cx: number; cy: number; text: string; w: number; tone?: 'line' | 'accent'; bold?: boolean; size?: number }) {
   return (
     <g>
       <rect x={cx - w / 2} y={cy - 11} width={w} height={22} rx={11} fill={tone === 'accent' ? C.accentSoft : C.bg} stroke={tone === 'accent' ? C.accent : C.line} strokeWidth={1.5} />
@@ -70,7 +70,7 @@ function ThickArrow({ x1, x2, y, on, label }: { x1: number; x2: number; y: numbe
     <g>
       <line x1={x1} y1={y} x2={x2} y2={y} stroke={on ? C.accent : C.line} strokeWidth={4} markerEnd={`url(#${on ? 'arrow-accent' : 'arrow'})`} />
       {label && (
-        <Label x={(x1 + x2 - 8) / 2} y={y - 8} size={12} weight={700} color={on ? C.accent : C.fg}>
+        <Label x={(x1 + x2 - 8) / 2} y={y - 8} size={13} weight={700} color={on ? C.accent : C.fg}>
           {label}
         </Label>
       )}
@@ -89,7 +89,7 @@ function DoubleArrow({ x1, x2, y, on, label }: { x1: number; x2: number; y: numb
       <line x1={x1} y1={y + 2.5} x2={base} y2={y + 2.5} stroke={color} strokeWidth={1.6} />
       <path d={`M${base} ${y - 5.5}L${tip} ${y}L${base} ${y + 5.5}Z`} fill={color} />
       {label && (
-        <Label x={(x1 + x2 - 8) / 2} y={y - 9} size={12} weight={700} color={on ? C.accent : C.fg}>
+        <Label x={(x1 + x2 - 8) / 2} y={y - 9} size={13} weight={700} color={on ? C.accent : C.fg}>
           {label}
         </Label>
       )}
@@ -136,8 +136,13 @@ function TableFrame({ cx, y, w, k, animate }: { cx: number; y: number; w: number
   )
 }
 
-/** 円を描く矢印＋「変更を続けて複製」 */
-function ReplicateNote({ cx, y, k }: { cx: number; y: number; k: number }) {
+/**
+ * 円を描く矢印＋「変更を続けて複製」。
+ * 矢印の先（右上で右下を向く）は円より約 10 上まで出るので、DMS の箱の下端（boxBottom）から 32 下げた所に置く
+ */
+const REPLICATE_GAP = 32
+function ReplicateNote({ cx, boxBottom, k }: { cx: number; boxBottom: number; k: number }) {
+  const y = boxBottom + REPLICATE_GAP
   const r = 8
   const ix = cx - 62
   const iy = y - 4
@@ -145,7 +150,7 @@ function ReplicateNote({ cx, y, k }: { cx: number; y: number; k: number }) {
   return (
     <motion.g initial={k ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.4 * k, delay: 0.3 * k }}>
       <path d={`M${ix + r} ${iy}A${r} ${r} 0 1 1 ${ix + r * Math.cos(a)} ${iy + r * Math.sin(a)}`} fill="none" stroke={C.accent} strokeWidth={2} markerEnd="url(#arrow-accent)" />
-      <Label x={ix + r + 8} y={y} size={12.5} weight={700} anchor="start" color={C.accent}>
+      <Label x={ix + r + 8} y={y} size={13} weight={700} anchor="start" color={C.accent}>
         変更を続けて複製
       </Label>
     </motion.g>
@@ -205,7 +210,7 @@ function Band({ y, title, tag, tagW, showTag, now, dim, srcName, dstName, runnin
         <Rows cx={SRC.cx} y={cylY + 22} w={SRC.w - 30} color={C.line} k={k} animate={false} />
         {running && (
           <motion.g initial={k ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.4 * k }}>
-            <Label x={SRC.cx} y={cylY + 66} size={12.5} weight={700} color={C.ok}>
+            <Label x={SRC.cx} y={cylY + 66} size={13} weight={700} color={C.ok}>
               稼働中
             </Label>
           </motion.g>
@@ -304,7 +309,7 @@ export default function DbMigrationFlow({ step }: FigureProps) {
           {!aShowDms && <Unknown y={aArea} />}
           {aShowDms && (
             <motion.g initial={k && s === 1 ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.4 * k }}>
-              <Box x={TOOL.x} y={aBoxY} w={TOOL.w} h={44} label="AWS DMS" sub="データを移す" fontSize={15} active={aDmsActive} />
+              <Box x={TOOL.x} y={aBoxY} w={TOOL.w} h={44} label="AWS DMS" sub="データを移す" fontSize={16} active={aDmsActive} />
               <ThickArrow x1={srcR} x2={toolL} y={aMid} on={aDmsActive} />
               <ThickArrow x1={toolR} x2={dstL} y={aMid} on={aDmsActive} label="データ" />
             </motion.g>
@@ -312,7 +317,7 @@ export default function DbMigrationFlow({ step }: FigureProps) {
           {running && (
             <>
               <FlowArrow x1={srcR} x2={toolL} y={aMid - 12} k={k} />
-              <ReplicateNote cx={TOOL_CX} y={aCylY + CYL_H + 18} k={k} />
+              <ReplicateNote cx={TOOL_CX} boxBottom={aBoxY + 44} k={k} />
             </>
           )}
         </motion.g>
@@ -338,11 +343,11 @@ export default function DbMigrationFlow({ step }: FigureProps) {
           {!bShowSct && <Unknown y={bArea} />}
           {bShowSct && (
             <motion.g initial={k && s === 2 ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.4 * k }}>
-              <Box x={TOOL.x} y={bSctY} w={TOOL.w} h={BOX_H} label="AWS SCT" sub="形を変換" fontSize={15} active={bSctActive} />
+              <Box x={TOOL.x} y={bSctY} w={TOOL.w} h={BOX_H} label="AWS SCT" sub="形を変換" fontSize={16} active={bSctActive} />
               <DoubleArrow x1={srcR} x2={toolL} y={bSchemaY} on={bSctActive} />
               <DoubleArrow x1={toolR} x2={dstL} y={bSchemaY} on={bSctActive} label="スキーマ" />
               {/* DMS の箱は SCT のコマでは薄く出し、次のコマで矢印とともに強調する */}
-              <Box x={TOOL.x} y={bDmsY} w={TOOL.w} h={BOX_H} label="AWS DMS" sub="データを移す" fontSize={15} active={bDmsActive} dim={!bShowDms} />
+              <Box x={TOOL.x} y={bDmsY} w={TOOL.w} h={BOX_H} label="AWS DMS" sub="データを移す" fontSize={16} active={bDmsActive} dim={!bShowDms} />
             </motion.g>
           )}
           {bShowDms && (
@@ -354,8 +359,8 @@ export default function DbMigrationFlow({ step }: FigureProps) {
           {running && (
             <>
               <FlowArrow x1={srcR} x2={toolL} y={bDataY - 12} k={k} />
-              {/* 下段は DMS の箱が道具の領域の下端まであるので、箱に触れないよう少し下げる */}
-              <ReplicateNote cx={TOOL_CX} y={bCylY + CYL_H + 24} k={k} />
+              {/* 下段は DMS の箱が道具の領域の下端まであるので、上段より下に来る（どちらも箱の下端から同じ間隔） */}
+              <ReplicateNote cx={TOOL_CX} boxBottom={bDmsY + BOX_H} k={k} />
             </>
           )}
         </motion.g>

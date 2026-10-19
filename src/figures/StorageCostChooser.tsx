@@ -6,10 +6,10 @@ import { C, Label, Svg, type FigureProps } from './kit'
  * ① アクセスの傾向が分からない・変わる？ → はい：S3 Intelligent-Tiering／いいえ ↓
  * ② どのくらいの頻度で読む？ → よく読む：S3 Standard／たまに読む：S3 Standard-IA（作り直せるなら One Zone-IA）／めったに読まない ↓
  * ③ 取り出しにどれだけ待てる？ → 待てない：Glacier Instant Retrieval／数分〜数時間：Glacier Flexible Retrieval／12 時間ほど：Glacier Deep Archive
- * 各結果のバーの最後の行に 3 つのチップ（保存の料金＝■ の数と文字・最低保存期間・取り出しの料金）。料金の額は書かない。
+ * 結果のバーは 1 行目に名前（と短い一言）、最後の行に 3 つのチップ（保存の料金＝■ の数と文字・最低保存期間・取り出しの料金。13 の文字）。料金の額は書かない。
  * 枝は左の縦の幹から右向きの矢印で出し、条件の文字をその横に書く（向きと文字で区別し、色は補助）。
  * 最後に、最低保存期間より早く消したときの料金と、ライフサイクルルールの一言。
- * スマホでも横にスクロールしない幅（560）
+ * スマホでも横にスクロールしない幅（560）。PC では高さで縮むので、縦は 930 前後に詰める
  */
 
 const W = 560
@@ -17,30 +17,36 @@ const X = 8
 const BW = W - X * 2
 /** 質問のバーの両端のとがり（ひし形風）と高さ */
 const TIP = 16
-const Q_H = 42
+const Q_H = 36
 /** 枝を出す左の縦の幹の x */
-const TRUNK_X = 36
+const TRUNK_X = 34
 /** 結果のバーの左端・右端・内側の余白 */
-const BAR_X = 56
+const BAR_X = 50
 const BAR_R = W - X
-const BAR_IN = 12
+const BAR_IN = 10
 /** 枝の条件の行の高さ（文字の行 → バーの上端） */
-const COND_H = 26
-/** チップ */
-const CHIP_SIZE = 12
-const CHIP_H = 22
-const CHIP_PAD = 8
-const CHIP_GAP = 6
-const CHIP_ROW_GAP = 6
+const COND_H = 23
+/** チップ（文字は 13） */
+const CHIP_SIZE = 13
+const CHIP_H = 23
+const CHIP_PAD = 7
+const CHIP_GAP = 5
+const CHIP_ROW_GAP = 5
 /** 保存の料金の目盛り（■）の 1 つの大きさとすき間 */
 const CELL = 10
 const CELL_GAP = 3
 const COST_PREFIX = '保存の料金：'
+/** バーの中：名前の行・注記の行のベースライン、チップの上端（注記なし／あり）、下の余白 */
+const NAME_Y = 21
+const NOTE_Y = 40
+const CHIPS_TOP = 30
+const CHIPS_TOP_NOTE = 49
+const BAR_PAD_B = 9
 /** すき間：質問のバー → 最初の枝／結果のバー → 次の枝／最後の結果のバー → 次の質問（「いいえ」の文字の行を含む） */
-const GAP_Q = 12
-const GAP_BAR = 12
-const GAP_NEXT = 48
-const TOP = 60
+const GAP_Q = 8
+const GAP_BAR = 8
+const GAP_NEXT = 32
+const TOP = 54
 
 interface Chip {
   text: string
@@ -50,9 +56,10 @@ interface Chip {
 }
 interface Result {
   name: string
-  desc: string
-  note?: string
-  noteTone?: 'muted' | 'warn'
+  /** 名前の右に添える短い一言 */
+  desc?: string
+  /** 名前の下の行（説明・代わりのクラス）。strong は太字にする部分 */
+  note?: { t: string; strong?: boolean }[]
   chips: Chip[]
 }
 interface Branch {
@@ -77,8 +84,7 @@ const QUESTIONS: Q[] = [
         cond: 'はい',
         result: {
           name: 'S3 Intelligent-Tiering',
-          desc: 'アクセスに合わせて自動で層を移す（取り出しの料金なし）',
-          note: 'オブジェクトごとに少額の監視の料金がかかる',
+          note: [{ t: 'アクセスに合わせて自動で層を移す。オブジェクトごとに少額の監視の料金' }],
           chips: [{ text: '保存の料金：層によって変わる', tone: 'info' }, { text: '最低保存期間：なし' }, { text: '取り出しの料金：なし' }],
         },
       },
@@ -93,7 +99,7 @@ const QUESTIONS: Q[] = [
         cond: 'よく読む（毎日〜毎週）',
         result: {
           name: 'S3 Standard',
-          desc: 'いちばん基本のクラス。いつでもすぐ読める',
+          desc: 'いつでもすぐ読める基本のクラス',
           chips: [{ text: '高い', squares: 5 }, { text: '最低保存期間：なし' }, { text: '取り出しの料金：なし' }],
         },
       },
@@ -101,9 +107,8 @@ const QUESTIONS: Q[] = [
         cond: 'たまに読む（目安：月に 1 回ほど）。読むときはすぐ要る',
         result: {
           name: 'S3 Standard-IA',
-          desc: 'たまにしか読まないが、読むときはすぐ要るデータ',
-          note: '作り直せるデータなら S3 One Zone-IA（1 つの AZ だけに保存。さらに安い）',
-          noteTone: 'warn',
+          desc: 'IA＝低頻度アクセス',
+          note: [{ t: '作り直せるデータなら ' }, { t: 'S3 One Zone-IA', strong: true }, { t: '（1 つの AZ だけに保存。さらに安い）' }],
           chips: [{ text: '', squares: 4 }, { text: '最低保存期間：30 日' }, { text: '取り出しの料金：あり', tone: 'warn' }],
         },
       },
@@ -118,7 +123,7 @@ const QUESTIONS: Q[] = [
         cond: '待てない（ミリ秒で要る）',
         result: {
           name: 'S3 Glacier Instant Retrieval',
-          desc: 'めったに読まないが、読むときはミリ秒で取り出せる',
+          desc: 'ミリ秒で取り出せる',
           chips: [{ text: '', squares: 3 }, { text: '最低保存期間：90 日' }, { text: '取り出しの料金：あり', tone: 'warn' }],
         },
       },
@@ -126,7 +131,7 @@ const QUESTIONS: Q[] = [
         cond: '数分〜数時間なら待てる',
         result: {
           name: 'S3 Glacier Flexible Retrieval',
-          desc: '取り出しに数分〜数時間（取り出し方で変わる）',
+          desc: '取り出しに数分〜数時間',
           chips: [{ text: '', squares: 2 }, { text: '最低保存期間：90 日' }, { text: '取り出しの料金：取り出し方で変わる', tone: 'warn' }],
         },
       },
@@ -134,7 +139,7 @@ const QUESTIONS: Q[] = [
         cond: '12 時間ほど待てる（ほぼ読まない長期保管）',
         result: {
           name: 'S3 Glacier Deep Archive',
-          desc: '長く保管するだけのデータ。標準の取り出しで 12 時間以内',
+          desc: '標準の取り出しで 12 時間以内',
           chips: [{ text: '安い', squares: 1 }, { text: '最低保存期間：180 日' }, { text: '取り出しの料金：あり', tone: 'warn' }],
         },
       },
@@ -171,10 +176,10 @@ function layoutChips(chips: Chip[], x0: number, right: number): { c: Chip; x: nu
 const chipRows = (chips: Chip[]) => layoutChips(chips, BAR_X + BAR_IN, BAR_R - BAR_IN).reduce((m, p) => Math.max(m, p.row), 0) + 1
 
 /** 結果のバーの高さ（名前 → 一言 → 注意 → チップ） */
+const chipsTop = (r: Result) => (r.note ? CHIPS_TOP_NOTE : CHIPS_TOP)
 const barHeight = (r: Result) => {
-  const chipsTop = (r.note ? 72 : 54) // チップの上端（バーの上端から）
   const rows = chipRows(r.chips)
-  return chipsTop + rows * CHIP_H + (rows - 1) * CHIP_ROW_GAP + 11
+  return chipsTop(r) + rows * CHIP_H + (rows - 1) * CHIP_ROW_GAP + BAR_PAD_B
 }
 
 /** 各質問のバーの上端と、各枝（条件の行）の上端を順に決める */
@@ -199,9 +204,9 @@ let H = 0
 const LAST_Q = QUESTIONS[QUESTIONS.length - 1]
 const LAST_BR = BR_Y[QUESTIONS.length - 1]
 const FLOW_END = LAST_BR[LAST_BR.length - 1] + COND_H + barHeight(LAST_Q.branches[LAST_Q.branches.length - 1].result)
-const FOOT_Y = FLOW_END + 20
-const FOOT_H = 54
-H = FOOT_Y + FOOT_H + 8
+const FOOT_Y = FLOW_END + 14
+const FOOT_H = 50
+H = FOOT_Y + FOOT_H + 6
 
 /** 質問のバー（両端をとがらせた形。左に番号） */
 function QBar({ y, q }: { y: number; q: Q }) {
@@ -211,7 +216,7 @@ function QBar({ y, q }: { y: number; q: Q }) {
   return (
     <g>
       <polygon points={pts} fill={C.panel} stroke={C.line} strokeWidth={1.5} strokeLinejoin="round" />
-      <rect x={l + TIP + 8} y={y + Q_H / 2 - 13} width={30} height={26} rx={13} fill={C.fg} />
+      <rect x={l + TIP + 8} y={y + Q_H / 2 - 12} width={30} height={24} rx={12} fill={C.fg} />
       <Label x={l + TIP + 23} y={y + Q_H / 2 + 5} size={14} weight={700} color={C.bg}>
         {q.no}
       </Label>
@@ -233,7 +238,7 @@ function ChipView({ c, x, y }: { c: Chip; x: number; y: number }) {
       <rect x={x} y={y} width={w} height={CHIP_H} rx={CHIP_H / 2} fill={fill} stroke={stroke} strokeWidth={1.3} />
       {c.squares ? (
         <g>
-          <Label x={x + CHIP_PAD} y={y + 15.5} size={CHIP_SIZE} anchor="start">
+          <Label x={x + CHIP_PAD} y={y + 16} size={CHIP_SIZE} anchor="start">
             {COST_PREFIX}
           </Label>
           {Array.from({ length: c.squares }, (_, i) => (
@@ -248,13 +253,13 @@ function ChipView({ c, x, y }: { c: Chip; x: number; y: number }) {
             />
           ))}
           {c.text && (
-            <Label x={x + CHIP_PAD + textWidth(COST_PREFIX, CHIP_SIZE) + c.squares * CELL + (c.squares - 1) * CELL_GAP + 5} y={y + 15.5} size={CHIP_SIZE} anchor="start" weight={700}>
+            <Label x={x + CHIP_PAD + textWidth(COST_PREFIX, CHIP_SIZE) + c.squares * CELL + (c.squares - 1) * CELL_GAP + 5} y={y + 16} size={CHIP_SIZE} anchor="start" weight={700}>
               {c.text}
             </Label>
           )}
         </g>
       ) : (
-        <Label x={x + CHIP_PAD} y={y + 15.5} size={CHIP_SIZE} anchor="start" weight={tone === 'plain' ? 400 : 700}>
+        <Label x={x + CHIP_PAD} y={y + 16} size={CHIP_SIZE} anchor="start" weight={tone === 'plain' ? 400 : 700}>
           {c.text}
         </Label>
       )}
@@ -262,26 +267,32 @@ function ChipView({ c, x, y }: { c: Chip; x: number; y: number }) {
   )
 }
 
-/** 結果のバー：名前・一言・（注意）・チップ */
+/** 結果のバー：名前（＋短い一言）・（説明の行）・チップ */
 function ResultBar({ y, r }: { y: number; r: Result }) {
   const h = barHeight(r)
-  const chipsTop = y + (r.note ? 72 : 54)
+  const top = y + chipsTop(r)
   return (
     <g>
       <rect x={BAR_X} y={y} width={BAR_R - BAR_X} height={h} rx={10} fill={C.bg} stroke={C.accent} strokeWidth={2.4} />
-      <Label x={BAR_X + BAR_IN} y={y + 23} size={15} weight={700} anchor="start">
+      <text x={BAR_X + BAR_IN} y={y + NAME_Y} fontSize={15} fontWeight={700} fill={C.fg}>
         {r.name}
-      </Label>
-      <Label x={BAR_X + BAR_IN} y={y + 42} size={13} anchor="start">
-        {r.desc}
-      </Label>
+        {r.desc && (
+          <tspan dx={10} fontSize={13} fontWeight={400} fill={C.muted}>
+            {r.desc}
+          </tspan>
+        )}
+      </text>
       {r.note && (
-        <Label x={BAR_X + BAR_IN} y={y + 60} size={12.5} anchor="start" color={r.noteTone === 'warn' ? C.warn : C.muted} weight={r.noteTone === 'warn' ? 700 : 400}>
-          {r.note}
-        </Label>
+        <text x={BAR_X + BAR_IN} y={y + NOTE_Y} fontSize={13} fill={C.fg}>
+          {r.note.map((n, i) => (
+            <tspan key={i} fontWeight={n.strong ? 700 : 400}>
+              {n.t}
+            </tspan>
+          ))}
+        </text>
       )}
       {layoutChips(r.chips, BAR_X + BAR_IN, BAR_R - BAR_IN).map((p, i) => (
-        <ChipView key={i} c={p.c} x={p.x} y={chipsTop + p.row * (CHIP_H + CHIP_ROW_GAP)} />
+        <ChipView key={i} c={p.c} x={p.x} y={top + p.row * (CHIP_H + CHIP_ROW_GAP)} />
       ))}
     </g>
   )
@@ -289,7 +300,7 @@ function ResultBar({ y, r }: { y: number; r: Result }) {
 
 /** 枝：幹から右向きの矢印と条件の文字。その下に結果のバー */
 function BranchView({ y, b }: { y: number; b: Branch }) {
-  const ly = y + 13
+  const ly = y + 12
   return (
     <g>
       <line x1={TRUNK_X} y1={ly} x2={BAR_X - 2} y2={ly} stroke={C.accent} strokeWidth={2.2} markerEnd="url(#arrow-accent)" />
@@ -314,12 +325,12 @@ export default function StorageCostChooser(_: FigureProps) {
         <Label x={X} y={22} size={15} weight={700} anchor="start">
           S3 のストレージクラスの選び方（費用の面から）
         </Label>
-        <Label x={X} y={43} size={12.5} anchor="start" color={C.muted}>
+        <Label x={X} y={42} size={13} anchor="start" color={C.muted}>
           保存の料金は
         </Label>
-        <rect x={X + 64} y={43 - CELL + 1} width={CELL} height={CELL} rx={2} fill={C.accent} />
-        <Label x={X + 78} y={43} size={12.5} anchor="start" color={C.muted}>
-          が多いほど高い（②③の結果は下ほど安い）。料金の額は条件で変わるので書かない
+        <rect x={X + 82} y={42 - CELL} width={CELL} height={CELL} rx={2} fill={C.accent} />
+        <Label x={X + 96} y={42} size={13} anchor="start" color={C.muted}>
+          が多いほど高い（②③の結果は下ほど安い）
         </Label>
 
         {QUESTIONS.map((q, qi) => {
@@ -329,7 +340,7 @@ export default function StorageCostChooser(_: FigureProps) {
           const lastBottom = ys[ys.length - 1] + COND_H + barHeight(lastB.result)
           const nextTop = qi < QUESTIONS.length - 1 ? Q_Y[qi + 1] : null
           // 幹：質問のバーの下端から、最後の枝の矢印の高さ（次の質問があればその上端）まで
-          const trunkEnd = nextTop ?? ys[ys.length - 1] + 13
+          const trunkEnd = nextTop ?? ys[ys.length - 1] + 12
           return (
             <g key={q.no}>
               <QBar y={qy} q={q} />
@@ -338,7 +349,7 @@ export default function StorageCostChooser(_: FigureProps) {
                 <BranchView key={b.cond} y={ys[bi]} b={b} />
               ))}
               {q.next && nextTop && (
-                <Label x={TRUNK_X + 12} y={(lastBottom + nextTop) / 2 + 5} size={13} weight={700} anchor="start">
+                <Label x={TRUNK_X + 12} y={(lastBottom + nextTop) / 2 + 4.5} size={13} weight={700} anchor="start">
                   {q.next}
                 </Label>
               )}
@@ -348,10 +359,10 @@ export default function StorageCostChooser(_: FigureProps) {
 
         {/* 最後の一言 */}
         <rect x={X} y={FOOT_Y} width={BW} height={FOOT_H} rx={10} fill={C.panel} stroke={C.line} strokeWidth={1.3} />
-        <Label x={X + 14} y={FOOT_Y + 22} size={13} weight={700} anchor="start" color={C.warn}>
+        <Label x={X + 14} y={FOOT_Y + 21} size={13} weight={700} anchor="start" color={C.warn}>
           最低保存期間より早く消すと、残りの日数分の料金もかかる
         </Label>
-        <Label x={X + 14} y={FOOT_Y + 42} size={13} anchor="start">
+        <Label x={X + 14} y={FOOT_Y + 40} size={13} anchor="start">
           決まった日数で移すなら、ライフサイクルルールで自動にする
         </Label>
       </Svg>

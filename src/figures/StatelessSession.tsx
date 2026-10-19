@@ -12,7 +12,9 @@ import { C, Label, Svg, Token, type FigureProps } from './kit'
  * → 5 まとめ：サーバーに状態を持たせない（ステートレス）と、台数を自由に増減・入れ替えできる（3 台に増やして見せる）
  *
  * 上から下へ：見出しの帯（前半＝ステートフル／後半＝ステートレス）→ 利用者 A（人の形＋ A）と吹き出し → ALB → サーバーの列
- * （2 台。コマ 6 だけ 3 台）→ 下の枠（コマ 1〜3 はそのコマの要点の注記、コマ 4〜 は Amazon ElastiCache）→ まとめ。
+ * （2 台。コマ 6 だけ 3 台）→ 下の枠（コマ 1〜3 はそのコマの要点の注記、コマ 4〜 は Amazon ElastiCache）。
+ * コマ 6 のまとめは、コマ 3・5 の吹き出しと同じ場所（利用者 A の右）に枠で出す。図の下にまとめ用の帯を取らないので、
+ * コマ 1〜5 でも図の下に空きが残らない。
  * セッションは名札の形のカード『A：ログイン中・カート 3 点』で描き、サーバー 1 → 消える → ElastiCache へと動かす。
  * 色だけに頼らず、「停止」「Cookie」「読む・書く」「非同期」などの文字を添える。スマホでも横にスクロールせずに見られる幅（560）
  */
@@ -45,8 +47,11 @@ const CARD = { w: 150, h: 48 }
 /** 下の枠（注記／Amazon ElastiCache） */
 const EC = { x: 70, y: 430, w: 420, h: 72 }
 const CARD_IN_EC = { x: EC.x + EC.w - 16 - CARD.w, y: EC.y + 12 }
-const SUM = { x: 40, y: 524, w: W - 80, h: 52 }
-const H = SUM.y + SUM.h + 6
+/** コマ 1〜3 の注記の枠（ElastiCache と同じ高さ。文が長いので横は広くとる） */
+const NOTE = { x: 20, y: EC.y, w: W - 40, h: EC.h }
+/** コマ 6 のまとめの枠（吹き出しと同じ場所。A の右） */
+const SUM = { x: 316, y: 48, w: 236, h: 68 }
+const H = EC.y + EC.h + 8
 
 type SrvState = 'ok' | 'down'
 interface SrvView {
@@ -87,8 +92,9 @@ function serversOf(step: number): SrvView[] {
       )
     case 4:
       return two(
-        { state: 'down', off: true, cache: { text: '', strong: false } },
-        { hot: true, slot: { text: 'ElastiCache から A を読む', tone: 'ok' }, cache: { text: 'A のセッションを読む', strong: true } },
+        // 停止したサーバーからは ElastiCache への線を引かない（つながっているように見えないように）
+        { state: 'down', off: true },
+        { hot: true, slot: { text: 'ElastiCache から読む', tone: 'ok' }, cache: { text: 'A のセッションを読む', strong: true } },
       )
     default:
       return THREE.map((p, i) => ({
@@ -148,7 +154,7 @@ function SessionCard({ x, y, visible, k }: { x: number; y: number; visible: bool
       <Label x={CARD.w / 2} y={27} size={13} weight={700}>
         A：ログイン中
       </Label>
-      <Label x={CARD.w / 2} y={43} size={12}>
+      <Label x={CARD.w / 2} y={43} size={12.5}>
         カート 3 点
       </Label>
     </motion.g>
@@ -168,7 +174,7 @@ function Bubble({ lines, tone }: { lines: [string, string]; tone: Tone }) {
       <Label x={x + w / 2} y={y + 20} size={13} weight={700} color={C[tone]}>
         {lines[0]}
       </Label>
-      <Label x={x + w / 2} y={y + 38} size={12}>
+      <Label x={x + w / 2} y={y + 38} size={12.5}>
         {lines[1]}
       </Label>
     </g>
@@ -208,7 +214,7 @@ function Server({ s, k }: { s: SrvView; k: number }) {
             <Label x={SLOT.w / 2} y={slotY + 23} size={14} weight={700} color={C.warn}>
               停止
             </Label>
-            <Label x={SLOT.w / 2} y={slotY + 42} size={12} color={C.warn}>
+            <Label x={SLOT.w / 2} y={slotY + 42} size={12.5} color={C.warn}>
               故障・スケールイン
             </Label>
           </g>
@@ -255,11 +261,11 @@ function Dot({ pts, delay, k }: { pts: [number, number][]; delay: number; k: num
 function Note({ tone, title, body }: { tone: Tone; title: string; body: string }) {
   return (
     <g>
-      <rect x={EC.x} y={EC.y} width={EC.w} height={EC.h} rx={10} fill={C[`${tone}Soft` as const]} stroke={C[tone]} strokeWidth={1.8} strokeDasharray="7 4" />
-      <Label x={CX} y={EC.y + 29} size={14} weight={700}>
+      <rect x={NOTE.x} y={NOTE.y} width={NOTE.w} height={NOTE.h} rx={10} fill={C[`${tone}Soft` as const]} stroke={C[tone]} strokeWidth={1.8} strokeDasharray="7 4" />
+      <Label x={CX} y={NOTE.y + 29} size={14} weight={700}>
         {title}
       </Label>
-      <Label x={CX} y={EC.y + 51} size={12.5}>
+      <Label x={CX} y={NOTE.y + 51} size={13}>
         {body}
       </Label>
     </g>
@@ -322,7 +328,7 @@ export default function StatelessSession({ step }: FigureProps) {
         <Label x={USER.cx - 26} y={USER.cy + 8} size={14} weight={700} anchor="end">
           利用者 A
         </Label>
-        <Label x={USER.cx - 26} y={USER.cy + 26} size={12} anchor="end" color={C.muted}>
+        <Label x={USER.cx - 26} y={USER.cy + 26} size={12.5} anchor="end" color={C.muted}>
           {s === 0 ? 'ログインする' : 'リクエストを送る'}
         </Label>
         <line x1={CX} y1={USER.cy + 24} x2={CX} y2={ALB.y - 3} stroke={C.fg} strokeWidth={2} markerEnd="url(#arrow)" />
@@ -416,10 +422,10 @@ export default function StatelessSession({ step }: FigureProps) {
           <Label x={EC.x + 16} y={EC.y + 24} size={14} weight={700} anchor="start">
             Amazon ElastiCache
           </Label>
-          <Label x={EC.x + 16} y={EC.y + 43} size={12} anchor="start">
+          <Label x={EC.x + 16} y={EC.y + 43} size={12.5} anchor="start">
             セッションの置き場所（外に出す）
           </Label>
-          <Label x={EC.x + 16} y={EC.y + 60} size={12} anchor="start" color={C.muted}>
+          <Label x={EC.x + 16} y={EC.y + 61} size={12.5} anchor="start" color={C.muted}>
             Amazon DynamoDB でもよい
           </Label>
         </Show>
@@ -441,11 +447,14 @@ export default function StatelessSession({ step }: FigureProps) {
         {/* ---------- まとめ（最後のコマ） ---------- */}
         <Show on={s === 5} k={k} delay={0.6}>
           <rect x={SUM.x} y={SUM.y} width={SUM.w} height={SUM.h} rx={10} fill={C.okSoft} stroke={C.ok} strokeWidth={2} />
-          <Label x={CX} y={SUM.y + 21} size={14} weight={700}>
-            サーバーに状態を持たせない（ステートレス）
+          <Label x={SUM.x + SUM.w / 2} y={SUM.y + 21} size={14} weight={700}>
+            まとめ：状態を持たせない
           </Label>
-          <Label x={CX} y={SUM.y + 41} size={13}>
-            → 台数を自由に増減・入れ替えできる。負荷も均等に分かれる
+          <Label x={SUM.x + SUM.w / 2} y={SUM.y + 41} size={13}>
+            台数を自由に増減・入れ替えできる
+          </Label>
+          <Label x={SUM.x + SUM.w / 2} y={SUM.y + 59} size={13}>
+            負荷も均等に分かれる
           </Label>
         </Show>
       </Svg>

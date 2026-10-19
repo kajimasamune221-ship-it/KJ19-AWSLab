@@ -7,6 +7,8 @@ import { C, Label, Svg, type FigureProps } from './kit'
  * アプリに手を入れる量の少ない順に並べる。
  * 各バーは 1 行目に日本語名（太字）と英語名（収まらなければ 2 行目に下ろす）、次に一言、次に「例：」。
  * 「移す」のバーの 1 行目の右端に「変える量」の目盛り（四角 4 つ。塗った数で量を示し、色だけに頼らない）。
+ * 目盛りの列の見出しは「目盛り（4 段階）」（「変える量」は左の「↓ 変える量：少ない → 多い（目安）」で言うので、同じ行に 2 回書かない）。
+ * 日本語名と英語名は同じ <text> の中で続けて書き、フォントによらず間隔をそろえる。
  * スマホでも横にスクロールせずに見られる幅（560）にし、長い文は折り返す
  */
 
@@ -149,6 +151,8 @@ const FRAME_GAP = 14
 
 interface TextLine {
   text: string
+  /** 同じ行に続けて書く英語名（同じ <text> の <tspan> にして、日本語名との間隔をフォントによらずそろえる） */
+  tail?: string
   x: number
   dy: number
   size: number
@@ -170,11 +174,11 @@ function layoutBar(s: Strategy, hasMeter: boolean): BarLayout {
   const enW = textWidth(enText, EN_SIZE)
   const nameAvail = AVAIL - (hasMeter ? METER_RESERVE : 0)
   let y = 25
-  lines.push({ text: s.ja, x: TX, dy: y, size: NAME_SIZE, weight: 700, color: C.fg })
-  // 全角の「（」は左に空きがあるので、名前との間は詰める
+  // 全角の「（」は左に空きがあるので、名前との間は詰める（収まるかの判定は全角＝1em の多めの見積もり）
   if (jaW + 2 + enW <= nameAvail) {
-    lines.push({ text: enText, x: TX + jaW + 2, dy: y, size: EN_SIZE, weight: 400, color: C.muted })
+    lines.push({ text: s.ja, tail: enText, x: TX, dy: y, size: NAME_SIZE, weight: 700, color: C.fg })
   } else {
+    lines.push({ text: s.ja, x: TX, dy: y, size: NAME_SIZE, weight: 700, color: C.fg })
     // スマホで収まらないときは英語名を 2 行目に下ろす
     y += 19
     lines.push({ text: enText, x: TX, dy: y, size: EN_SIZE, weight: 400, color: C.muted })
@@ -231,6 +235,11 @@ function Bar({ y, layout, meter }: { y: number; layout: BarLayout; meter: boolea
       {layout.lines.map((l, i) => (
         <Label key={i} x={l.x} y={y + l.dy} size={l.size} weight={l.weight} color={l.color} anchor="start">
           {l.text}
+          {l.tail && (
+            <tspan fontSize={EN_SIZE} fontWeight={400} fill={C.muted}>
+              {l.tail}
+            </tspan>
+          )}
         </Label>
       ))}
       {meter && layout.s.change !== undefined && <Meter x={TR - METER_W} y={y + 13} n={layout.s.change} />}
@@ -264,8 +273,8 @@ function Group({ y, h, bars, meter, dashed, title, note }: { y: number; h: numbe
         </Label>
       )}
       {meter && (
-        <Label x={TR} y={y + 22} size={12} anchor="end" color={C.muted}>
-          変える量
+        <Label x={TR} y={y + 22} size={13} anchor="end" color={C.fg}>
+          目盛り（4 段階）
         </Label>
       )}
       {bars.map((b) => {

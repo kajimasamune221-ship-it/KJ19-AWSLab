@@ -8,6 +8,10 @@ import { C, Label, Svg, type FigureProps } from './kit'
  * はしごの下に、別枠で S3 Intelligent-Tiering（アクセスを見て自動で段を移す）
  *
  * 料金の額は書かず、棒の長さと文字で高い・安いを示す
+ *
+ * ⑥ の取り出しは、標準の取り出しで 12 時間以内、安い取り出し方法の大量取り出し（Bulk）で 48 時間以内（データの量ではなく方法で決まる）。
+ * 「大量取り出し〈Bulk〉」は凡例と同じ言葉（データの量ではなく取り出し方の名前だと分かるように）。
+ * チップが 1 行に収まらないとき（⑥）は、「最低保存期間」のチップを次の行に送り、そのぶんバーを高くする
  */
 
 interface Tier {
@@ -36,7 +40,7 @@ const TIERS: Tier[] = [
   },
   { name: 'S3 Glacier Instant Retrieval', target: 'めったに読まないが、読むときはすぐ（目安：四半期に 1 回くらい）', retrieve: 'ミリ秒', minDays: '90 日', cost: 52 },
   { name: 'S3 Glacier Flexible Retrieval', target: '年に 1〜2 回、取り出しを待てるデータ', retrieve: '数分〜12 時間（方法による）', minDays: '90 日', cost: 36 },
-  { name: 'S3 Glacier Deep Archive', target: '長く保管するだけ（法令の保管など）', retrieve: '12 時間以内（大量なら 48 時間以内）', minDays: '180 日', cost: 20, costWord: 'いちばん安い' },
+  { name: 'S3 Glacier Deep Archive', target: '長く保管するだけ（法令の保管など）', retrieve: '12 時間以内（大量取り出し〈Bulk〉は 48 時間以内）', minDays: '180 日', cost: 20, costWord: 'いちばん安い' },
 ]
 const NUMS = ['①', '②', '③', '④', '⑤', '⑥']
 
@@ -60,14 +64,6 @@ const CHIP_H = 22
 const CHIP_PAD = 8
 const CHIP_GAP = 8
 
-const rungH = (t: Tier) => RUNG_H + (t.note ? NOTE_H : 0)
-const RUNG_Y = TIERS.reduce<number[]>((ys, _, i) => [...ys, i === 0 ? LAD_TOP : ys[i - 1] + rungH(TIERS[i - 1]) + RUNG_GAP], [])
-const LAD_BOT = RUNG_Y[TIERS.length - 1] + rungH(TIERS[TIERS.length - 1])
-
-const IT_Y = LAD_BOT + 30
-const IT_H = 78
-const H = IT_Y + IT_H + 8
-
 /** 文字の幅の見積もり（全角＝1em、半角＝0.56em、大文字＝0.68em、空白＝0.3em） */
 function textWidth(s: string, size: number): number {
   let w = 0
@@ -81,6 +77,19 @@ function textWidth(s: string, size: number): number {
   return w
 }
 
+const chipW = (text: string) => Math.ceil(textWidth(text, CHIP_SIZE)) + CHIP_PAD * 2
+
+/** 小さなチップ 2 つが 1 行に収まるか */
+const chipsFit = (t: Tier) => TEXT_X + chipW(`取り出し：${t.retrieve}`) + CHIP_GAP + chipW(`最低保存期間：${t.minDays}`) <= TEXT_R
+const CHIP_ROW = CHIP_H + 6
+const rungH = (t: Tier) => RUNG_H + (chipsFit(t) ? 0 : CHIP_ROW) + (t.note ? NOTE_H : 0)
+const RUNG_Y = TIERS.reduce<number[]>((ys, _, i) => [...ys, i === 0 ? LAD_TOP : ys[i - 1] + rungH(TIERS[i - 1]) + RUNG_GAP], [])
+const LAD_BOT = RUNG_Y[TIERS.length - 1] + rungH(TIERS[TIERS.length - 1])
+
+const IT_Y = LAD_BOT + 30
+const IT_H = 78
+const H = IT_Y + IT_H + 8
+
 /** 小さなチップ（「取り出し：…」など）。幅を返すため x を受け取って描く */
 function Chip({ x, y, text, tone = 'plain' }: { x: number; y: number; text: string; tone?: 'plain' | 'warn' }) {
   const w = Math.ceil(textWidth(text, CHIP_SIZE)) + CHIP_PAD * 2
@@ -93,7 +102,6 @@ function Chip({ x, y, text, tone = 'plain' }: { x: number; y: number; text: stri
     </g>
   )
 }
-const chipW = (text: string) => Math.ceil(textWidth(text, CHIP_SIZE)) + CHIP_PAD * 2
 
 function Rung({ t, i }: { t: Tier; i: number }) {
   const y = RUNG_Y[i]
@@ -102,6 +110,8 @@ function Rung({ t, i }: { t: Tier; i: number }) {
   const barL = barR - t.cost
   const chip1 = `取り出し：${t.retrieve}`
   const chip2 = `最低保存期間：${t.minDays}`
+  const fit = chipsFit(t)
+  const noteY = y + 58 + CHIP_ROW * (fit ? 1 : 2)
   return (
     <g>
       <rect x={RUNG_X} y={y} width={RUNG_R - RUNG_X} height={h} rx={8} fill={C.panel} stroke={C.line} strokeWidth={1.5} />
@@ -127,12 +137,12 @@ function Rung({ t, i }: { t: Tier; i: number }) {
       </Label>
       {/* 3 行目：チップ */}
       <Chip x={TEXT_X} y={y + 58} text={chip1} />
-      <Chip x={TEXT_X + chipW(chip1) + CHIP_GAP} y={y + 58} text={chip2} />
+      {fit ? <Chip x={TEXT_X + chipW(chip1) + CHIP_GAP} y={y + 58} text={chip2} /> : <Chip x={TEXT_X} y={y + 58 + CHIP_ROW} text={chip2} />}
       {/* 注意（③） */}
       {t.note && (
         <g>
-          <Chip x={TEXT_X} y={y + 58 + CHIP_H + 6} text="注意" tone="warn" />
-          <Label x={TEXT_X + chipW('注意') + 8} y={y + 58 + CHIP_H + 6 + 15.5} size={12.5} anchor="start" weight={700} color={C.warn}>
+          <Chip x={TEXT_X} y={noteY} text="注意" tone="warn" />
+          <Label x={TEXT_X + chipW('注意') + 8} y={noteY + 15.5} size={12.5} anchor="start" weight={700} color={C.warn}>
             {t.note}
           </Label>
         </g>
