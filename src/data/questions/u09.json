@@ -1,0 +1,1183 @@
+[
+  {
+    "id": "q-u09-001",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある小さなオンラインショップは、大量の通信を送りつけてサイトを止める攻撃が心配だ。まだ追加の契約はしておらず、費用もかけたくない。AWS を使っているだけで、追加料金なしに自動で働いている DDoS 攻撃への対策はどれか。",
+    "choices": [
+      "AWS Shield Advanced",
+      "AWS Shield Standard",
+      "AWS WAF",
+      "Amazon Inspector"
+    ],
+    "answer": 1,
+    "explanation": "決め手は「追加料金なし」と「自動で働く」の 2 つ。AWS Shield Standard は、AWS のすべてのお客様が申し込みなしで使える DDoS 攻撃への対策で、SYN フラッドなどのよくある攻撃を自動で和らげる。専門チームの支援や料金の補償まで欲しいときは、有料の Shield Advanced を足す。覚え方：Shield（盾）は DDoS 対策、Standard は無料・自動。",
+    "choiceNotes": [
+      "誤り。Shield Advanced は申し込みが必要な有料のサービスで、「追加料金なし・自動」の条件に合わない。",
+      "正しい。Shield Standard はすべての AWS のお客様に自動で適用され、追加料金はかからない。よくある DDoS 攻撃を自動で和らげる。",
+      "誤り。AWS WAF は自分でルールを設定して Web への攻撃を止めるサービスで、使った分の料金がかかる。何もしなくても働く対策ではない。",
+      "誤り。Amazon Inspector はソフトウェアの脆弱性を検査するサービスで、DDoS 攻撃を防ぐものではない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-002",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社の会員サイトのログイン画面に、入力欄へ SQL の命令を紛れ込ませて、データベースの中身を盗み見ようとするアクセスが続いている。この攻撃を、アプリに届く前に止めたい。どの AWS のサービスを使うべきか。",
+    "choices": [
+      "AWS Shield Standard",
+      "ネットワーク ACL",
+      "Amazon GuardDuty",
+      "AWS WAF"
+    ],
+    "answer": 3,
+    "explanation": "入力欄に SQL の命令を紛れ込ませて、データベースを不正に操作する攻撃を SQL インジェクションという。Web のリクエストの中身を検査して止めるのは AWS WAF（Web アプリケーションファイアウォール）で、Amazon CloudFront や Application Load Balancer などの入口で働き、アプリに届く前に攻撃を遮る。覚え方：量で押しつぶす攻撃（DDoS）は Shield、中身に紛れ込む攻撃（SQL インジェクション）は WAF。",
+    "choiceNotes": [
+      "誤り。Shield Standard は大量の通信で押しつぶす DDoS 攻撃への対策で、リクエストに紛れ込ませた SQL の命令は見分けない。",
+      "誤り。ネットワーク ACL が見るのは IP アドレスとポート番号までで、リクエストの中身に紛れた SQL の命令は見分けられない。",
+      "誤り。Amazon GuardDuty は怪しい動きを見つけて知らせるサービスで、Web のリクエストを入口で止めはしない。",
+      "正しい。AWS WAF は Web のリクエストの中身を検査し、SQL インジェクションなどの攻撃に当てはまるものを止める。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-003",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社のセキュリティ担当者は、AWS アカウントの中で起きている怪しい動きに早く気づきたい。先月は、ある IAM ユーザーのアクセスキーが、ふだん使わない国から深夜に使われ、大量の EC2 インスタンスが勝手に起動されていたのに、請求書が届くまでだれも気づかなかった。こうした動きを、ログから自動で見つけて知らせる仕組みがほしい。どのサービスを使うべきか。",
+    "choices": [
+      "Amazon GuardDuty",
+      "Amazon Inspector",
+      "AWS Shield Standard",
+      "Amazon Macie"
+    ],
+    "answer": 0,
+    "explanation": "「ログから怪しい動き（脅威）を自動で見つける」のが Amazon GuardDuty。CloudTrail のイベントなどを、機械学習や脅威の情報（悪いと分かっている IP アドレスやドメインの一覧）と照らし合わせ、盗まれた認証情報の不正な利用のような動きを検出結果として出す。Inspector は「前もって弱点を探す」、GuardDuty は「いま起きている怪しい動きを見つける」と分けて覚える。",
+    "choiceNotes": [
+      "正しい。Amazon GuardDuty は CloudTrail のイベント・VPC フローログ・DNS のログなどを分析し、ふだんと違う場所からのアクセスキーの利用や、急に大量のインスタンスを起動するといった不審な動きを、脅威として知らせる。",
+      "誤り。Amazon Inspector はソフトウェアの脆弱性（弱点）を検査するサービスで、アクセスキーの不正な利用のような、いま起きている動きは見張らない。",
+      "誤り。Shield Standard は DDoS 攻撃を自動で和らげるサービスで、アカウントの中の不審な API の呼び出しは見つけない。",
+      "誤り。Amazon Macie は S3 の中の個人情報などの機密データを見つけるサービスで、通信や API の呼び出しの異常は対象外。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-004",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は数十台の EC2 インスタンスを使っている。これまでは担当者が月に 1 回、手作業でソフトウェアの既知の脆弱性を調べていた。今後は、新しい脆弱性が公表されたときも含めて自動で継続的に検査し、危険度の高いものから知らせてほしい。どのサービスを使うべきか。",
+    "choices": [
+      "Amazon GuardDuty",
+      "AWS Trusted Advisor",
+      "Amazon Inspector",
+      "Amazon Detective"
+    ],
+    "answer": 2,
+    "explanation": "決め手は「ソフトウェアの既知の脆弱性」と「自動で継続的に」の 2 つ。脆弱性とは、ソフトウェアの弱点で、攻撃の入口になりうるもののこと。Amazon Inspector は EC2 インスタンス・Amazon ECR のコンテナイメージ・AWS Lambda 関数を対象に、既知の脆弱性を自動で検査し続け、危険度の高い順に対応できるようにする。",
+    "choiceNotes": [
+      "誤り。GuardDuty はログから不審な動きを見つけるサービスで、インストールされたソフトウェアの脆弱性は検査しない。",
+      "誤り。Trusted Advisor は設定の点検（制限なく開いたポートやルートユーザーの MFA など）をするが、OS やソフトウェアの脆弱性は検査しない。",
+      "正しい。Amazon Inspector は EC2 インスタンスのソフトウェアを自動で継続的に検査し、新しい脆弱性が公表されると検査し直して、危険度の点数を付けて知らせる。",
+      "誤り。Detective は検出結果の原因を調べるためのサービスで、脆弱性の検査はしない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-005",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は、何年分もの業務ファイルを Amazon S3 にためてきた。その中に、顧客の氏名・住所・クレジットカード番号などの個人情報を含むファイルがどれだけあるかを、自動で洗い出したい。どのサービスを使うべきか。",
+    "choices": [
+      "Amazon Inspector",
+      "Amazon Macie",
+      "Amazon GuardDuty",
+      "AWS WAF"
+    ],
+    "answer": 1,
+    "explanation": "「S3 の中から個人情報などの機密データを見つける」のは Amazon Macie。クレジットカード番号や住所のような決まった形を、機械学習とパターンの照合で見分け、どのバケットのどのオブジェクトにあったかを検出結果として示す。覚え方：Macie は「S3 の中身を見る」専門。",
+    "choiceNotes": [
+      "誤り。Inspector が調べるのはソフトウェアの脆弱性で、ファイルの中に個人情報があるかは調べない。",
+      "正しい。Amazon Macie は機械学習とパターンの照合で、S3 のオブジェクトから個人情報などの機密データを見つけて知らせる。",
+      "誤り。GuardDuty は不審なアクセスや通信を見つけるサービスで、ファイルの中身から個人情報を探すことはしない。",
+      "誤り。WAF は Web への攻撃を入口で止めるサービスで、S3 に保存したデータの中身は調べない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-006",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は Amazon GuardDuty・Amazon Inspector・Amazon Macie を使い始めた。ところが、検出結果がサービスごとの画面に分かれていて、どれから対応すべきか分かりにくい。結果を 1 か所に集めて、優先順位を付けて見たい。どのサービスを使うべきか。",
+    "choices": [
+      "AWS Firewall Manager",
+      "AWS Shield Advanced",
+      "AWS WAF",
+      "AWS Security Hub"
+    ],
+    "answer": 3,
+    "explanation": "「いろいろなセキュリティサービスの結果を 1 か所に集める」のは AWS Security Hub。各サービスの検出結果をまとめて関連づけ、どのリスクから手を付けるべきかを示す。なお、旧来の Security Hub は 2025 年に Security Hub CSPM へ改名し、2025-12 に一般提供となった新しい Security Hub が、結果をまとめる役割を担っている。",
+    "choiceNotes": [
+      "誤り。Firewall Manager は WAF のルールなどの設定を多くのアカウントにまとめて配るサービスで、検出結果は集めない。",
+      "誤り。Shield Advanced は DDoS 攻撃への手厚い対策で、ほかのサービスの検出結果をまとめる機能ではない。",
+      "誤り。WAF は Web への攻撃を止めるサービスで、検出結果を 1 か所に集める役割はない。",
+      "正しい。AWS Security Hub は GuardDuty・Inspector・Macie などの検出結果を集めて関連づけ、重大なものから対応できるように優先順位を付けて示す。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-007",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "Amazon GuardDuty が「ある IAM ロールの認証情報が、ふだんと違う場所から使われた」という検出結果を出した。セキュリティ担当者が次にしたいのは、新しい脅威を見つけることではなく、この検出結果の原因と影響の範囲を調べることだ。このロールが過去数週間にどの IP アドレスから何をしたかを、ログを自分で集めずに図でたどりたい（調べるのに使うサービスは、以前から有効にしてあるものとする）。どのサービスを使うべきか。",
+    "choices": [
+      "Amazon Inspector",
+      "Amazon GuardDuty",
+      "Amazon Detective",
+      "AWS Shield Advanced"
+    ],
+    "answer": 2,
+    "explanation": "GuardDuty は「見つける」、Detective は「なぜ起きたか・どこまで広がったかを調べる」。Amazon Detective はログを自動で集め、機械学習や統計の分析でつながりを図に示すので、担当者はログを手で突き合わせずに調査できる。Detective は有効にしたときからデータをためていくので、ふだんから有効にしておくと、さかのぼって調べられる。「検出の次の一手が調査」と流れで覚える。",
+    "choiceNotes": [
+      "誤り。Inspector は脆弱性を検査するサービスで、起きたできごとを過去にさかのぼって調べる機能ではない。",
+      "誤り。GuardDuty は脅威を「見つけて知らせる」ところまでが役割で、検出結果のロールが過去に何をしたかを、つながりの図でさかのぼって調べる道具ではない。",
+      "正しい。Amazon Detective は CloudTrail のログ・VPC フローログ・GuardDuty の検出結果などを自動で集めて関係を図にし、原因と影響の範囲を調べやすくする。",
+      "誤り。Shield Advanced は DDoS 攻撃への対策で、認証情報の不正利用の調査には使わない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-008",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は AWS Organizations で 40 個の AWS アカウントを管理している。セキュリティチームは、全アカウントのファイアウォールの設定（AWS WAF のルールやセキュリティグループなど）を 1 か所から一元的に管理し、後から増えたアカウントにも自動で同じ設定を適用したい。どのサービスを使うべきか。",
+    "choices": [
+      "AWS Firewall Manager",
+      "AWS Security Hub",
+      "AWS Shield Standard",
+      "AWS Organizations のサービスコントロールポリシー（SCP）"
+    ],
+    "answer": 0,
+    "explanation": "決め手は「多くのアカウントに同じ設定をまとめて」と「増えたアカウントにも自動で」。AWS Firewall Manager は、WAF のルール・Shield Advanced の保護・セキュリティグループなどの設定を、組織全体へ一括で配って守らせる道具。使うには、AWS Organizations に入っていること、Firewall Manager の管理者アカウントを決めること、対象のアカウントで AWS Config を有効にしておくことが前提になる。覚え方：Firewall Manager は「止める道具」ではなく「止める道具の設定を配る係」。",
+    "choiceNotes": [
+      "正しい。AWS Firewall Manager は、Organizations の中の多くのアカウントに WAF のルールやセキュリティグループなどの設定をまとめて配り、新しいアカウントやリソースにも自動で適用する。",
+      "誤り。Security Hub は検出結果を集めて見せるサービスで、ファイアウォールの設定を配る機能はない。",
+      "誤り。Shield Standard は自動で働く DDoS 攻撃への対策で、自分で決めたルールを各アカウントへ配るものではない。",
+      "誤り。SCP はアカウントで使える操作の範囲（上限）を決めるもので、WAF のルールやセキュリティグループを作って付けることはしない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-009",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は、攻撃に使われている IP アドレスの範囲を突き止めた。この範囲からの通信を、サブネットに入る手前で拒否するルールを書きたい。どれを使うべきか。",
+    "choices": [
+      "セキュリティグループ",
+      "Amazon Macie",
+      "AWS Trusted Advisor",
+      "ネットワーク ACL"
+    ],
+    "answer": 3,
+    "explanation": "決め手は「拒否のルール」と「サブネット単位」。ネットワーク ACL はサブネットの出入り口で働き、許可も拒否も書ける。セキュリティグループはインスタンスごとに付ける仮想のファイアウォールで、書けるのは許可だけ（許可にない通信はすべて通さない）。",
+    "choiceNotes": [
+      "誤り。セキュリティグループはインスタンス単位で、書けるのは許可のルールだけ。特定の範囲だけを拒否するルールは作れない。",
+      "誤り。Macie は S3 の機密データを見つけるサービスで、通信を止めるルールは書けない。",
+      "誤り。Trusted Advisor は設定を点検して助言するサービスで、通信を拒否するルールは作らない。",
+      "正しい。ネットワーク ACL はサブネット単位で働くファイアウォールで、許可だけでなく拒否のルールも書けるので、特定の IP アドレスの範囲を止められる。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-010",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は、Application Load Balancer（ALB）の後ろの EC2 インスタンスで会員サイトを動かしている。次の 2 つを実現したい。\n\n1. ALB には、インターネットからの HTTPS（443 番ポート）の通信だけを入れ、ほかのポートへの通信は入れない\n2. 443 番ポートに届くリクエストの中に紛れ込ませた SQL インジェクションを止める\n\nそれぞれに使うものの組み合わせとして正しいものはどれか。",
+    "choices": [
+      "1＝AWS WAF、2＝セキュリティグループ",
+      "1＝セキュリティグループ、2＝AWS WAF",
+      "1＝ネットワーク ACL、2＝AWS Shield Standard",
+      "1＝Amazon GuardDuty、2＝Amazon Inspector"
+    ],
+    "answer": 1,
+    "explanation": "セキュリティグループやネットワーク ACL が見るのは、IP アドレスとポート番号まで。正しいポート（443 番）を通って届いたリクエストの中に攻撃が紛れていても、そこでは見分けられない。リクエストの中身を調べるのは AWS WAF の担当で、ALB に関連付けて使う。覚え方：「ポートで絞るのはセキュリティグループ、中身を調べるのは WAF」。",
+    "choiceNotes": [
+      "誤り。役割が逆。WAF は HTTP・HTTPS のリクエストの中身を調べる道具で、ポートごとに通信を入れるかどうかを決める仕組みではない。セキュリティグループは IP アドレスとポートしか見ないので、SQL インジェクションは見分けられない。",
+      "正しい。443 番ポートだけを入れるのは、ポートで許可を決めるセキュリティグループ（ALB に付ける）。443 番に届いたリクエストの中身を調べて SQL インジェクションを止めるのは、ALB に関連付けた AWS WAF。",
+      "誤り。ネットワーク ACL でもポートで絞ることはできるが、Shield Standard は DDoS 攻撃を和らげる仕組みで、リクエストの中身に紛れた SQL インジェクションは見分けない。",
+      "誤り。GuardDuty は不審な動きを見つけて知らせる道具で、通信を許可したり止めたりはしない。Inspector はソフトウェアの脆弱性を検査する道具で、届いた攻撃をその場で止めない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-011",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は、オンプレミスで長年使ってきた他社製のウイルス対策（エンドポイント保護）ソフトを、EC2 インスタンスでも使いたい。製品を探して申し込み、利用料は AWS の請求書にまとめて払いたい。どこを使うべきか。",
+    "choices": [
+      "AWS Artifact",
+      "AWS Security Hub CSPM",
+      "AWS Marketplace",
+      "AWS Knowledge Center"
+    ],
+    "answer": 2,
+    "explanation": "「他社のセキュリティ製品を AWS で買う」なら AWS Marketplace。ファイアウォール・ウイルス対策・脆弱性の管理など多くの他社製品が並び、使った分を AWS の請求書でまとめて払える。AWS のサービスだけでは足りないときや、使い慣れた製品を続けたいときの入口になる。",
+    "choiceNotes": [
+      "誤り。AWS Artifact は AWS の監査レポートや契約書をダウンロードする場所で、他社の製品は買えない。",
+      "誤り。Security Hub CSPM は AWS の設定をベストプラクティスに照らしてチェックする機能で、他社製品の販売窓口ではない。",
+      "正しい。AWS Marketplace は他社のソフトウェアを探して購入できるカタログで、セキュリティ製品も多く、料金は AWS の請求にまとめられる。",
+      "誤り。AWS Knowledge Center はよくある質問と答えの記事集で、製品の購入はできない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-012",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社のセキュリティ担当者は、AWS のセキュリティへの取り組み、セキュリティ速報（新たに見つかった脆弱性への AWS の対応の告知）、コンプライアンスの情報、学習の資料などを、まとめてたどれる AWS 公式の入口のページを知りたい。どれが最も合うか。",
+    "choices": [
+      "AWS Security Center",
+      "AWS Knowledge Center",
+      "AWS Marketplace",
+      "AWS Security Blog"
+    ],
+    "answer": 0,
+    "explanation": "セキュリティの情報源は 3 つを使い分ける。全体の入口（取り組み・速報・コンプライアンス）は AWS Security Center、専門家による解説や新機能の記事は AWS Security Blog、よくある質問の答えと手順は AWS Knowledge Center。自分の環境の設定を点検したいときは、情報源ではなく AWS Trusted Advisor を使う。",
+    "choiceNotes": [
+      "正しい。AWS Security Center は AWS のセキュリティの公式の入口のページで、取り組みの説明・セキュリティ速報・コンプライアンス・学習の資料へまとめてたどれる。",
+      "誤り。AWS Knowledge Center は、よく寄せられる質問ごとに答えと手順をまとめた記事集で、セキュリティの情報全体の入口ではない。",
+      "誤り。AWS Marketplace は他社のソフトウェアを買うカタログで、AWS のセキュリティの情報をまとめた場所ではない。",
+      "誤り。AWS Security Blog は専門家の解説記事を新しい順に読む場所で、セキュリティ速報・コンプライアンス・学習の資料をまとめてたどる入口のページではない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-013",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある社員は「IAM ユーザーの MFA デバイスをなくしたときは、どうすればよいか」を調べたい。AWS サポートによく寄せられる質問ごとに、答えと手順をまとめた AWS 公式の記事で探したい。どれを使うべきか。",
+    "choices": [
+      "AWS Security Blog",
+      "AWS Marketplace",
+      "AWS Firewall Manager",
+      "AWS Knowledge Center"
+    ],
+    "answer": 3,
+    "explanation": "「よくある質問の答えと手順」を探すなら AWS Knowledge Center。MFA デバイスをなくしたとき、インスタンスに接続できないときなど、つまずきやすい場面ごとに記事がある。新しい機能や考え方の解説を読むなら AWS Security Blog、セキュリティ全体の入口なら AWS Security Center と使い分ける。",
+    "choiceNotes": [
+      "誤り。AWS Security Blog は新機能や設計の考え方を解説する記事が中心で、よくある質問ごとの手順集ではない。",
+      "誤り。AWS Marketplace は他社の製品を買うためのカタログで、困ったときの手順は載っていない。",
+      "誤り。Firewall Manager はファイアウォールの設定を配るサービスで、情報源ではない。",
+      "正しい。AWS Knowledge Center は、AWS サポートによく寄せられる質問ごとに、答えと手順をまとめた記事集。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-014",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "あるエンジニアは、AWS の専門家が書いた、セキュリティの新しい機能の使い方や、実際の設計の考え方を解説した記事を、新しい順に読んで学びたい。どの情報源が最も合うか。",
+    "choices": [
+      "AWS Knowledge Center",
+      "AWS Security Blog",
+      "AWS Artifact",
+      "AWS Trusted Advisor"
+    ],
+    "answer": 1,
+    "explanation": "「専門家の解説記事を新しい順に読む」なら AWS Security Blog。新しい機能の紹介や、サービスを組み合わせた守り方の例がまとまっている。よくある質問の手順は AWS Knowledge Center、セキュリティ全体の入口は AWS Security Center と、目的で使い分ける。",
+    "choiceNotes": [
+      "誤り。Knowledge Center はよくある質問ごとの答えと手順の記事集で、新機能や設計の解説を順に読む場所ではない。",
+      "正しい。AWS Security Blog は AWS のセキュリティの専門家が書く記事で、新機能の使い方や設計の考え方を解説している。",
+      "誤り。AWS Artifact は監査レポートや契約書を入手する場所で、解説記事は載っていない。",
+      "誤り。Trusted Advisor は自分の環境の設定を点検して助言するサービスで、記事を読む情報源ではない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-015",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は Amazon CloudFront のディストリビューションに AWS WAF のウェブ ACL を関連付けて使っている。自社でルールを作り続けるのは大変なので、セキュリティ専門の他社が作って更新し続けるルールのセットを、AWS WAF に追加して使いたい。こうした他社のルールのセットを探して申し込むのはどこか。",
+    "choices": [
+      "AWS Firewall Manager",
+      "AWS Security Blog",
+      "AWS Marketplace",
+      "AWS Shield Standard"
+    ],
+    "answer": 2,
+    "explanation": "他社のセキュリティ製品は、ソフトウェアだけでなく、AWS WAF に足すルールのセットも AWS Marketplace で手に入る。ルールの更新は提供する会社が行うので、自社で攻撃の手口を追いかける手間が減る。「買う・申し込む」は Marketplace、「多くのアカウントに配る」は Firewall Manager と分けて覚える。",
+    "choiceNotes": [
+      "誤り。Firewall Manager は WAF のルールを多くのアカウントにまとめて配る道具で、他社のルールを購入する窓口ではない。",
+      "誤り。Security Blog は解説記事を読む場所で、ルールのセットを申し込むことはできない。",
+      "正しい。他社が作って更新するルールのセット（マネージドルールグループ）は AWS Marketplace で探して申し込み、AWS WAF に追加して使える。料金は AWS の請求にまとめられる。",
+      "誤り。Shield Standard は自動で働く DDoS 攻撃への対策で、他社の WAF のルールを追加する仕組みではない。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-016",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある動画配信の会社は、AWS Business Support+ のサポートプランを契約している。過去に大規模な DDoS 攻撃でサービスが止まった。今後は、攻撃を受けたときに AWS の DDoS 対応の専門チームに 24 時間いつでも支援を頼めて、攻撃による利用量の急増で増えた料金も補償される仕組みがほしい。どれを選ぶべきか。",
+    "choices": [
+      "AWS Shield Standard",
+      "AWS WAF",
+      "Amazon GuardDuty",
+      "AWS Shield Advanced"
+    ],
+    "answer": 3,
+    "explanation": "決め手は「専門チームの 24 時間の支援」と「料金の補償」。この 2 つは有料の AWS Shield Advanced にだけある。SRT に支援を頼むには、Business Support+ 以上のサポートプラン（旧プランでは Business 以上）も必要で、この会社は条件を満たしている。Shield Standard は全員に自動で付く基本の守りで、大規模な攻撃に手厚く備えたいときに Advanced を足す、と覚える。",
+    "choiceNotes": [
+      "誤り。Shield Standard は自動・無料の基本の DDoS 攻撃への対策で、専門チームの支援や料金の補償は付かない。",
+      "誤り。WAF は Web への攻撃をルールで止めるサービスで、専門チームの支援や料金の補償の仕組みはない。",
+      "誤り。GuardDuty は不審な動きを見つけるサービスで、DDoS 攻撃への専門の支援や料金の補償は含まない。",
+      "正しい。Shield Advanced は有料のサービスで、AWS Shield Response Team（SRT）による 24 時間の支援と、DDoS 攻撃で増えた料金の補償（DDoS コスト保護）が付く。SRT に支援を頼むには、Business Support+ 以上のサポートプラン（旧プランでは Business 以上）も必要。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-017",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は、自社の AWS 環境の設定が、AWS 基礎セキュリティのベストプラクティス（AWS Foundational Security Best Practices）や CIS AWS Foundations Benchmark などの基準に合っているかを自動で継続的にチェックし、基準ごとのスコアで確かめたい。2025 年の名前の変更のあと、この役割を受け持つサービスの、いまの名前はどれか。",
+    "choices": [
+      "Amazon Inspector",
+      "AWS Security Hub CSPM",
+      "Amazon Detective",
+      "AWS Firewall Manager"
+    ],
+    "answer": 1,
+    "explanation": "CSPM はクラウドセキュリティ態勢管理（Cloud Security Posture Management）の略で、「設定に穴がないか」を点検する仕組みのこと。旧来の Security Hub のこの機能は、2025 年に AWS Security Hub CSPM という名前になった。試験では旧来の名前「Security Hub」で問われることもあるので、両方を結びつけておく。",
+    "choiceNotes": [
+      "誤り。Inspector はソフトウェアの脆弱性を検査するサービスで、アカウントの設定が基準に合うかは評価しない。",
+      "正しい。旧来の AWS Security Hub は 2025 年に Security Hub CSPM に改名した。設定をベストプラクティスや業界の基準に照らして自動でチェックし、基準ごとのスコアを出す。",
+      "誤り。Detective は検出結果の原因を調べるサービスで、設定のチェックはしない。",
+      "誤り。Firewall Manager はファイアウォールの設定を配るサービスで、基準に照らしたスコアは出さない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-018",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "2025 年に、AWS Security Hub まわりの名前と役割が変わった。いまの AWS Security Hub と AWS Security Hub CSPM の説明として、正しいものはどれか。",
+    "choices": [
+      "Security Hub は 2025 年に終了し、すべての機能が Security Hub CSPM に引き継がれた",
+      "Security Hub CSPM はログから脅威を検出し、Security Hub は EC2 の脆弱性を検査する",
+      "Security Hub CSPM は設定を基準に照らして点検し、Security Hub は各サービスの検出結果をまとめて関連づける",
+      "Security Hub と Security Hub CSPM は同じものの別名で、どちらを有効にしても働きは変わらない"
+    ],
+    "answer": 2,
+    "explanation": "旧来の Security Hub（設定のチェックと結果の集約）は 2025 年に Security Hub CSPM へ改名した。2025-12 に一般提供となった新しい Security Hub は、GuardDuty・Inspector・Macie・Security Hub CSPM の検出結果をまとめて関連づけ、対応すべきリスクの優先順位を示す。覚え方：「CSPM は点検、Security Hub はまとめ役」。",
+    "choiceNotes": [
+      "誤り。Security Hub は終了していない。旧来のものが Security Hub CSPM に改名し、それとは別に新しい Security Hub が一般提供になった。",
+      "誤り。ログから脅威を検出するのは GuardDuty、脆弱性の検査は Inspector の役割。Security Hub CSPM と Security Hub は、点検とまとめの役割を持つ。",
+      "正しい。旧来の Security Hub は Security Hub CSPM に改名して設定の点検を受け持ち、2025-12 に一般提供となった新しい Security Hub が、各サービスの検出結果をまとめて関連づける。",
+      "誤り。2 つは別のもので、CSPM は設定の点検、Security Hub は検出結果のまとめと優先順位づけ、と役割が分かれている。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-019",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある開発チームは、アプリをコンテナイメージにして Amazon ECR に置き、一部の処理を AWS Lambda 関数で動かしている。イメージや関数が使っているライブラリに、既知の脆弱性が含まれていないかを自動で見つけたい。どのサービスを使うべきか。",
+    "choices": [
+      "Amazon Inspector",
+      "Amazon Macie",
+      "Amazon GuardDuty",
+      "AWS Shield Advanced"
+    ],
+    "answer": 0,
+    "explanation": "Amazon Inspector の主な検査の対象は、EC2 インスタンス・ECR のコンテナイメージ・Lambda 関数（2025 年からは GitHub・GitLab のコードリポジトリの検査もある）。どれも「ソフトウェアの弱点（脆弱性）を前もって見つける」ためのもの。GuardDuty は「動いている最中の怪しいふるまい」を見る点が違う。",
+    "choiceNotes": [
+      "正しい。Inspector は EC2 インスタンスだけでなく、ECR のコンテナイメージや Lambda 関数が使うライブラリも、既知の脆弱性がないか自動で検査する。",
+      "誤り。Macie は S3 の機密データを探すサービスで、コンテナイメージや関数の脆弱性は調べない。",
+      "誤り。GuardDuty は Lambda やコンテナの不審な通信・ふるまいを見張ることはできるが、使っているライブラリの脆弱性の検査はしない。",
+      "誤り。Shield Advanced は DDoS 攻撃への対策で、脆弱性の検査はしない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-020",
+    "levels": [
+      "CLF",
+      "SAA"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2",
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社の S3 バケットから、ふだんアクセスのない国の IP アドレスへ、短い時間に大量のオブジェクトがダウンロードされた。データの持ち出しのような、S3 へのふだんと違うアクセスを自動で見つけて知らせる仕組みがほしい。どのサービスを使うべきか。",
+    "choices": [
+      "Amazon Macie",
+      "Amazon Inspector",
+      "AWS Firewall Manager",
+      "Amazon GuardDuty"
+    ],
+    "answer": 3,
+    "explanation": "「S3」と聞いて Macie に飛びつかないのがコツ。Macie は「中身に何があるか（機密データ）」、GuardDuty は「だれがどう触っているか（不審なアクセス）」を見る。データの持ち出しの疑いのような、ふるまいの異常は GuardDuty の担当。",
+    "choiceNotes": [
+      "誤り。Macie はバケットの中に個人情報などがあるかを見つけるサービスで、だれがどこからどれだけ取り出したかという不審なアクセスを見張るものではない。",
+      "誤り。Inspector はソフトウェアの脆弱性を検査するサービスで、S3 へのアクセスの異常は対象外。",
+      "誤り。Firewall Manager はファイアウォールの設定をまとめて配るサービスで、アクセスの異常は見つけない。",
+      "正しい。GuardDuty は S3 Protection（S3 の保護）を有効にすると、S3 へのアクセスのログも分析し、ふだんと違う場所からの大量の取得など、データの持ち出しが疑われる動きを検出する。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-021",
+    "levels": [
+      "CLF",
+      "SAA"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2",
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社の Web サイトは Amazon CloudFront から配信している。次の 2 つの脅威への備えとして、正しい組み合わせはどれか。\n\n1. SYN フラッドなど、大量の通信でサーバーを止めようとする、よくある DDoS 攻撃\n2. 検索フォームに SQL の命令を紛れ込ませる攻撃",
+    "choices": [
+      "1 は AWS WAF が自動で守り、2 には AWS Shield Standard のルールを設定する",
+      "1 は追加の設定なしで AWS Shield Standard が守り、2 には AWS WAF のルールを設定する",
+      "1 も 2 も、セキュリティグループに拒否のルールを書いて守る",
+      "1 は Amazon GuardDuty が自動で止め、2 は Amazon Inspector が止める"
+    ],
+    "answer": 1,
+    "explanation": "DDoS 攻撃（量で押しつぶす）と SQL インジェクション（中身に紛れ込ませる）は、止める道具が違う。Shield Standard は CloudFront や Route 53 などを使うだけで自動で働き、ネットワーク層・トランスポート層のよくある攻撃を和らげる。Web のリクエストの中身を見るのは WAF で、SQL インジェクション用のルールを設定して止める。",
+    "choiceNotes": [
+      "誤り。役割が逆。自動で働く DDoS 攻撃への対策は Shield Standard で、Shield Standard には自分で書くルールはない。SQL インジェクションを止めるルールは WAF に設定する。",
+      "正しい。よくある DDoS 攻撃は Shield Standard が自動・無料で和らげる。リクエストの中身に紛れ込む SQL インジェクションは、WAF のルールで止める。",
+      "誤り。セキュリティグループには許可のルールしか書けない。また、IP アドレスとポートしか見ないので、リクエストの中の SQL の命令は見分けられない。",
+      "誤り。GuardDuty は脅威を見つけて知らせるが、攻撃を止めはしない。Inspector は脆弱性を検査するもので、届いた攻撃をその場で止めない。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-022",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "セキュリティ担当者が、次の 4 つの心配ごとに対応するサービスを選んだ。正しい組み合わせはどれか。\n\n- ア：大量の通信でサイトを止められる\n- イ：Web フォームから SQL の命令を送り込まれる\n- ウ：S3 に個人情報のファイルが置きっぱなしになっている\n- エ：EC2 のソフトウェアに既知の脆弱性が残っている",
+    "choices": [
+      "ア＝AWS WAF、イ＝AWS Shield、ウ＝Amazon Inspector、エ＝Amazon Macie",
+      "ア＝AWS Shield、イ＝AWS WAF、ウ＝Amazon GuardDuty、エ＝Amazon Detective",
+      "ア＝AWS Shield、イ＝AWS WAF、ウ＝Amazon Macie、エ＝Amazon Inspector",
+      "ア＝Amazon GuardDuty、イ＝AWS WAF、ウ＝Amazon Macie、エ＝AWS Trusted Advisor"
+    ],
+    "answer": 2,
+    "explanation": "脅威から道具を引く対応表を作っておくと迷わない。量の攻撃（DDoS）→ Shield、中身の攻撃（SQL インジェクション）→ WAF、S3 の機密データ → Macie、ソフトウェアの脆弱性 → Inspector、ログに現れる怪しい動き → GuardDuty。名前の似た道具ほど「何を見ているか」で区別する。",
+    "choiceNotes": [
+      "誤り。アとイ、ウとエがそれぞれ入れ替わっている。量の攻撃は Shield、中身の攻撃は WAF、S3 の中身は Macie、ソフトウェアの弱点は Inspector。",
+      "誤り。ウの GuardDuty は不審なアクセスや通信を見つけるもので、ファイルの中の個人情報は探さない。エの Detective は調査の道具で、脆弱性は検査しない。",
+      "正しい。DDoS 攻撃は Shield、SQL インジェクションは WAF、S3 の個人情報は Macie、ソフトウェアの脆弱性は Inspector が受け持つ。",
+      "誤り。アの GuardDuty は不審な動きを知らせるが、DDoS 攻撃を和らげない。エの Trusted Advisor は設定の点検で、ソフトウェアの脆弱性は検査しない。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-023",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社では、ルートユーザーの認証情報を使った、ふだんは無い API の呼び出しを、あるサービスが自動で見つけて知らせた。担当者は続けて別のサービスを使い、その呼び出しがいつから、どの IP アドレスから行われ、ほかのどんな操作とつながっているかを、さかのぼって調べた（このサービスは以前から有効にしてあった）。この 2 つのサービスの組み合わせとして正しいものはどれか。",
+    "choices": [
+      "見つけた＝Amazon GuardDuty、調べた＝Amazon Detective",
+      "見つけた＝Amazon Detective、調べた＝Amazon GuardDuty",
+      "見つけた＝Amazon Inspector、調べた＝AWS Security Hub CSPM",
+      "見つけた＝Amazon Macie、調べた＝AWS Trusted Advisor"
+    ],
+    "answer": 0,
+    "explanation": "守りの道具は役割で並べると覚えやすい。入口で止める（Shield・WAF）→ 見張って見つける（GuardDuty・Inspector・Macie）→ まとめて調べる（Security Hub・Detective）。この問題では、ルートユーザーの不審な使われ方を見つけたのが GuardDuty、いつから・どこから・何とつながっていたかをさかのぼって調べたのが Detective になる。",
+    "choiceNotes": [
+      "正しい。ルートユーザーの認証情報の不審な使われ方のような脅威を、CloudTrail のイベントから見つけるのは GuardDuty。その検出結果をもとに、関係する IP アドレスや操作、時間の流れをさかのぼって調べるのが Detective。",
+      "誤り。役割が逆。Detective は検出結果を受けて調べる道具で、GuardDuty が脅威を見つける。",
+      "誤り。Inspector は脆弱性を検査するもので、ルートユーザーの API の呼び出しは見張らない。Security Hub CSPM は設定の点検で、呼び出しの経緯はたどれない。",
+      "誤り。Macie は S3 の機密データを見つけるもので、API の呼び出しは見ない。Trusted Advisor は設定の点検で、できごとの調査には使わない。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-024",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社の Web サイトに、世界中の多数の機器から一斉に大量のリクエストが届き、サイトが表示されなくなった。このような攻撃を何というか。",
+    "choices": [
+      "SQL インジェクション",
+      "クロスサイトスクリプティング（XSS）",
+      "フィッシング",
+      "DDoS 攻撃（分散型サービス拒否攻撃）"
+    ],
+    "answer": 3,
+    "explanation": "DDoS は Distributed Denial of Service の略で、「分散した（多数の）機器から」「サービスを使えなくする」攻撃のこと。AWS では Shield Standard が自動で基本の守りをかけ、さらに手厚くするなら Shield Advanced を使う。",
+    "choiceNotes": [
+      "誤り。SQL インジェクションは、入力欄に SQL の命令を紛れ込ませてデータベースを不正に操作する攻撃で、量で押しつぶす攻撃ではない。",
+      "誤り。クロスサイトスクリプティングは、Web ページに悪いスクリプトを埋め込み、見た人のブラウザで動かす攻撃。",
+      "誤り。フィッシングは、本物そっくりのメールやサイトでパスワードなどをだまし取る手口で、サイトを止める攻撃ではない。",
+      "正しい。DDoS 攻撃は、多数の機器から一斉に大量の通信を送り、サーバーやネットワークをあふれさせてサービスを使えなくする攻撃。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-025",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社の通販サイトで、検索欄に「' OR '1'='1」のような文字を入れると、表示されないはずの他人の注文まで出てしまう弱点が見つかった。この弱点をねらう攻撃の名前と、AWS で入口の対策に使うサービスの組み合わせとして正しいものはどれか。",
+    "choices": [
+      "SQL インジェクション。Amazon Macie でデータベースへの命令を検査して止める",
+      "DDoS 攻撃。AWS Shield Standard が自動で止める",
+      "SQL インジェクション。AWS WAF でリクエストの中身を検査して止める",
+      "DDoS 攻撃。セキュリティグループで検索欄への入力を拒否する"
+    ],
+    "answer": 2,
+    "explanation": "入力欄に SQL の一部を入れて、データベースへの命令の意味を変えてしまう攻撃を SQL インジェクションという。根本の対策はアプリの修正だが、AWS では AWS WAF をサイトの入口に置き、SQL インジェクションに当てはまるリクエストを止められる。「中身の攻撃は WAF」と覚える。",
+    "choiceNotes": [
+      "誤り。攻撃の名前は合っているが、Macie は S3 の機密データを見つけるサービスで、リクエストを検査して止める機能はない。",
+      "誤り。大量の通信ではなく、入力の中身を悪用する攻撃なので DDoS 攻撃ではない。Shield Standard は入力の中身を検査しない。",
+      "正しい。入力に SQL の一部を紛れ込ませて、データベースへの命令を書き換える攻撃が SQL インジェクション。入口では AWS WAF のルールで止める。",
+      "誤り。攻撃の名前が違う。セキュリティグループは IP アドレスとポートで許可を決めるだけで、入力の中身は見ない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-026",
+    "levels": [
+      "CLF",
+      "SAA"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2",
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社は、Amazon CloudFront で配信する Web サイトの裏側に、VPC のサブネットに置いた EC2 インスタンスを使っている。インターネットからのリクエストが、外側から順に通る守りの並びとして正しいものはどれか。",
+    "choices": [
+      "セキュリティグループ（インスタンス）→ ネットワーク ACL（サブネット）→ AWS Shield と AWS WAF（エッジ）",
+      "AWS Shield と AWS WAF（エッジ）→ ネットワーク ACL（サブネット）→ セキュリティグループ（インスタンス）",
+      "ネットワーク ACL（サブネット）→ AWS Shield と AWS WAF（エッジ）→ セキュリティグループ（インスタンス）",
+      "AWS Shield と AWS WAF（エッジ）→ セキュリティグループ（インスタンス）→ ネットワーク ACL（サブネット）"
+    ],
+    "answer": 1,
+    "explanation": "守りを何重にも重ねる考え方を多層防御という。外側から、エッジ（Shield で DDoS 攻撃、WAF で Web への攻撃を止める）→ サブネット（ネットワーク ACL）→ インスタンス（セキュリティグループ）の順に通る。さらにその周りで、GuardDuty・Inspector・Macie が見張り、Security Hub と Detective がまとめて調べる。",
+    "choiceNotes": [
+      "誤り。内側と外側が逆。セキュリティグループはインスタンスのすぐ手前で働く、いちばん内側の守り。",
+      "正しい。いちばん外側のエッジで Shield と WAF が攻撃を止め、次にサブネットの出入り口でネットワーク ACL、最後にインスタンスの手前でセキュリティグループが通信を確かめる。",
+      "誤り。Shield と WAF は CloudFront のエッジ（VPC の外側）で働くので、サブネットのネットワーク ACL より外にある。",
+      "誤り。サブネットの中にインスタンスがあるので、ネットワーク ACL を通ってからセキュリティグループに届く。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-027",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は、Amazon GuardDuty で脅威の検出を始めたい。ただし、EC2 インスタンスにソフトウェアを入れたり、ログを集める仕組みを新しく作ったりする手間はかけたくない。GuardDuty の始め方として正しいものはどれか。",
+    "choices": [
+      "GuardDuty を有効にするだけで、CloudTrail のイベント・VPC フローログ・DNS のログの分析が始まる",
+      "すべての EC2 インスタンスに GuardDuty 専用のエージェントを入れてから有効にする",
+      "先に VPC フローログと CloudTrail の証跡を自分で作って S3 に保存し、その場所を GuardDuty に指定する",
+      "先に Amazon Inspector を有効にして、その検査の結果を GuardDuty に読み込ませる"
+    ],
+    "answer": 0,
+    "explanation": "GuardDuty は「有効にするだけ」で使い始められる。基本のデータ（CloudTrail の管理イベント・VPC フローログ・DNS のログ）は GuardDuty が自分で受け取って分析するので、利用者がログの保存先を用意したり、フローログを有効にしたりする必要はない。運用の手間が少ないのが特長。",
+    "choiceNotes": [
+      "正しい。GuardDuty は基本のログを AWS の側で直接受け取って分析するので、有効にするだけで使い始められる。",
+      "誤り。基本のログの分析にエージェントは要らない。インスタンスに何も入れなくても検出が始まる。",
+      "誤り。GuardDuty は基本のログを自分で受け取るので、利用者がフローログや証跡を用意して保存先を指定する必要はない。",
+      "誤り。Inspector は脆弱性を検査するサービスで、その結果は GuardDuty の分析の材料ではない。GuardDuty を始めるのに Inspector は要らない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-028",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "multi",
+    "stem": "ある会社は、守りの道具を「入口で止める」「見張って見つける」「まとめて調べる」の役割に分けて整理している。「入口で止める」に入るサービスはどれか（2つ選択）。",
+    "choices": [
+      "Amazon GuardDuty",
+      "AWS Shield",
+      "Amazon Inspector",
+      "AWS WAF",
+      "Amazon Macie",
+      "Amazon Detective"
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "explanation": "守りの道具は役割で 4 つに分けると覚えやすい。入口で止める＝Shield・WAF、見張って見つける＝GuardDuty・Inspector・Macie、まとめて調べる＝Security Hub・Detective、設定をまとめて配る＝Firewall Manager。この 4 つの役割の分け方では、止める道具は Shield と WAF の 2 つ（VPC の中ではネットワーク ACL・セキュリティグループも通信を止める）。",
+    "choiceNotes": [
+      "誤り。GuardDuty はログから脅威を「見張って見つける」道具で、通信を止めはしない。",
+      "正しい。Shield は DDoS 攻撃を入口で和らげる「止める」道具。",
+      "誤り。Inspector はソフトウェアの脆弱性を「見つける」道具で、攻撃を止めはしない。",
+      "正しい。WAF は SQL インジェクションなどの Web への攻撃を入口で止める道具。",
+      "誤り。Macie は S3 の機密データを「見つける」道具。",
+      "誤り。Detective は検出結果の原因を「調べる」道具。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-029",
+    "levels": [
+      "CLF",
+      "SAA"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2",
+      "SAA-1"
+    ],
+    "format": "multi",
+    "stem": "ある会社は EC2 インスタンスで Web アプリを動かしている。次の 2 つを実現したい。\n\n1. インスタンスのソフトウェアに残っている既知の脆弱性を見つける\n2. インスタンスから、不審なドメイン（悪いと分かっているサイトの名前）への DNS の問い合わせが続いたら知らせる\n\nどのサービスを使うべきか（2つ選択）。",
+    "choices": [
+      "Amazon Inspector",
+      "Amazon Macie",
+      "AWS Shield Standard",
+      "Amazon Detective",
+      "Amazon GuardDuty",
+      "AWS Firewall Manager"
+    ],
+    "answer": [
+      0,
+      4
+    ],
+    "explanation": "「前もって弱点を探す」のが Inspector、「いま起きている怪しい動き（不審なドメインへの問い合わせなど）を見つける」のが GuardDuty。どちらも「見つける」道具だが、見ているものが違う。脆弱性＝Inspector、脅威＝GuardDuty と対にして覚える。",
+    "choiceNotes": [
+      "正しい。1 の「ソフトウェアの既知の脆弱性」を見つけるのは Inspector。",
+      "誤り。Macie は S3 の機密データを見つけるサービスで、EC2 の脆弱性や通信は見ない。",
+      "誤り。Shield Standard は DDoS 攻撃を和らげるもので、脆弱性の検査や不審な通信の検出はしない。",
+      "誤り。Detective は検出結果が出たあとに原因を調べる道具で、自分では脆弱性や脅威を見つけない。",
+      "正しい。2 の「不審なドメインへの DNS の問い合わせ」は、GuardDuty が DNS のログを分析し、悪いと分かっているドメインの一覧と照らして見つける。",
+      "誤り。Firewall Manager はファイアウォールの設定をまとめて配るサービスで、脆弱性や脅威は見つけない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-030",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "multi",
+    "stem": "セキュリティグループについての説明として、正しいものはどれか（2つ選択）。",
+    "choices": [
+      "サブネットの出入り口に付けて、サブネット全体の通信を制御する",
+      "拒否のルールを書いて、特定の IP アドレスからの通信だけを止められる",
+      "EC2 インスタンス（ネットワークインターフェイス）ごとに付ける仮想のファイアウォールである",
+      "リクエストの中身を検査して、SQL インジェクションを止める",
+      "ルールを番号の小さい順に評価し、最初に当てはまったルールで決める",
+      "許可のルールだけを書き、ルールに当てはまらない通信は通さない"
+    ],
+    "answer": [
+      2,
+      5
+    ],
+    "explanation": "セキュリティグループは「インスタンス単位・許可だけ」、ネットワーク ACL は「サブネット単位・許可も拒否も・番号順」。この 2 つの対比は試験の定番。リクエストの中身（SQL インジェクションなど）を見るのは、どちらでもなく WAF。",
+    "choiceNotes": [
+      "誤り。サブネット単位で働くのはネットワーク ACL。セキュリティグループはインスタンスごとに付ける。",
+      "誤り。セキュリティグループに書けるのは許可のルールだけ。拒否のルールはネットワーク ACL で書く。",
+      "正しい。セキュリティグループはインスタンス単位で働く。同じサブネットの中でも、インスタンスごとに別の設定にできる。",
+      "誤り。セキュリティグループは IP アドレス・ポート・プロトコルを見るだけで、リクエストの中身は検査しない。中身の検査は WAF の役割。",
+      "誤り。番号順に評価するのはネットワーク ACL。セキュリティグループはすべてのルールを見て、どれかに当てはまれば許可する。",
+      "正しい。セキュリティグループは「通してよいもの」だけを書く方式で、書いていない通信は入れない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-031",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "multi",
+    "stem": "ある会社は、AWS Trusted Advisor のセキュリティのチェックで、アカウントの設定を点検している。このチェックで見つけられるものはどれか（3つ選択）。",
+    "choices": [
+      "ルートユーザーに MFA が設定されていない",
+      "EC2 インスタンスの OS に、修正パッチが出ている既知の脆弱性が残っている",
+      "特定のポートを、すべての IP アドレス（0.0.0.0/0）に開けたセキュリティグループがある",
+      "だれでも中身を読める設定になった S3 バケットがある",
+      "S3 のファイルの中に、クレジットカード番号が含まれている",
+      "IAM ユーザーのアクセスキーが、ふだん使わない国から使われている"
+    ],
+    "answer": [
+      0,
+      2,
+      3
+    ],
+    "explanation": "Trusted Advisor のセキュリティのチェックは「設定の点検」。ルートユーザーの MFA、制限なく開いたポート、公開された S3 バケットのように、設定を見れば分かる穴を知らせる。ソフトウェアの中身（Inspector）、ファイルの中身（Macie）、いま起きている動き（GuardDuty）は別の道具の担当。",
+    "choiceNotes": [
+      "正しい。ルートユーザーの MFA は Trusted Advisor のセキュリティのチェックの代表例。",
+      "誤り。ソフトウェアの脆弱性を検査するのは Amazon Inspector で、Trusted Advisor は OS の中までは調べない。",
+      "正しい。制限なくポートを開けたセキュリティグループは、Trusted Advisor のセキュリティのチェックで見つかる。",
+      "正しい。公開されたアクセス許可を持つ S3 バケットは、Trusted Advisor のセキュリティのチェックで見つかる。",
+      "誤り。ファイルの中身から機密データを見つけるのは Amazon Macie の役割。",
+      "誤り。認証情報の不審な使われ方のような、いま起きている動きを見つけるのは Amazon GuardDuty の役割。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-032",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u09",
+    "domains": [
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社は、Application Load Balancer（ALB）の後ろの EC2 インスタンスでチケットの予約サイトを動かしている（CloudFront は使っていない）。発売日に、数百の IP アドレスから、それぞれが短い時間に大量の HTTP のリクエストを ALB へ送りつける攻撃（HTTP フラッド）を受け、サイトが重くなった。AWS Shield Advanced には申し込まずに、同じ送信元からの多すぎるリクエストを自動で止めたい。最も適した方法はどれか。",
+    "choices": [
+      "追加の設定は要らない。AWS Shield Standard が、ALB への HTTP フラッドも自動で見分けて止める",
+      "ALB のサブネットのネットワーク ACL に、送信元ごとの HTTP のリクエストの回数の上限を書く",
+      "AWS WAF のレートベースのルールを入れたウェブ ACL を ALB に関連付け、送信元ごとのリクエスト数で止める",
+      "Amazon GuardDuty を有効にして、大量のリクエストを送る送信元の IP アドレスを自動でブロックさせる"
+    ],
+    "answer": 2,
+    "explanation": "決め手は「HTTP のリクエストを大量に送る（Web の層の DDoS 攻撃）」と「Shield Advanced には申し込まない」。Shield Standard が自動で和らげるのは、ネットワーク層・トランスポート層の攻撃まで。Web の層（アプリケーション層）の大量のリクエストは、AWS WAF のレートベースのルールで、送信元ごとの数を数えて止める。覚え方：「量の攻撃でも、HTTP のリクエストなら WAF のレートベースのルール」。",
+    "choiceNotes": [
+      "誤り。Shield Standard が自動で和らげるのは、SYN フラッドなどのネットワーク層・トランスポート層の攻撃。正しい形の HTTP のリクエストを大量に送る Web の層の攻撃は、Shield Standard だけでは見分けて止められない。",
+      "誤り。ネットワーク ACL が見るのは IP アドレス・ポート・プロトコルで、HTTP のリクエストの回数を数えて止めるルールは書けない。",
+      "正しい。WAF のレートベースのルールは、送信元の IP アドレスごとにリクエストの数を数え、しきい値を超えた送信元を自動でブロックし、数が落ち着けば自動で解除する。Shield Advanced なしで Web の層の DDoS 攻撃を和らげる基本の方法。",
+      "誤り。GuardDuty は脅威を見つけて知らせるサービスで、リクエストを自分でブロックはしない。ALB への HTTP のリクエストの数も数えない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-033",
+    "levels": [
+      "CLF",
+      "SAA"
+    ],
+    "unit": "u09",
+    "domains": [
+      "CLF-2",
+      "SAA-1"
+    ],
+    "format": "multi",
+    "stem": "ある会社のシステムは次の構成になっている。\n\n- Amazon Route 53 のホストゾーンで名前解決をする\n- Amazon CloudFront のディストリビューションから Web サイトを配信する\n- CloudFront のオリジンは Application Load Balancer（ALB）で、その後ろに EC2 インスタンスがある\n- 別のサービスは Network Load Balancer（NLB）で TCP の通信を受けている\n\nSQL インジェクションを止めるために、AWS WAF のウェブ ACL を直接関連付けられるリソースはどれか（2つ選択）。",
+    "choices": [
+      "Route 53 のホストゾーン",
+      "CloudFront のディストリビューション",
+      "Network Load Balancer",
+      "EC2 インスタンス",
+      "Application Load Balancer",
+      "VPC のサブネット"
+    ],
+    "answer": [
+      1,
+      4
+    ],
+    "explanation": "AWS WAF は HTTP・HTTPS のリクエストの中身を検査するので、関連付けられるのは CloudFront・ALB・Amazon API Gateway の REST API・AWS AppSync など、Web のリクエストを受ける入口に限られる。NLB や EC2 インスタンスには直接付けられないので、WAF を使いたいときは前に CloudFront や ALB を置く構成にする。Shield Advanced の保護の対象（Route 53 のホストゾーンなど）と混同しない。",
+    "choiceNotes": [
+      "誤り。Route 53 のホストゾーンは Shield Advanced の保護の対象にはできるが、WAF のウェブ ACL は関連付けられない。",
+      "正しい。CloudFront にウェブ ACL を関連付けると、エッジでリクエストを検査して止められる。",
+      "誤り。NLB は TCP・UDP の層で振り分けるロードバランサーで、HTTP のリクエストの中身を見る WAF は関連付けられない。",
+      "誤り。WAF は EC2 インスタンスに直接は付けられない。前に ALB や CloudFront を置き、そこに関連付ける。",
+      "正しい。ALB は HTTP・HTTPS を扱うので、ウェブ ACL を関連付けてリクエストを検査できる。",
+      "誤り。サブネットの出入り口で働くのはネットワーク ACL で、WAF のウェブ ACL はサブネットには付けられない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-034",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u09",
+    "domains": [
+      "SAA-1"
+    ],
+    "format": "multi",
+    "stem": "ある会社は、Application Load Balancer（ALB）の後ろの EC2 インスタンスで Web アプリを動かしている。ALB はパブリックサブネット、EC2 はプライベートサブネットにある。セキュリティの担当者は、次の 3 つの要件を挙げた。\n\n- ① 問い合わせフォームへの SQL インジェクションを、アプリに届く前に止める\n- ② 攻撃に使われている特定の IP アドレスの範囲からの通信を、ALB のサブネットに入る手前で拒否する\n- ③ SYN フラッドのような、よくある DDoS 攻撃を、追加の料金をかけずに和らげる\n\nそれぞれの要件に合う設定はどれか（3つ選択）。",
+    "choices": [
+      "① のために、AWS WAF のウェブ ACL に SQL インジェクション向けのルールを入れて、ALB に関連付ける",
+      "① のために、Amazon GuardDuty を有効にして、SQL インジェクションのリクエストを自動で遮断させる",
+      "② のために、ALB のサブネットのネットワーク ACL に、その範囲を拒否するルールを許可のルールより小さい番号で足す",
+      "② のために、ALB のセキュリティグループに、その範囲を拒否するルールを足す",
+      "③ のために、AWS Shield Advanced に申し込み、ALB を保護の対象に登録する",
+      "③ のために特別な設定はしない。AWS Shield Standard が ALB を自動で守る"
+    ],
+    "answer": [
+      0,
+      2,
+      5
+    ],
+    "explanation": "多層防御では、要件ごとに受け持つ層が違う。中身の攻撃（SQL インジェクション）は WAF、サブネットの手前で特定の範囲を拒否するのはネットワーク ACL（拒否が書ける）、よくある DDoS 攻撃は追加料金なしの Shield Standard。セキュリティグループは許可だけ、GuardDuty は見つけるだけ、Shield Advanced は有料、と外す理由を言えるようにする。",
+    "choiceNotes": [
+      "正しい。リクエストの中身を調べて SQL インジェクションを止めるのは WAF。WAF は ALB に関連付けて使える。",
+      "誤り。GuardDuty は脅威を見つけて知らせるサービスで、リクエストを遮断しない。Web のリクエストの中身も調べない。",
+      "正しい。ネットワーク ACL はサブネットの出入り口で働き、拒否のルールも書ける。番号の小さい順に調べるので、拒否のルールを許可のルールより先に置く。",
+      "誤り。セキュリティグループには許可のルールしか書けないので、特定の範囲だけを拒否することはできない。",
+      "誤り。Shield Advanced は有料で、「追加の料金をかけずに」に合わない。よくある DDoS 攻撃なら Shield Standard で和らげられる。",
+      "正しい。Shield Standard はすべてのお客様に追加料金なしで自動で付き、SYN フラッドのようなネットワーク層・トランスポート層のよくある攻撃から ALB などを守る。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-035",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u09",
+    "domains": [
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社は、Amazon ECR に置いたコンテナイメージを Amazon ECS で動かしている。セキュリティチームは、コンテナについて次の 2 つを満たしたい。\n\n1. 動いているコンテナの中で、不審なプロセスが起動したり、悪いと分かっている相手と通信したりしたら知らせる\n2. イメージに含まれるソフトウェアの既知の脆弱性を、置いたあとも継続的に見つける\n\n運用の手間が少ない組み合わせとして、最も適したものはどれか。",
+    "choices": [
+      "1＝Amazon Inspector、2＝Amazon GuardDuty の Runtime Monitoring",
+      "1＝Amazon Detective、2＝ECR の基本スキャン（プッシュ時のスキャン）",
+      "1＝AWS Security Hub CSPM、2＝Amazon Macie",
+      "1＝Amazon GuardDuty の Runtime Monitoring、2＝Amazon Inspector"
+    ],
+    "answer": 3,
+    "explanation": "決め手は「動いている最中のふるまい」と「イメージに含まれる弱点」の区別。前者は GuardDuty の Runtime Monitoring（GuardDuty のセキュリティエージェントを使い、GuardDuty に自動で入れて管理させることもできる）、後者は Amazon Inspector の担当。どちらも「見つける」道具だが、脅威＝GuardDuty、脆弱性＝Inspector という分け方は、コンテナでも変わらない。",
+    "choiceNotes": [
+      "誤り。役割が逆。Inspector はソフトウェアの脆弱性を見つける道具で、動いているコンテナのふるまいは見張らない。Runtime Monitoring はふるまいを見るもので、イメージの脆弱性の一覧は作らない。",
+      "誤り。Detective は検出結果の原因を調べる道具で、自分では不審なふるまいを見つけない。ECR の基本スキャンはプッシュしたときなどに検査するだけで、置いたあとの継続的な検査にはならない。",
+      "誤り。Security Hub CSPM は AWS の設定を基準に照らして点検するもので、コンテナの中のふるまいは見ない。Macie は S3 の機密データを見つけるもので、イメージの脆弱性は調べない。",
+      "正しい。動いているコンテナの中のふるまい（プロセスや通信）は、GuardDuty の Runtime Monitoring が見張る。イメージの既知の脆弱性は、Inspector が ECR のイメージを継続的に検査して見つける（ECR の拡張スキャン）。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-036",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u09",
+    "domains": [
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社は、100 台を超える EC2 インスタンスで社内のシステムを動かしている。Amazon Inspector を有効にしたところ、多くのインスタンスで、OS のパッケージに修正パッチが出ている既知の脆弱性が見つかった。今後は、見つかった脆弱性を直すパッチを、決めた夜間の時間帯に自動で当てていきたい。運用の手間が最も少ない方法はどれか。",
+    "choices": [
+      "Amazon Inspector の設定で自動修正を有効にし、見つけた脆弱性に Inspector がパッチを当てるようにする",
+      "AWS Systems Manager の Patch Manager で、パッチを当てる決まりと夜間の時間帯を決めて自動で当てる",
+      "Amazon GuardDuty の Malware Protection を有効にして、脆弱性のあるソフトウェアを取り除かせる",
+      "前に ALB を置いて AWS WAF のマネージドルールを関連付け、攻撃を止めることでパッチは当てずに済ませる"
+    ],
+    "answer": 1,
+    "explanation": "決め手は「見つかった脆弱性を直す」と「自動で」。Inspector は見つけて知らせる道具で、直すのは別の道具の仕事になる。EC2 のパッチを自動で当てるのは AWS Systems Manager の Patch Manager（「AWS の操作と運用管理」の単元で学ぶ）。覚え方：「Inspector で見つけ、Patch Manager で直す」。",
+    "choiceNotes": [
+      "誤り。Inspector は脆弱性を見つけて、危険度と直し方を知らせるところまで。パッチを当てる機能は持たない。",
+      "正しい。Patch Manager は Systems Manager の機能で、どのパッチを当てるかの決まり（パッチベースライン）と時間帯（メンテナンスウィンドウ）を決めれば、多くのインスタンスに自動でパッチを当て、当たっているかも一覧で確かめられる。",
+      "誤り。GuardDuty の Malware Protection はマルウェアを見つけるための検査で、脆弱性のあるソフトウェアを直したり取り除いたりはしない。",
+      "誤り。WAF は Web のリクエストに紛れた攻撃を止める道具で、OS の脆弱性そのものは残る。Web 以外の経路からの攻撃も防げず、「直す」という要件を満たさない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-037",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u09",
+    "domains": [
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社は、Amazon GuardDuty と Amazon Detective を数か月前から有効にしている。GuardDuty が、ある EC2 インスタンスから見慣れない IP アドレスへの大量の通信を検出した。セキュリティチームは、インシデントのたびに、関係する IAM ロール・IP アドレスのつながりと、過去の通信量の変化をすぐに見たい。チームには、クエリを書いて保守し続ける担当者はいない。最も適した方法はどれか。",
+    "choices": [
+      "Amazon Detective で、GuardDuty の検出結果から関係するリソースと時間の流れをたどって調べる",
+      "VPC フローログと CloudTrail のログを S3 に集め、Amazon Athena のテーブルを作ってクエリで調べる",
+      "ログを Amazon CloudWatch Logs に送り、インシデントのたびに CloudWatch Logs Insights のクエリを書いて調べる",
+      "GuardDuty の検出結果の画面だけを使い、関係するリソースの過去数か月の通信量の変化をたどる"
+    ],
+    "answer": 0,
+    "explanation": "決め手は「インシデントのたびに、つながりと通信量の変化をすぐに見る」と「クエリを書いて保守する担当者がいない」。Athena や CloudWatch Logs Insights でも調べられるが、クエリを書き続ける手間がかかる。Amazon Detective は CloudTrail のログ・VPC フローログ・GuardDuty の検出結果などを自動で集めて、つながりと時間の流れを図にするので、クエリを書かずに調査を始められる。",
+    "choiceNotes": [
+      "正しい。Detective はログを自動で集めて関係を図にしているので、検出結果から、関係するロール・IP アドレス・通信量の変化を、クエリを書かずにそのままさかのぼって調べられる。",
+      "誤り。調べることはできるが、ログの収集とテーブル・クエリづくりを自分で行い、保守も続ける必要がある。「クエリを書いて保守する担当者はいない」という条件に合わない。",
+      "誤り。Logs Insights でも調べられるが、インシデントのたびにクエリを書く必要があり、担当者がいないという条件に合わない。つながりを図で見る仕組みも自分で用意することになる。",
+      "誤り。GuardDuty の検出結果は、見つかった脅威の報告で、関係するリソースの過去数か月の通信量の変化をさかのぼって見る機能はない。それを受け持つのが Detective。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-038",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u09",
+    "domains": [
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社は、取引先とのファイルのやりとりに使うサーバーを、パブリックサブネットの EC2 インスタンスで動かしている。インスタンスには Elastic IP アドレスを付けており、取引先はこの固定の IP アドレスを自社のファイアウォールの許可リストに登録しているため、前にロードバランサーや CloudFront を置く構成には変えられない。会社は AWS Shield Advanced に申し込んだ。このサーバーを Shield Advanced で守るには、何を保護の対象として登録すべきか。",
+    "choices": [
+      "EC2 インスタンスに付けた Elastic IP アドレス",
+      "EC2 インスタンスがあるパブリックサブネット",
+      "EC2 インスタンスに付けたセキュリティグループ",
+      "何も登録しなくてよい。申し込んだアカウントのすべてのリソースが自動で手厚く守られる"
+    ],
+    "answer": 0,
+    "explanation": "決め手は「Shield Advanced は、守るリソースを登録して使う」と「EC2 は Elastic IP アドレスで登録する」。登録できるのは、CloudFront のディストリビューション・Route 53 のホストゾーン・AWS Global Accelerator のアクセラレーター・Application Load Balancer・Elastic IP アドレスなど。EC2 インスタンスそのものやサブネットは選べないので、インスタンスに付けた Elastic IP アドレスを登録する。なお AWS が勧めるのは、できるなら CloudFront や ALB を前に置いて攻撃を受ける面を小さくする構成で、この問題は構成を変えられない場合の守り方。",
+    "choiceNotes": [
+      "正しい。Shield Advanced では、EC2 インスタンスは、付けた Elastic IP アドレスを保護の対象として登録して守る。",
+      "誤り。サブネットは、Shield Advanced の保護の対象として登録できるリソースではない。",
+      "誤り。セキュリティグループは通信の許可を決める設定で、Shield Advanced の保護の対象として登録するものではない。",
+      "誤り。Shield Advanced は、申し込んだだけでは自分のリソースを手厚く守らない。守りたいリソースを保護の対象として登録する必要がある。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-039",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u09",
+    "domains": [
+      "SAA-1"
+    ],
+    "format": "multi",
+    "stem": "ある金融系の会社は、複数のアカウントの数百の S3 バケットにデータレイクを置いている。コンプライアンスの担当から、次の 2 つの要件が出た。\n\n- バケットの中に、口座番号や氏名などの個人情報を含むオブジェクトがあれば、自動で見つけて知らせる\n- バケットへの、ふだんと違う場所からの大量の読み出しなど、データの持ち出しが疑われるアクセスを自動で検出する\n\n運用の手間を最小にしてこれらを満たすには、どのサービスを使うべきか（2つ選択）。",
+    "choices": [
+      "Amazon Inspector",
+      "Amazon Macie",
+      "AWS WAF",
+      "AWS Shield Advanced",
+      "AWS Firewall Manager",
+      "Amazon GuardDuty"
+    ],
+    "answer": [
+      1,
+      5
+    ],
+    "explanation": "2 つの要件は、見ているものが違う。「中身に何があるか（個人情報）」は Amazon Macie、「だれがどう触っているか（不審なアクセス）」は Amazon GuardDuty。どちらも Organizations と連携して複数のアカウントをまとめて管理できるので、運用の手間も小さく保てる。",
+    "choiceNotes": [
+      "誤り。Inspector はソフトウェアの脆弱性を検査するサービスで、S3 のデータの中身やアクセスの異常は見ない。",
+      "正しい。1 つめの要件の「オブジェクトの中の個人情報」を、Macie が自動で見つけて検出結果として知らせる。",
+      "誤り。WAF は Web のリクエストを入口で検査するもので、S3 のデータの中身やアクセスの異常は検出しない。",
+      "誤り。Shield Advanced は DDoS 攻撃への対策で、データの持ち出しの検出や機密データの発見はしない。",
+      "誤り。Firewall Manager はファイアウォールの設定をまとめて配る道具で、検出の機能は持たない。",
+      "正しい。2 つめの要件の「データの持ち出しが疑われるアクセス」は、GuardDuty の S3 Protection（S3 の保護）を有効にすると、S3 へのアクセスのログから検出できる。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u09-040",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u09",
+    "domains": [
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社は、AWS Organizations ですべての機能を有効にして、多くのアカウントを管理している。セキュリティチームは、AWS Firewall Manager で AWS WAF のポリシーを作り、組織のアカウントの ALB にまとめて適用したい。Firewall Manager を使い始める前に、Organizations のほかに済ませておく必要がある準備として、正しい組み合わせはどれか。",
+    "choices": [
+      "すべてのアカウントで AWS Shield Advanced に申し込み、Amazon GuardDuty を有効にする",
+      "SCP で WAF の操作を全アカウントに許可し、各アカウントで AWS Security Hub を有効にする",
+      "Firewall Manager の管理者アカウントを指定し、対象のアカウントとリージョンで AWS Config を有効にする",
+      "各アカウントで AWS WAF のウェブ ACL を先に手で作り、ALB に関連付けておく"
+    ],
+    "answer": 2,
+    "explanation": "Firewall Manager は「設定を配る係」なので、配る役のアカウントと、各アカウントのリソースの状態を知る仕組みが要る。前提は 3 つ：AWS Organizations ですべての機能を有効にする、Firewall Manager の管理者アカウントを指定する、対象のアカウントとリージョンで AWS Config（リソースの設定を記録するサービス）を有効にする。Shield Advanced への申し込みは、Shield Advanced のポリシーを使うときだけ必要になる。",
+    "choiceNotes": [
+      "誤り。Shield Advanced への申し込みが要るのは、Shield Advanced のポリシーを使うときだけ。GuardDuty は Firewall Manager の前提ではない。",
+      "誤り。SCP は操作の上限を決めるもので、Firewall Manager を使うための準備ではない。Security Hub も前提ではない。",
+      "正しい。Firewall Manager を使うには、Organizations（すべての機能）に加えて、Firewall Manager の管理者アカウントを指定し、対象のアカウントとリージョンで AWS Config を有効にしておく必要がある。",
+      "誤り。ウェブ ACL を作って ALB に関連付けるのは、Firewall Manager のポリシーが自動で行うこと。前もって手で作っておく必要はない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  }
+]

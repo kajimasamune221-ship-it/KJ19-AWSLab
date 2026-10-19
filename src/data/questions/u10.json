@@ -1,0 +1,1160 @@
+[
+  {
+    "id": "q-u10-001",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は、EC2 インスタンスにつないだ Amazon EBS のボリュームで、暗号化を有効にした（鍵は AWS KMS で管理する）。この設定によって守られるものとして、最も適切なものはどれか。",
+    "choices": [
+      "利用者のブラウザと、インスタンスで動く Web サイトの間を流れるデータ",
+      "ボリュームに保存したデータと、そこから作ったスナップショットの中身",
+      "マネジメントコンソールにサインインするときの、本人確認の強さ",
+      "誤って削除したファイルを、あとから元の状態に戻せるようにすること"
+    ],
+    "answer": 1,
+    "explanation": "EBS の暗号化は保管時の暗号化で、守るのは「置いてあるデータ」。ボリュームのデータと、そこから作ったスナップショットが暗号化され、鍵を使う権限が無ければ中身は読めない。ブラウザとの通信（転送中の暗号化）、サインインの本人確認（MFA）、消したデータの復元（バックアップ）は、それぞれ別の対策で守る。覚え方は「置いてある（at rest）」か「動いている（in transit）」か。",
+    "choiceNotes": [
+      "誤り。ブラウザとサイトの間の通信を守るのは転送中の暗号化（HTTPS・TLS）。EBS の暗号化は、インターネットを流れるデータは守らない。",
+      "正しい。EBS の暗号化は保管時の暗号化で、ボリュームに置いたデータと、そこから作ったスナップショットが暗号化される。鍵を使う権限が無ければ、中身は読めない。",
+      "誤り。サインインの本人確認を強くするのは多要素認証（MFA）で、暗号化とは別の対策。",
+      "誤り。消したデータを戻すにはバックアップを取っておく。暗号化は中身を読めなくする対策で、消えたデータを戻す機能はない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-002",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社の通販サイトでは、利用者がブラウザの画面でクレジットカード番号を入力する。この番号が、インターネットを通ってサイトに届くまでの間に盗み見られないようにしたい。どの対策が最も適切か。",
+    "choices": [
+      "Amazon EBS のボリュームの暗号化を有効にする",
+      "AWS CloudTrail で、だれがサイトにアクセスしたかを記録する",
+      "サイトを HTTPS にして、ブラウザとの通信を TLS で暗号化する",
+      "Amazon S3 に保存するファイルを、AWS KMS の鍵で暗号化する"
+    ],
+    "answer": 2,
+    "explanation": "「インターネットを通って届くまでの間」が決め手。流れている途中のデータを守るのは転送中の暗号化で、Web サイトでは HTTPS（TLS）を使う。EBS や S3 の暗号化は保管時の暗号化なので、守る場所が違う。",
+    "choiceNotes": [
+      "誤り。EBS の暗号化はディスクに保存したデータを守る保管時の暗号化で、インターネットを流れる途中のデータは守らない。",
+      "誤り。CloudTrail は AWS の API の呼び出しを記録するサービスで、通信の中身を暗号化しない。",
+      "正しい。ネットワークを流れる途中のデータを守るのは転送中の暗号化で、Web サイトでは HTTPS（TLS）を使う。",
+      "誤り。S3 のサーバー側の暗号化は、保存したファイルを守る保管時の暗号化。入力されてサイトに届くまでの通信は守らない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-003",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "multi",
+    "stem": "次のうち、保管時の暗号化に当たるものはどれか。（2つ選択）",
+    "choices": [
+      "Amazon EBS のボリュームを作るときに、暗号化を有効にする",
+      "利用者のブラウザと Web サイトの間を HTTPS でつなぐ",
+      "オンプレミスのネットワークと Amazon VPC の間を、AWS Site-to-Site VPN（IPsec）でつなぐ",
+      "Amazon S3 に置くオブジェクトを、AWS KMS の鍵を使ってサーバー側で暗号化する",
+      "EC2 インスタンスに SSH で接続して作業する"
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "explanation": "「置いてあるデータ」を守るのが保管時の暗号化、「流れているデータ」を守るのが転送中の暗号化。EBS の暗号化や S3 のサーバー側の暗号化は保管時、HTTPS・VPN（IPsec）・SSH は転送中に当たる。迷ったら「ディスクの上か、ネットワークの上か」を考える。",
+    "choiceNotes": [
+      "正しい。EBS の暗号化は、ディスクに保存したデータとスナップショットを暗号化する保管時の暗号化。",
+      "誤り。HTTPS は通信の途中のデータを守る転送中の暗号化。",
+      "誤り。VPN（IPsec）は 2 つのネットワークの間を流れるデータを守る転送中の暗号化。",
+      "正しい。S3 のサーバー側の暗号化（SSE-KMS）は、保存したオブジェクトを守る保管時の暗号化。",
+      "誤り。SSH は接続の通信を暗号化するもので、転送中の暗号化に当たる。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-004",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は、Amazon S3・Amazon EBS・Amazon RDS に保存するデータを暗号化したい。暗号化に使う鍵を 1 か所で作って管理し、どの IAM ロールが鍵を使えるかを決めたい。鍵を守るハードウェアの運用は AWS に任せたい。どのサービスを使うべきか。",
+    "choices": [
+      "AWS Key Management Service（AWS KMS）",
+      "AWS Certificate Manager（ACM）",
+      "AWS Secrets Manager",
+      "AWS CloudHSM"
+    ],
+    "answer": 0,
+    "explanation": "「暗号化に使う鍵を 1 か所で作って管理」「ハードウェアの運用は AWS に任せたい」が決め手。AWS KMS は、AWS が運用する仕組みの中で鍵を守り、S3・EBS・RDS などのサービスと連携して保管時の暗号化を行う。専用の HSM を自社で管理するなら CloudHSM、証明書は ACM、パスワードは Secrets Manager と、似た道具と取り違えないようにする。",
+    "choiceNotes": [
+      "正しい。KMS は暗号鍵を作って管理するマネージドサービスで、S3・EBS・RDS など多くのサービスの保管時の暗号化と連携する。鍵を使える人はキーポリシーなどで決められる。",
+      "誤り。ACM は HTTPS（TLS）で使う SSL/TLS 証明書を発行・管理するサービスで、保存データを暗号化する鍵の管理には使わない。",
+      "誤り。Secrets Manager はデータベースのパスワードや API キーなどの秘密の値を保管するサービス。ストレージを暗号化する鍵を管理するものではない。",
+      "誤り。CloudHSM はお客様専用の HSM を使うサービスで、HSM の台数や可用性の管理はお客様が行う。「ハードウェアの運用は AWS に任せたい」に合わない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-005",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "multi",
+    "stem": "AWS Key Management Service（AWS KMS）の説明として、正しいものはどれか。（2つ選択）",
+    "choices": [
+      "1 社専用の HSM を、お客様が自分でクラスターとして用意し、鍵とその利用者を管理する",
+      "Amazon S3・Amazon EBS・Amazon RDS など多くの AWS のサービスと連携して、保管時の暗号化に使う鍵を管理できる",
+      "Web サイトを HTTPS にするための SSL/TLS 証明書を発行し、自動で更新する",
+      "データベースのパスワードを保管し、決めた周期で自動的に新しいものに取り替える",
+      "鍵が使われると、その操作が AWS CloudTrail に記録され、監査に使える"
+    ],
+    "answer": [
+      1,
+      4
+    ],
+    "explanation": "KMS は暗号鍵を作って管理するサービスで、S3・EBS・RDS などと連携して保管時の暗号化を支える。鍵の使用は CloudTrail に記録されるので、監査にも役立つ。鍵まわりの道具は「鍵は KMS、専用のハードウェアは CloudHSM、証明書は ACM、パスワードは Secrets Manager」と並べて覚える。",
+    "choiceNotes": [
+      "誤り。これは AWS CloudHSM の説明。KMS では、鍵を守るハードウェアの運用を AWS が行う。",
+      "正しい。KMS は多くの AWS のサービスと連携していて、サービス側で暗号化を有効にして KMS の鍵を指定するだけで、保管時の暗号化ができる。",
+      "誤り。これは AWS Certificate Manager（ACM）の説明。",
+      "誤り。これは AWS Secrets Manager の説明。",
+      "正しい。KMS の鍵の使用（暗号化・復号など）は CloudTrail に記録されるので、だれがいつ鍵を使ったかを監査できる。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-006",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある決済代行会社は、オンプレミスで自社専用のハードウェアセキュリティモジュール（HSM：暗号鍵を安全に保管し、暗号の処理をする専用の機器）を使ってきた。AWS に移っても、他のお客様と共有しない自社専用の HSM を使い、鍵とその利用者の管理を自社だけで行う必要がある。どのサービスを使うべきか。",
+    "choices": [
+      "AWS Key Management Service（AWS KMS）の AWS マネージドキー",
+      "AWS Certificate Manager（ACM）",
+      "AWS Artifact",
+      "AWS CloudHSM"
+    ],
+    "answer": 3,
+    "explanation": "「他のお客様と共有しない自社専用の HSM」「鍵の管理を自社だけで行う」が決め手。AWS CloudHSM は専用の HSM を VPC の中に用意し、鍵の管理をお客様に任せる。鍵の管理を AWS に任せてよいなら、KMS のほうが手間が少ない。",
+    "choiceNotes": [
+      "誤り。AWS マネージドキーは、AWS のサービスがお客様の代わりに作って管理する KMS の鍵。自社専用の HSM を自社で管理するという要件に合わない。",
+      "誤り。ACM は SSL/TLS 証明書を発行・管理するサービスで、専用の HSM を提供するものではない。",
+      "誤り。AWS Artifact は AWS の監査レポートや契約を入手するところで、鍵の保管には使わない。",
+      "正しい。CloudHSM は、お客様専用（シングルテナント）の HSM を AWS 上で使えるサービス。鍵とその利用者（HSM のユーザー）の管理はお客様が行う。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-007",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は、新しい会員サービスで次の 4 つの要件を満たしたい。それぞれに使うサービスの組み合わせとして、正しいものはどれか。\n\n1. EBS ボリュームを暗号化する鍵を作り、鍵を守る仕組みの運用は AWS に任せる\n2. 規制により、他のお客様と共有しない専用の HSM で鍵を持つ\n3. Amazon CloudFront で配信するサイトを HTTPS にするための証明書を用意する\n4. 外部のサービスの API キーを安全に保管し、決めた周期で新しいものに取り替える",
+    "choices": [
+      "1：AWS CloudHSM、2：AWS KMS、3：ACM、4：AWS Secrets Manager",
+      "1：AWS KMS、2：AWS CloudHSM、3：AWS Secrets Manager、4：ACM",
+      "1：AWS Secrets Manager、2：AWS CloudHSM、3：ACM、4：AWS KMS",
+      "1：AWS KMS、2：AWS CloudHSM、3：ACM、4：AWS Secrets Manager"
+    ],
+    "answer": 3,
+    "explanation": "4 つの要件を「何を守るか・何を用意するか」で見分ける。運用を AWS に任せる暗号化の鍵は AWS KMS、規制で求められる専用の HSM は AWS CloudHSM、HTTPS の証明書は AWS Certificate Manager（ACM）、API キーやパスワードなどの秘密の値の保管と定期的な取り替え（ローテーション）は AWS Secrets Manager。覚え方は「鍵は KMS、専用の機器は CloudHSM、証明書は ACM、パスワードは Secrets Manager」。",
+    "choiceNotes": [
+      "誤り。1 と 2 が入れ替わっている。運用を AWS に任せる鍵は KMS、規制で求められる専用の HSM は CloudHSM。",
+      "誤り。3 と 4 が入れ替わっている。HTTPS の証明書は ACM、API キーのような秘密の値の保管と取り替えは Secrets Manager。",
+      "誤り。1 と 4 が入れ替わっている。Secrets Manager は秘密の値を保管するサービスで、EBS を暗号化する鍵は管理しない。KMS は暗号化の鍵を管理するが、外部のサービスの API キーを保管して取り替える役目は持たない。",
+      "正しい。暗号化の鍵は KMS、専用の HSM は CloudHSM、証明書は ACM、API キーなどの秘密の値は Secrets Manager と、それぞれの役割どおりに選んでいる。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-008",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は、Application Load Balancer（ALB）で公開している Web サイトを HTTPS に対応させたい。HTTPS に必要な SSL/TLS 証明書を発行し、期限が切れる前の更新も、担当者の手作業ではなく AWS に任せたい。どのサービスを使うべきか。",
+    "choices": [
+      "AWS CloudHSM",
+      "AWS Key Management Service（AWS KMS）",
+      "AWS Certificate Manager（ACM）",
+      "AWS Secrets Manager"
+    ],
+    "answer": 2,
+    "explanation": "「HTTPS」「SSL/TLS 証明書を発行」「更新を AWS に任せたい」が決め手。ACM で発行した証明書を ALB に設定すると、更新も ACM が自動で行える。証明書は転送中の暗号化（TLS）に使う道具で、保管時の暗号化の鍵を扱う KMS とは役割が違う。",
+    "choiceNotes": [
+      "誤り。CloudHSM は自社専用の HSM で鍵を管理するサービスで、Web サイト用の証明書の発行と自動更新はしない。",
+      "誤り。KMS は保存データの暗号化などに使う暗号鍵を管理するサービス。SSL/TLS 証明書は発行しない。",
+      "正しい。ACM は SSL/TLS 証明書を発行・管理し、ALB や Amazon CloudFront に簡単に設定できる。ACM が発行して ALB などで使っている証明書は、ACM が自動で更新できる。",
+      "誤り。Secrets Manager はパスワードなどの秘密の値を保管してローテーションするサービスで、Web サイトの証明書を発行するものではない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-009",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は、新しく作る Amazon RDS の DB インスタンスで、保存するデータを暗号化したい。アプリケーションのコードはできるだけ変えたくない。どの考え方が正しいか。",
+    "choices": [
+      "アプリケーションのコードを書き換えて、データを保存する前に自分で暗号化する必要がある",
+      "DB インスタンスを作るときに暗号化を有効にし、AWS KMS の鍵を指定する。暗号化と復号は RDS が自動で行う",
+      "アプリと RDS の間を TLS で接続すれば、RDS に保存されたデータも暗号化される",
+      "AWS Certificate Manager（ACM）の証明書を DB インスタンスに設定すれば、保存データが暗号化される"
+    ],
+    "answer": 1,
+    "explanation": "多くの AWS のサービスでは、設定で保管時の暗号化を有効にするだけで、暗号化と復号をサービスが自動で行う。RDS では DB インスタンスを作るときに暗号化を有効にし、AWS KMS の鍵を指定する。TLS（転送中の暗号化）を有効にしても保存データは暗号化されない点を取り違えないこと。",
+    "choiceNotes": [
+      "誤り。アプリ側で暗号化する方法もあるが、RDS の暗号化を使えばコードの変更は要らない。「コードを変えたくない」という要件に合わない。",
+      "正しい。RDS の保管時の暗号化は、作るときに有効にするだけで、ストレージ・自動バックアップ・スナップショットが KMS の鍵で暗号化される。読み書きのときの暗号化と復号は RDS が行うので、アプリのコードは変えなくてよい。",
+      "誤り。TLS は通信の途中を守る転送中の暗号化で、保存されたデータは暗号化されない。",
+      "誤り。ACM の証明書は HTTPS などの通信（転送中）に使うもので、保存データの暗号化には使わない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-010",
+    "levels": [
+      "CLF",
+      "SAA"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2",
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社は、Application Load Balancer（ALB）、Amazon EC2、Amazon RDS で会員サイトを作る。次の 2 つの要件を満たす組み合わせとして、最も適切なものはどれか。\n\n1. 利用者のブラウザと ALB の間の通信を暗号化する\n2. RDS に保存する会員のデータを暗号化し、鍵の管理は AWS のマネージドサービスに任せる",
+    "choices": [
+      "1：ACM の証明書を ALB の HTTPS リスナーに設定する、2：RDS の暗号化を有効にして AWS KMS の鍵を使う",
+      "1：AWS KMS の鍵を ALB に設定する、2：ACM の証明書を RDS に設定してデータを暗号化する",
+      "1：AWS CloudHSM で鍵を作って ALB に設定する、2：AWS Secrets Manager に会員のデータを保存して暗号化する",
+      "1：ACM の証明書を ALB の HTTPS リスナーに設定する、2：RDS のパスワードを AWS Secrets Manager に保管する"
+    ],
+    "answer": 0,
+    "explanation": "要件ごとに「転送中」か「保管時」かを見分ける。ブラウザと ALB の間は転送中の暗号化で、ACM の証明書を ALB の HTTPS リスナーに設定する。RDS に置いたデータは保管時の暗号化で、RDS の暗号化を AWS KMS の鍵で有効にする。「証明書は ACM、鍵は KMS」と覚える。",
+    "choiceNotes": [
+      "正しい。1 は転送中の暗号化で、AWS Certificate Manager（ACM）の証明書を使った HTTPS（TLS）で守る。2 は保管時の暗号化で、RDS の暗号化を KMS の鍵で有効にする。",
+      "誤り。道具が入れ替わっている。HTTPS の通信には証明書（ACM）を、保存データの暗号化には鍵（KMS）を使う。",
+      "誤り。ALB の HTTPS には ACM などの証明書を使う。Secrets Manager は秘密の値を保管するサービスで、会員のデータの保存先ではない。",
+      "誤り。1 は正しいが、2 のパスワードの保管では、RDS に保存した会員のデータは暗号化されない。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-011",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社で、本番用の Amazon EC2 インスタンスが夜のうちに停止されていた。どの IAM ユーザーが、いつ、どの IP アドレスから停止の操作をしたのかを調べたい。どのサービスの記録を見るべきか。",
+    "choices": [
+      "Amazon CloudWatch",
+      "AWS CloudTrail",
+      "AWS Config",
+      "AWS Trusted Advisor"
+    ],
+    "answer": 1,
+    "explanation": "「だれが・いつ・どこから・何をしたか」は AWS CloudTrail の記録で調べる。CloudTrail はコンソール・CLI・SDK からの API の呼び出しを、操作した人・時刻・送信元の IP アドレスとともに残す。「いまの状態と性能」は CloudWatch、「設定がどう変わったか」は Config と分けて覚える。",
+    "choiceNotes": [
+      "誤り。CloudWatch は CPU 使用率などのメトリクスやログで「いまの状態と性能」を見るサービス。だれが停止の API を呼んだかは CloudTrail に残る。",
+      "正しい。CloudTrail は AWS の API の呼び出しを記録し、だれが・いつ・どこから・何をしたかを調べられる。",
+      "誤り。Config はリソースの設定の変化を記録するサービス。だれがどこから操作したかを調べる主な道具は CloudTrail。",
+      "誤り。Trusted Advisor はベストプラクティスに照らして改善点を示すサービスで、個々の操作の記録は残さない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-012",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社のセキュリティ担当者は、あるセキュリティグループのルールが、この 1 か月の間にどう変わってきたかを確かめたい。各時点で、どのポートがどこに開いていたか（その時点の設定の中身）を、時系列でさかのぼって見たい。このアカウントでは、AWS CloudTrail・AWS Config・Amazon CloudWatch を以前から有効にして使っている。どのサービスを使うべきか。",
+    "choices": [
+      "Amazon CloudWatch",
+      "AWS CloudTrail",
+      "Amazon GuardDuty",
+      "AWS Config"
+    ],
+    "answer": 3,
+    "explanation": "「設定の中身が時系列でどう変わったか」が決め手で、これは AWS Config の役割。Config はリソースの設定の変化を記録し、記録を有効にしていた期間なら、ある時点の設定をさかのぼって確かめられる。変更の操作をだれがしたかを知りたいときは、CloudTrail の記録と合わせて見る。",
+    "choiceNotes": [
+      "誤り。CloudWatch はメトリクス・ログ・アラームで、いまの状態と性能を見るサービス。リソースの設定の履歴は残さない。",
+      "誤り。CloudTrail にはルールを変えた操作（だれが・いつ変えたか）は残るが、各時点の設定の全体は示さない。設定の中身の移り変わりを見るのは Config。",
+      "誤り。GuardDuty はログから怪しい動きを見つける脅威検出のサービスで、設定の履歴を見せるものではない。",
+      "正しい。Config はリソースの設定を記録し続け、各時点の設定の中身と、その変化を時系列で見せる。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-013",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は、Web サーバーの Amazon EC2 インスタンスの CPU 使用率がいまどれくらいかをグラフで見たい。さらに、CPU 使用率が 80% を超えた状態が続いたら、担当者にメールで知らせたい。どのサービスを使うべきか。",
+    "choices": [
+      "Amazon CloudWatch",
+      "AWS CloudTrail",
+      "AWS Config",
+      "AWS Health Dashboard"
+    ],
+    "answer": 0,
+    "explanation": "「いまの状態と性能」を数値で見て、しきい値を超えたら知らせるのは Amazon CloudWatch。メトリクスをグラフで見られ、アラームが状態の変化を Amazon SNS などで知らせる。CloudTrail（だれが何をしたか）・Config（設定がどう変わったか）とは、答えてくれる質問が違う。",
+    "choiceNotes": [
+      "正しい。CloudWatch は CPU 使用率などのメトリクスを集めてグラフにし、しきい値を超えたらアラームで知らせられる（メールの送信には Amazon SNS を使う）。",
+      "誤り。CloudTrail は API の呼び出しの記録で、だれが何をしたかを調べる道具。CPU 使用率は集めない。",
+      "誤り。Config はリソースの設定の変化を記録するサービスで、性能の数値は見ない。",
+      "誤り。Health Dashboard は AWS 側の障害や予定されたメンテナンスを知らせるもので、自社のインスタンスの CPU 使用率をグラフにしたり、しきい値で知らせたりはしない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-014",
+    "levels": [
+      "CLF",
+      "SAA"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2",
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社の担当者は、ある S3 バケットについて次の 3 つの問いに答えたい。このアカウントでは、AWS CloudTrail と AWS Config の記録、このバケットの S3 のリクエストメトリクスを以前から有効にしている。それぞれに使うサービスの組み合わせとして正しいものはどれか。\n\n1. きのう、このバケットのバケットポリシーを変更したのはだれか\n2. 先週の時点のバケットポリシーの中身は、いまとどう違うか\n3. このバケットへのリクエストの数が、いつもより急に増えていないか",
+    "choices": [
+      "1：AWS Config、2：AWS CloudTrail、3：Amazon CloudWatch",
+      "1：AWS CloudTrail、2：AWS Config、3：Amazon CloudWatch",
+      "1：AWS CloudTrail、2：Amazon CloudWatch、3：AWS Config",
+      "1：Amazon CloudWatch、2：AWS Config、3：AWS CloudTrail"
+    ],
+    "answer": 1,
+    "explanation": "運用の 3 つの道具は、答えてくれる質問で使い分ける。「だれが・いつ・何をしたか」は AWS CloudTrail、「設定がどう変わったか・決まりに合っているか」は AWS Config、「いまの状態と性能」は Amazon CloudWatch。同じバケットのことでも、問いによって見る道具が変わる。",
+    "choiceNotes": [
+      "誤り。1 と 2 が入れ替わっている。変更の操作をしたのがだれかは CloudTrail、設定の中身の変化は Config で調べる。",
+      "正しい。だれが変えたか（操作の記録）は CloudTrail、設定の中身がどう変わったかは Config、リクエストの数などの状態は CloudWatch のメトリクスで見る（3 は S3 のリクエストメトリクスを有効にしておく）。",
+      "誤り。2 と 3 が入れ替わっている。CloudWatch は設定の履歴を残さず、Config はリクエストの数を数えない。",
+      "誤り。CloudWatch はだれが操作したかを記録しない。リクエストの数の変化は CloudTrail ではなく CloudWatch のメトリクスで見る。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-015",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "multi",
+    "stem": "次のうち、AWS CloudTrail の記録で調べられることはどれか。（2つ選択）",
+    "choices": [
+      "ある IAM ユーザーが、いつセキュリティグループのルールを削除したか",
+      "EC2 インスタンスの CPU 使用率が、きのうの夜にどう変化したか",
+      "ある IAM ロールが、いつ AWS KMS の鍵を使ってデータを復号したか",
+      "AWS 側の障害で、どのリージョンのどのサービスに影響が出ているか",
+      "先月の時点で、あるセキュリティグループにどんなルールが入っていたか（その時点の設定の全体）"
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "explanation": "CloudTrail は「API の呼び出し」を記録するので、だれが・いつ・何をしたかが分かる。セキュリティグループのルールの削除も、KMS の鍵での復号も、API の呼び出しとして残る。性能（CloudWatch）・AWS 側の障害（Health Dashboard）・ある時点の設定の全体（Config）は、ほかの道具で調べる。",
+    "choiceNotes": [
+      "正しい。セキュリティグループのルールの削除は API の呼び出しなので、だれがいつ行ったかが CloudTrail に残る。",
+      "誤り。CPU 使用率の変化は CloudWatch のメトリクスで見る。",
+      "正しい。KMS の鍵の使用（復号など）も API の呼び出しとして CloudTrail に記録される。",
+      "誤り。AWS 側の障害の情報は AWS Health Dashboard で確かめる。",
+      "誤り。ある時点の設定の全体をさかのぼって見るのは AWS Config の役割。CloudTrail は変更の操作を記録するが、その時点の設定の全体は示さない。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-016",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "multi",
+    "stem": "ある会社は AWS CloudTrail の証跡（trail）を作り、操作の記録を長く残して、あとから調べたり監視に使ったりしたい。証跡のログの送り先として指定できるものはどれか。（2つ選択）",
+    "choices": [
+      "Amazon EBS のボリューム",
+      "Amazon S3 のバケット",
+      "AWS Security Hub",
+      "Amazon CloudWatch Logs のロググループ",
+      "Amazon RDS のデータベース"
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "explanation": "CloudTrail の証跡のログは、Amazon S3 のバケットに保管し、必要なら Amazon CloudWatch Logs にも送る。S3 は長期の保管と後からの調査に、CloudWatch Logs は特定の操作をすぐに見つけて知らせる監視に向く。セキュリティのログの置き場所は「S3 と CloudWatch Logs」とセットで覚える。",
+    "choiceNotes": [
+      "誤り。CloudTrail は EBS のボリュームにログを書き込まない。ログの長期の保管には S3 を使う。",
+      "正しい。証跡のログは S3 のバケットに届けられ、長く安く保管できる。",
+      "誤り。Security Hub はセキュリティの検出結果をまとめるサービスで、証跡のログの送り先には指定できない。",
+      "正しい。証跡は CloudWatch Logs にもログを送れる。特定の操作が記録されたらアラームで知らせる、といった監視に使える。",
+      "誤り。CloudTrail は RDS のデータベースに直接ログを書き込まない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-017",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社の監査人が、約 1 年前に行われた IAM ユーザーの削除の操作について、だれが行ったかを調べようとした。ところが、AWS CloudTrail のコンソールのイベント履歴では、その操作が見つからなかった。この会社はまだ証跡（trail）を作っていない。今後、1 年以上前の操作も調べられるようにするには、どうすべきか。",
+    "choices": [
+      "Amazon CloudWatch のメトリクスの保存期間を 1 年以上に延ばす",
+      "AWS Config のルールを追加して、IAM ユーザーの削除を禁止する",
+      "CloudTrail のイベント履歴の保存期間を、設定で 1 年以上に延ばす",
+      "CloudTrail の証跡を作り、記録を Amazon S3 のバケットに届けて保管し続ける"
+    ],
+    "answer": 3,
+    "explanation": "CloudTrail は、何も設定しなくても過去 90 日分の管理イベントをイベント履歴で見せる。それより長く残すには、証跡を作って記録を Amazon S3 に届け、必要な期間保管する。証跡の記録が始まるのは作った後からで、さかのぼっては残らないので、早めに作っておくことが大切。",
+    "choiceNotes": [
+      "誤り。CloudWatch のメトリクスは性能などの数値で、だれが IAM ユーザーを削除したかの記録ではない。",
+      "誤り。Config のルールは設定が決まりに合っているかを評価するもので、操作の記録を長く残す仕組みではない。ルールで削除の操作を止めることもできない。",
+      "誤り。イベント履歴で見られるのは過去 90 日分の管理イベントで、その期間を設定で延ばすことはできない。",
+      "正しい。証跡を作ると記録が S3 のバケットに届けられ、決めた期間だけ残し続けられる。イベント履歴の 90 日を超えて調べられる。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-018",
+    "levels": [
+      "CLF",
+      "SAA"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2",
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社は、東京と大阪のリージョンで AWS を使っており、今後はほかのリージョンも使う予定だ。どのリージョンで行われた操作も、漏れなく記録して 1 つの S3 バケットに残したい。AWS CloudTrail の設定として最も適切なものはどれか。",
+    "choices": [
+      "東京リージョンだけで証跡を作る。ほかのリージョンの操作も自動で記録される",
+      "リージョンごとに Amazon CloudWatch のアラームを作り、操作を記録する",
+      "すべてのリージョンに適用する証跡（マルチリージョンの証跡）を作り、ログを 1 つの S3 バケットに届ける",
+      "AWS Config をすべてのリージョンで有効にすれば、CloudTrail の証跡は要らない"
+    ],
+    "answer": 2,
+    "explanation": "「どのリージョンの操作も漏れなく」「1 つの S3 バケット」が決め手。CloudTrail の証跡をすべてのリージョンに適用すると、新しく使い始めたリージョンも自動で記録の対象になり、ログは指定した 1 つのバケットに集まる。",
+    "choiceNotes": [
+      "誤り。1 つのリージョンだけの証跡は、そのリージョンの操作しか記録しない。ほかのリージョンの操作が漏れる。",
+      "誤り。CloudWatch のアラームはしきい値を超えたときに知らせる仕組みで、操作そのものを記録しない。",
+      "正しい。すべてのリージョンに適用する証跡なら、いま使っているリージョンも、後から使い始めるリージョンも記録の対象になり、ログを 1 つのバケットにまとめられる。",
+      "誤り。Config は設定の変化を記録するもので、だれがどの API を呼んだかの記録の代わりにはならない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-019",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は、EC2 インスタンスで動くアプリのログを 1 か所に集めて検索できるようにしたい。さらに、ログに「ERROR」という文字が 5 分間に 10 回以上出たら、担当者に知らせたい。どの方法が適切か。",
+    "choices": [
+      "アプリのログを AWS CloudTrail に送り、イベント履歴で ERROR を検索して、見つけたら担当者が連絡する",
+      "AWS Config のルールで、アプリのログに ERROR が含まれていないかを評価し、非準拠になったら知らせる",
+      "アプリのログを CloudWatch Logs に送り、メトリクスフィルターで ERROR を数えてアラームで知らせる",
+      "Amazon GuardDuty を有効にし、アプリのログに ERROR が増えたら、脅威の検出結果として知らせてもらう"
+    ],
+    "answer": 2,
+    "explanation": "アプリのログを集めて見張るのは Amazon CloudWatch Logs。メトリクスフィルターで「ERROR」の出現数を数値（メトリクス）にし、CloudWatch のアラームでしきい値を超えたら知らせる。CloudTrail は AWS への操作の記録で、アプリのログとは別物。",
+    "choiceNotes": [
+      "誤り。CloudTrail が記録するのは AWS の API の呼び出しで、アプリが出すログを送って検索する場所ではない。",
+      "誤り。Config はリソースの設定を評価するサービスで、アプリのログの中身は評価しない。",
+      "正しい。CloudWatch Logs はアプリや OS のログを集めて検索できる。メトリクスフィルターで特定の文字の出現数を数え、CloudWatch のアラームで知らせられる。",
+      "誤り。GuardDuty は CloudTrail や VPC フローログなどを分析して脅威を見つけるサービスで、アプリが出すログの ERROR の数を数えて知らせるものではない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-020",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社には「EBS ボリュームは必ず暗号化する」「S3 バケットを一般に公開しない」という社内の決まりがある。アカウントのリソースがこの決まりに合っているかを継続的に自動で評価し、合っていないリソースを一覧で確かめたい。どのサービスを使うべきか。",
+    "choices": [
+      "AWS Config",
+      "AWS CloudTrail",
+      "Amazon CloudWatch",
+      "AWS Trusted Advisor"
+    ],
+    "answer": 0,
+    "explanation": "「設定が決まりに合っているかを継続的に評価」が決め手で、これは AWS Config（Config ルール）の役割。AWS が用意したマネージドルールを選ぶだけでも始められ、非準拠のリソースが一覧で分かる。だれが設定を変えたかは CloudTrail、性能は CloudWatch と分けて考える。",
+    "choiceNotes": [
+      "正しい。Config のルールで、リソースの設定が決まりに合っているか（準拠・非準拠）を継続的に評価し、非準拠のリソースを一覧で確かめられる。",
+      "誤り。CloudTrail は API の呼び出しを記録するサービスで、リソースの設定が決まりに合っているかは評価しない。",
+      "誤り。CloudWatch は性能のメトリクスやログを見張るサービスで、設定が社内の決まりに合っているかの評価はしない。",
+      "誤り。Trusted Advisor は AWS のベストプラクティスに照らして改善点を示すもので、自社の決まりを自由にルールとして書いて、継続的に評価することはできない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-021",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社の社内システムの Amazon EC2 インスタンスが、日曜日の早朝に再起動していた。担当者は、原因を切り分けるために次の 2 つを確かめたい。それぞれに使うサービスの組み合わせとして、正しいものはどれか。\n\n1. 社内のだれかが、再起動の操作をしたかどうか\n2. AWS が前もって知らせていた、予定されたメンテナンス（基盤のハードウェアの保守のための再起動など）だったかどうか",
+    "choices": [
+      "1：AWS Health Dashboard、2：AWS CloudTrail",
+      "1：AWS Config、2：Amazon CloudWatch",
+      "1：AWS CloudTrail、2：AWS Trusted Advisor",
+      "1：AWS CloudTrail、2：AWS Health Dashboard"
+    ],
+    "answer": 3,
+    "explanation": "同じ「再起動」でも、原因が自社の側か AWS の側かで、見る道具が違う。社内のだれかが再起動の操作（API の呼び出し）をしたかは AWS CloudTrail の記録で、AWS が前もって知らせていた予定されたメンテナンスかどうかは AWS Health Dashboard で確かめる。「自社の操作は CloudTrail、AWS 側のできごとは Health Dashboard」と分けて覚える。",
+    "choiceNotes": [
+      "誤り。2 つが入れ替わっている。社内の操作の記録は CloudTrail、AWS 側の予定されたメンテナンスは Health Dashboard で確かめる。",
+      "誤り。Config はリソースの設定の変化を記録するもので、再起動の操作をだれがしたかは示さない。CloudWatch はメトリクスで状態を見るもので、AWS 側のメンテナンスの予定は知らせない。",
+      "誤り。1 は正しいが、Trusted Advisor はベストプラクティスに照らした改善点を示すもので、AWS 側の予定されたメンテナンスは知らせない。",
+      "正しい。再起動の API を呼んだ人と時刻は CloudTrail に残る。AWS 側の予定されたメンテナンスのうち、自社のリソースに関係するものは Health Dashboard で確かめられる。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-022",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "multi",
+    "stem": "運用の道具についての説明のうち、正しいものはどれか。（2つ選択）",
+    "choices": [
+      "Amazon CloudWatch は、メトリクスやログを集め、しきい値を超えたらアラームで知らせる",
+      "AWS Config は、だれがどの API を、いつ、どこから呼び出したかを記録する",
+      "AWS CloudTrail は、AWS 側の障害や、予定されたメンテナンスの情報を知らせる",
+      "AWS Trusted Advisor は、AWS のベストプラクティスに照らして、コスト・セキュリティ・耐障害性などの改善点を示す",
+      "AWS Health Dashboard は、自社のリソースの設定の履歴を保存し、決まりに合っているかを評価する"
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "explanation": "5 つの道具は「答えてくれる質問」で覚える。CloudWatch は「いまの状態と性能は？」、CloudTrail は「だれが・いつ・何をした？」、Config は「設定がどう変わった？決まりに合っている？」、Trusted Advisor は「ベストプラクティスから外れていない？」、Health Dashboard は「AWS 側で何か起きていない？」に答える。",
+    "choiceNotes": [
+      "正しい。CloudWatch は「いまの状態と性能」を見る道具で、メトリクス・ログ・アラームを持つ。",
+      "誤り。API の呼び出しを記録するのは CloudTrail。Config はリソースの設定の変化を記録して評価する。",
+      "誤り。AWS 側の障害やメンテナンスを知らせるのは AWS Health Dashboard。CloudTrail は API の呼び出しの記録。",
+      "正しい。Trusted Advisor は、アカウントの状態をベストプラクティスと照らし合わせ、改善すべき点を示す。",
+      "誤り。設定の履歴を保存して評価するのは AWS Config。Health Dashboard は AWS 側のイベントを知らせる。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-023",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は、社外の監査人から「利用しているクラウド事業者の統制について、第三者の監査人が評価した報告書（SOC 2 レポートなど）を出してほしい」と求められた。AWS についてのこの報告書は、どこで入手できるか。",
+    "choices": [
+      "AWS Trusted Advisor",
+      "AWS Security Hub",
+      "AWS Artifact",
+      "AWS Audit Manager"
+    ],
+    "answer": 2,
+    "explanation": "「AWS についての第三者の監査報告書」を入手するのは AWS Artifact。SOC レポート・ISO の認証・PCI DSS の準拠の証明などを、マネジメントコンソールからダウンロードできる。自社の環境を点検する Trusted Advisor や、自社の検出結果をまとめる Security Hub とは、対象が「AWS 自身」か「自社の環境」かで分けて覚える。",
+    "choiceNotes": [
+      "誤り。Trusted Advisor は自社のアカウントの設定をベストプラクティスに照らして点検するサービスで、AWS の監査レポートは配らない。",
+      "誤り。Security Hub はセキュリティの検出結果をまとめるサービスで、AWS 自身についての第三者の監査レポートは入手できない。",
+      "正しい。AWS Artifact では、SOC レポートや ISO の認証など、第三者の監査人による AWS のコンプライアンスのレポートを、必要なときにダウンロードできる。",
+      "誤り。Audit Manager は自社の AWS の使い方について監査の証拠を集めるサービスで、AWS 自身の監査レポートを配るものではない。また、2026-04-30 から新規のお客様の受付を止めている。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-024",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある米国の医療系の会社は、患者の健康情報を AWS で扱う。米国の法律 HIPAA に従うため、AWS とビジネスアソシエイト契約（BAA：Business Associate Addendum）を結ぶ必要がある。この契約の内容を確かめて、AWS アカウントで同意できるのはどこか。",
+    "choices": [
+      "AWS Artifact",
+      "AWS Organizations",
+      "AWS Config",
+      "AWS コンプライアンスプログラムの情報"
+    ],
+    "answer": 0,
+    "explanation": "AWS Artifact には、第三者の監査レポートを入手する「レポート」と、AWS との契約を確かめて同意する「契約（Agreements）」の 2 つの機能がある。HIPAA の BAA は Artifact の契約で同意して管理する。Artifact は「コンプライアンスの書類の置き場」と覚えるとよい。",
+    "choiceNotes": [
+      "正しい。AWS Artifact には、レポートのほかに契約（Agreements）の機能があり、BAA などの AWS との契約を確かめて、アカウントや組織の単位で同意・管理できる。",
+      "誤り。Organizations は複数のアカウントをまとめて管理するサービスで、AWS との契約を確かめて同意する場所ではない。",
+      "誤り。Config はリソースの設定を記録して評価するサービスで、契約は扱わない。",
+      "誤り。コンプライアンスプログラムの情報は、HIPAA などの基準への AWS の対応や対象のサービスを確かめるところで、AWS との契約を確かめて同意する場所ではない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-025",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は、クレジットカード情報を扱う決済システムを AWS で作る。業界の基準である PCI DSS に合わせる必要があり、使う予定の Amazon DynamoDB や AWS Lambda が、AWS の PCI DSS の評価の対象に入っているかを、作り始める前に確かめたい。どこで確かめるのが最も適切か。",
+    "choices": [
+      "AWS Trusted Advisor のセキュリティのチェックの結果",
+      "AWS コンプライアンスプログラムの情報（プログラムごとの対象サービスの一覧）",
+      "AWS Health Dashboard の、アカウントに関係するイベントの一覧",
+      "AWS Marketplace で売られている、PCI DSS 向けのセキュリティ製品の説明"
+    ],
+    "answer": 1,
+    "explanation": "「業界の基準への対応状況を、サービスごとに確かめたい」が決め手。AWS コンプライアンスプログラムの情報（「コンプライアンスプログラムによる対象範囲内の AWS のサービス」のページなど）で、PCI DSS などのプログラムごとに対象のサービスを確かめられる。同じ AWS でも、サービスによって対象かどうかが違う点がポイント。",
+    "choiceNotes": [
+      "誤り。Trusted Advisor は自社のアカウントの設定を点検するもので、どのサービスが PCI DSS の評価の対象かは示さない。",
+      "正しい。AWS コンプライアンスプログラムの情報には、PCI DSS などのプログラムごとに、評価の対象に入っている AWS のサービスの一覧がある。対応状況はサービスごとに違うので、使う前に確かめる。",
+      "誤り。Health Dashboard は AWS 側の障害やメンテナンスの情報を示すもので、コンプライアンスの対象範囲は示さない。",
+      "誤り。Marketplace は他社のソフトウェアを探して買うところで、AWS のサービスが PCI DSS の対象かを確かめる場所ではない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-026",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社の監査対応チームは、AWS 上のシステムについて次の 2 つの作業をする。それぞれに使うものの組み合わせとして、正しいものはどれか。\n\n1. 取引先の監査人に出すため、AWS の統制を第三者の監査人が評価した SOC 2 レポートを入手する\n2. 新しく使う予定の Amazon Cognito が、ISO 27001 の認証の対象範囲に入っているかを、サービスの一覧で確かめる",
+    "choices": [
+      "1：AWS コンプライアンスプログラムの情報、2：AWS Artifact",
+      "1：AWS Artifact、2：AWS Trusted Advisor のセキュリティのチェック",
+      "1：AWS Artifact、2：AWS コンプライアンスプログラムの情報",
+      "1：AWS Audit Manager、2：AWS Config のルールの評価結果"
+    ],
+    "answer": 2,
+    "explanation": "取り違えやすいのが、AWS Artifact と AWS コンプライアンスプログラムの情報。Artifact は、SOC レポートや PCI DSS の準拠の証明など、AWS 自身の監査の書類をダウンロードする場所。コンプライアンスプログラムの情報は、AWS が国・地域・業界の基準や規制にどう対応しているかと、プログラムごとに対象範囲に入っているサービスを確かめる場所。「書類そのものは Artifact、どのサービスが対象かはコンプライアンスプログラム」と覚える。",
+    "choiceNotes": [
+      "誤り。2 つが入れ替わっている。AWS についての第三者の監査レポートは Artifact で入手し、プログラムごとの対象サービスの一覧はコンプライアンスプログラムの情報で確かめる。",
+      "誤り。1 は正しいが、Trusted Advisor は自社のアカウントの設定をベストプラクティスに照らして点検するもので、どのサービスが認証の対象範囲かは示さない。",
+      "正しい。SOC 2 レポートなどの AWS 自身の監査の書類は Artifact でダウンロードする。プログラムごとにどのサービスが対象かは、コンプライアンスプログラムの情報（対象範囲内のサービスの一覧）で確かめる。",
+      "誤り。Audit Manager は自社の AWS の使い方から監査の証拠を集めるもので（2026-04-30 から新規受付を停止）、AWS の SOC 2 レポートは配らない。Config は自社のリソースの設定を評価するもので、AWS のサービスが認証の対象かは示さない。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-027",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社の担当者は「AWS は ISO 27001 などの多くの第三者の認証を受けている。だから、AWS 上に作る自社のシステムも、それだけで同じ基準に合っていることになる」と考えている。この考えについての説明として、正しいものはどれか。",
+    "choices": [
+      "AWS の認証は、AWS 上に作ったお客様のシステムの設定や運用にもそのまま引き継がれるので、追加の対応は要らない",
+      "AWS Artifact で認証の書類をダウンロードして監査人に渡せば、自社のシステムも同じ基準に合っていることになる",
+      "第三者の認証の対象は AWS のデータセンターの建物と設備だけで、AWS のサービスはどれも対象に入っていない",
+      "AWS の認証が示すのは AWS の担当範囲の統制で、自社のシステムの設定や運用が基準に合っているかは、自社で示す必要がある"
+    ],
+    "answer": 3,
+    "explanation": "コンプライアンスにも責任共有モデルが当てはまる。AWS の第三者の認証は AWS が責任を持つ基盤の統制を示すもので、自社の監査では「AWS の部分」の証拠として使える。自社が作ったシステムの設定・アクセス管理・暗号化などが基準に合っているかは、自社で確かめて示す。「AWS が認証済み＝自社も準拠」ではない。",
+    "choiceNotes": [
+      "誤り。責任共有モデルのとおり、AWS が責任を持つのはクラウドの基盤まで。お客様が作るシステムの設定やデータの扱いは、お客様が基準に合わせる。",
+      "誤り。Artifact の書類は AWS の統制を示す証拠で、自社のシステムが基準に合っていることを示すものではない。自社の部分の評価は別に必要。",
+      "誤り。多くの AWS のサービスが、各プログラムの評価の対象に入っている。対象かどうかはサービスごとに違うので、コンプライアンスプログラムの情報で確かめる。",
+      "正しい。AWS の認証は、自社の監査で「AWS の担当部分」の証拠として使える。そのうえで、自社の責任の範囲（設定・アクセス管理・データの暗号化など）は自社で基準に合わせ、示す必要がある。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-028",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "社内の勉強会で「ガバナンス」と「コンプライアンス」の違いが話題になった。クラウドの利用に当てはめた説明の組み合わせとして、最も適切なものはどれか。",
+    "choices": [
+      "ガバナンス＝法令や業界の基準に合っていることを示すこと／コンプライアンス＝組織の中でクラウドの使い方の決まりを作り、守らせること",
+      "ガバナンス＝障害が起きてもシステムが止まらずに動き続けること／コンプライアンス＝需要に合わせて資源を自動で増やしたり減らしたりできること",
+      "ガバナンス＝組織でクラウドの使い方の決まりを作り、守られているかを見張ること／コンプライアンス＝法令や基準に合っていることと、それを示せること",
+      "ガバナンス＝保存するデータをすべて暗号化して守ること／コンプライアンス＝AWS の API の呼び出しをすべて記録して残しておくこと"
+    ],
+    "answer": 2,
+    "explanation": "ガバナンス（統制）は、組織がクラウドの使い方の決まりを作り、守られているかを見張って管理すること。コンプライアンス（準拠）は、法令・業界の基準・社内の規程に合っていることと、それを証拠で示せること。CloudTrail の記録や Config の評価は、両方を支える「見張り」と「証拠」の道具になる。",
+    "choiceNotes": [
+      "誤り。2 つの説明が入れ替わっている。決まりを作って守らせる仕組みがガバナンス、基準に合っていることを示すのがコンプライアンス。",
+      "誤り。止まらずに動き続けるのは可用性、需要に合わせて資源を増減できるのは伸縮性の説明。",
+      "正しい。ガバナンスは組織の決まりとそれを守らせる管理の仕組み、コンプライアンスは法令や基準への準拠とその証明。AWS では Config・CloudTrail・Organizations などがガバナンスを、Artifact やコンプライアンスプログラムの情報がコンプライアンスを支える。",
+      "誤り。暗号化や API の記録は、ガバナンスやコンプライアンスを支える手段の 1 つで、言葉の意味そのものではない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-029",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社の監査担当者は、社内の勉強会で AWS Artifact と AWS Audit Manager の違いを説明することになった。2 つの役割の説明の組み合わせとして、正しいものはどれか。",
+    "choices": [
+      "Artifact：自社のアカウントから監査の証拠を自動で集める／Audit Manager：AWS 自身の SOC レポートを入手する",
+      "Artifact：AWS 自身の SOC レポートを入手する／Audit Manager：自社のアカウントから監査の証拠を自動で集める",
+      "Artifact：AWS の API の呼び出しを記録して残す／Audit Manager：リソースの設定が決まりに合っているかを評価する",
+      "Artifact：AWS 自身の SOC レポートを入手する／Audit Manager：ベストプラクティスに照らしてコストや性能の改善点を示す"
+    ],
+    "answer": 1,
+    "explanation": "AWS Artifact は「AWS の部分の証拠をもらう」場所で、SOC レポートなどの第三者の監査レポートを入手する。AWS Audit Manager は「自社の部分の証拠を集める」サービスで、自社の AWS の使い方から証拠を自動で集め、規制や基準ごとの評価にまとめる。Audit Manager は 2026-04-30 から新規のお客様の受付を止めており、これから始めるなら AWS Config の適合パックが代わりになる。試験には名前が出ることがあるので、役割を覚えておく。",
+    "choiceNotes": [
+      "誤り。2 つの役割が入れ替わっている。AWS 自身の監査レポートは Artifact で入手し、自社の監査の証拠を集めるのが Audit Manager。",
+      "正しい。Artifact は AWS の部分の証拠（第三者の監査レポート）を受け取る場所、Audit Manager は自社の部分の証拠を自動で集めて基準ごとにまとめるサービス。なお、Audit Manager は 2026-04-30 から新規受付を止めている。",
+      "誤り。API の呼び出しを記録するのは AWS CloudTrail、設定が決まりに合っているかを評価するのは AWS Config の役割。",
+      "誤り。Artifact の説明は正しいが、ベストプラクティスに照らして改善点を示すのは AWS Trusted Advisor。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-030",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は、2026 年 10 月に AWS の利用を始めた。業界の基準に合わせて「EBS ボリュームは暗号化する」「CloudTrail を有効にする」など数十のルールを 1 つのまとまりとして全アカウントに配り、継続的に評価したい。これから新しく始める会社として、最も適切な方法はどれか。",
+    "choices": [
+      "AWS Config の適合パックを使い、ルールのまとまりを配って評価する",
+      "AWS Audit Manager の評価を作り、監査の証拠を自動で集める",
+      "AWS Artifact から AWS の SOC レポートをダウンロードする",
+      "Amazon CloudWatch のダッシュボードに、ルールごとのグラフを作る"
+    ],
+    "answer": 0,
+    "explanation": "「ルールのまとまりを配って継続的に評価」が決め手で、AWS Config の適合パック（コンフォーマンスパック）を使う。Audit Manager も監査の証拠集めに使われてきたが、2026-04-30 から新規受付を止めており、代わりとして Config の適合パックが案内されている。試験では Audit Manager の名前が出ることもあるので、役割は覚えておく。",
+    "choiceNotes": [
+      "正しい。適合パックは、複数の Config ルールと修復の設定を 1 つのまとまりにして、アカウントや組織に配って評価できる仕組み。Audit Manager の代わりとしても案内されている。",
+      "誤り。Audit Manager は 2026-04-30 から新規のお客様の受付を止めているので、これから始める会社は使えない。",
+      "誤り。SOC レポートは AWS 自身の統制の証拠で、自社のリソースがルールに合っているかは評価できない。",
+      "誤り。CloudWatch のダッシュボードは状態や性能を見るためのもので、設定がルールに合っているかを評価する機能はない。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-031",
+    "levels": [
+      "CLF",
+      "SAA"
+    ],
+    "unit": "u10",
+    "domains": [
+      "CLF-2",
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社の監査対応チームは、次の 2 つを行いたい。それぞれに使うサービスの組み合わせとして正しいものはどれか。\n\n1. AWS のデータセンターやサービスの統制について、第三者の監査人が作った報告書を入手して、自社の監査人に出す\n2. 自社の AWS アカウントのリソースの設定が、社内の決まりに合っているかを継続的に評価する",
+    "choices": [
+      "1：AWS Config、2：AWS Artifact",
+      "1：AWS Artifact、2：AWS Config",
+      "1：AWS Artifact、2：AWS CloudTrail",
+      "1：AWS Trusted Advisor、2：Amazon CloudWatch"
+    ],
+    "answer": 1,
+    "explanation": "監査の準備では「AWS の部分の証拠」と「自社の部分の証拠」を分けて考える。AWS が責任を持つ部分の証拠は、AWS Artifact で第三者の監査レポートを入手する。自社が責任を持つリソースの設定は、AWS Config のルールで継続的に評価して示す。",
+    "choiceNotes": [
+      "誤り。2 つが入れ替わっている。AWS の監査報告書は Artifact、自社の設定の評価は Config。",
+      "正しい。AWS 自身の統制の証拠（SOC レポートなど）は Artifact で入手し、自社のリソースの設定が決まりに合っているかは Config のルールで継続的に評価する。",
+      "誤り。1 は正しいが、CloudTrail は操作の記録で、設定が決まりに合っているかを評価する機能はない。",
+      "誤り。Trusted Advisor は AWS の監査報告書を配らない。CloudWatch は性能を見張る道具で、設定の評価はしない。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-032",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u10",
+    "domains": [
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社は、これまでのシステムで AWS CloudHSM を使って鍵を管理してきた。新しく作るシステムでは、Amazon S3・Amazon EBS・Amazon RDS に置くデータを保管時に暗号化する。新しいシステムの要件は次のとおり。\n\n- 鍵がいつ使われたかを AWS CloudTrail で監査できる\n- 各サービスの暗号化の設定で鍵を選ぶだけにし、アプリケーションのコードは変えない\n- HSM の台数の管理や可用性の確保などの運用はしたくない（専用の HSM を求める規制はない）\n\n最も適切な方法はどれか。",
+    "choices": [
+      "これまでと同じく、AWS CloudHSM のクラスターを複数のアベイラビリティーゾーンに作り、鍵を自社で管理する",
+      "鍵を AWS Secrets Manager に保存し、S3・EBS・RDS のそれぞれの暗号化の設定で、その鍵を指定する",
+      "AWS KMS で鍵を作り、S3・EBS・RDS のそれぞれの暗号化の設定で、その鍵を指定する",
+      "AWS Certificate Manager（ACM）の証明書の秘密鍵を使って、S3・EBS・RDS のデータを暗号化する"
+    ],
+    "answer": 2,
+    "explanation": "決め手は「専用の HSM を求める規制はない」「HSM の運用はしたくない」「CloudTrail で鍵の使用を監査」「コードを変えない」。AWS KMS は鍵を守る仕組みの運用を AWS が行い、S3・EBS・RDS の暗号化の設定で鍵を選ぶだけで連携し、鍵の使用は CloudTrail に残る。CloudHSM は「規制で専用の HSM が必要」なときの選択肢で、運用の手間が増え、各サービスとつなぐには KMS のカスタムキーストアを通す必要がある。前のシステムで使っていたからといって、要件に無い専用の HSM を選ばない。",
+    "choiceNotes": [
+      "誤り。CloudHSM だけでは S3・EBS・RDS の暗号化と直接は連携せず（KMS のカスタムキーストアを通す必要がある）、鍵の使用も CloudTrail ではなく HSM の監査ログに残る。HSM の台数や可用性もお客様が管理するので、「運用はしたくない」に合わない。専用の HSM を求める規制もない。",
+      "誤り。Secrets Manager はパスワードなどの秘密の値を保管するサービスで、S3・EBS・RDS の暗号化の設定で鍵として選ぶことはできない。",
+      "正しい。KMS は鍵を守る仕組みの運用を AWS が行い、S3・EBS・RDS の暗号化の設定で鍵を選ぶだけで連携する。鍵の使用は CloudTrail に記録され、アプリのコードも変えなくてよい。",
+      "誤り。ACM の証明書は TLS の通信（転送中の暗号化）に使うもので、S3・EBS・RDS の保管時の暗号化の鍵としては使わない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-033",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u10",
+    "domains": [
+      "SAA-1"
+    ],
+    "format": "multi",
+    "stem": "ある会社は、複数の Amazon EC2 インスタンスから Amazon EFS のファイルシステムを共有して、顧客の書類を保存する。新しいファイルシステムを作るにあたり、次の 2 つの要件がある。\n\n- EFS に保存するデータを暗号化する\n- EC2 インスタンスと EFS の間を流れるデータを暗号化する\n\nそれぞれの要件を満たす設定を 1 つずつ選べ。（2つ選択）",
+    "choices": [
+      "Application Load Balancer に AWS Certificate Manager（ACM）の証明書を設定する",
+      "EFS のファイルシステムを作るときに、保管時の暗号化を有効にして AWS KMS の鍵を指定する",
+      "EFS のライフサイクル管理で、使われないファイルを低頻度アクセスのストレージクラスに移す",
+      "EFS のマウントターゲットのセキュリティグループで、NFS（2049 番ポート）をすべての IP アドレスに開ける",
+      "EC2 インスタンスから、EFS のマウントヘルパーで TLS のオプションを付けてマウントする"
+    ],
+    "answer": [
+      1,
+      4
+    ],
+    "explanation": "1 つのシステムでも、保管時と転送中の暗号化は別々に設定する。EFS では、保管時の暗号化はファイルシステムを作るときに KMS の鍵で有効にし（後から有効にはできない）、転送中の暗号化はマウントヘルパーで TLS を指定してマウントする。ALB の証明書は利用者との間の通信を守るもので、裏側の通信は守らない。",
+    "choiceNotes": [
+      "誤り。ALB の証明書が守るのは利用者と ALB の間の通信で、EC2 と EFS の間の通信は守らない。",
+      "正しい。EFS の保管時の暗号化は、ファイルシステムを作るときに有効にする。データとメタデータが KMS の鍵で暗号化される。",
+      "誤り。ライフサイクル管理はコストを下げる機能で、暗号化とは関係がない。",
+      "誤り。ポートを広く開けるのはセキュリティを弱める設定で、暗号化にもならない。",
+      "正しい。マウントヘルパーで TLS を指定してマウントすると、EC2 と EFS の間の通信が TLS で暗号化される（転送中の暗号化）。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-034",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u10",
+    "domains": [
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社は、すべてのリージョンに適用した AWS CloudTrail の証跡のログを、ログ専用の Amazon S3 バケットに保存している。ログは既定の暗号化（SSE-S3）のまま保管されている。監査で、次の要件が加わった。\n\n- ログを復号して読めるのは、セキュリティチームの IAM ロールだけにする。S3 の読み取りの権限を誤って広く与えても、ほかの人には中身が読めないようにする\n- ログの復号に鍵が使われたことを、記録として残す\n\n運用の手間が最も少ない方法はどれか。",
+    "choices": [
+      "バケットの既定の暗号化は SSE-S3 のままにして、バケットポリシーと IAM ポリシーで、ログの読み取りをセキュリティチームのロールだけに許す",
+      "証跡の設定で、ログを AWS KMS のカスタマーマネージドキーで暗号化し（SSE-KMS）、キーポリシーで復号をセキュリティチームのロールだけに許す",
+      "AWS Certificate Manager（ACM）で証明書を発行してバケットに設定し、その証明書を持つセキュリティチームのロールだけがログを読めるようにする",
+      "証跡のログの送り先を Amazon CloudWatch Logs だけに変えて S3 には置かず、ロググループの読み取りの権限で、読める人をセキュリティチームに絞る"
+    ],
+    "answer": 1,
+    "explanation": "決め手は「S3 の権限を誤って広げても読めない」「鍵の使用を記録する」の 2 つ。CloudTrail の証跡は、ログを AWS KMS のキーで暗号化する SSE-KMS を設定で選べる。SSE-KMS なら、ログを読むには S3 の権限と KMS のキーの復号の権限の両方が要り、キーポリシーで復号できるロールを絞れる。鍵が使われると、その記録も CloudTrail に残る。既定の SSE-S3 は鍵を S3 が管理するので、S3 の権限だけで読めてしまう。",
+    "choiceNotes": [
+      "誤り。SSE-S3 の鍵は S3 が管理するので、S3 の読み取りの権限があればだれでも中身を読める。権限を誤って広げたときに守れず、復号に鍵が使われた記録も鍵ごとには残らない。",
+      "正しい。SSE-KMS では、ログを読むのに S3 の権限に加えて KMS のキーの復号の権限が要る。キーポリシーで復号できるロールを絞れ、鍵の使用は CloudTrail に記録される。証跡の設定でキーを選ぶだけなので、運用の手間も少ない。",
+      "誤り。ACM の証明書は TLS の通信（転送中の暗号化）に使うもので、S3 のバケットに設定して保存データを暗号化することはできない。",
+      "誤り。置き場所を変えても、ロググループの読み取りの権限を持つ人は読めるので、鍵で読める人を分けることにはならない。長く安く保管する S3 の役割も失う。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-035",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u10",
+    "domains": [
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社は AWS Organizations で 30 のアカウントを使っており、今後もアカウントを増やす。監査の要件は次のとおり。\n\n- すべてのアカウント・すべてのリージョンの API の操作を記録し、ログアーカイブ用のアカウントの S3 バケットに集める\n- 新しく作ったアカウントも、設定の作業なしに記録の対象にする\n- メンバーアカウントの管理者が、記録を止めたり証跡を消したりできないようにする\n\n運用の手間が最も少ない方法はどれか。",
+    "choices": [
+      "各アカウントで証跡を作り、それぞれのアカウントの S3 バケットに保存する。新しいアカウントを作るたびに、手順書に従って証跡を追加する",
+      "AWS Config のアグリゲーターをログアーカイブ用のアカウントに作り、すべてのアカウントの設定の情報を集める",
+      "各アカウントの CloudTrail のイベント履歴を AWS Lambda 関数で毎日 CSV に書き出し、ログアーカイブ用のアカウントの S3 バケットにコピーする",
+      "管理アカウントで、すべてのリージョンに適用する組織の証跡（organization trail）を作り、ログアーカイブ用のアカウントの S3 バケットに届ける"
+    ],
+    "answer": 3,
+    "explanation": "「すべてのアカウント」「新しいアカウントも自動で」「メンバーが止められない」の 3 つを満たすのは、組織の証跡（organization trail）。管理アカウント（または委任管理者のアカウント）で作り、すべてのリージョンに適用して、ログアーカイブ用のアカウントのバケットに届ける。アカウントごとの証跡は、手間がかかるうえに各アカウントで止められてしまう点で要件に合わない。",
+    "choiceNotes": [
+      "誤り。アカウントが増えるたびに手作業が要り、漏れが起きやすい。各アカウントの管理者が自分の証跡を止めたり消したりできてしまう。",
+      "誤り。Config のアグリゲーターが集めるのはリソースの設定と準拠の状況で、だれがどの API を呼んだかの記録ではない。",
+      "誤り。イベント履歴で見られるのは過去 90 日分の管理イベントだけで、書き出しの仕組みを自分で作って運用する手間もかかる。",
+      "正しい。組織の証跡は、組織のすべてのアカウント（後から加わったアカウントを含む）の操作を記録する。メンバーアカウントからは見えても、変更や削除はできない。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-036",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u10",
+    "domains": [
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社は、機密の設計図のファイルを Amazon S3 のバケットに置いている。監査の要件で、どの IAM ロールが、いつ、どのオブジェクトを読み出したか（GetObject）を記録しなければならない。この会社の AWS CloudTrail の証跡は、作ったときの既定の設定のままである。最も適切な対応はどれか。",
+    "choices": [
+      "Amazon CloudWatch で、このバケットのリクエストのメトリクスを有効にする",
+      "AWS Config で、このバケットの設定の記録を有効にする",
+      "証跡で、このバケットを対象に S3 のデータイベントの記録を有効にする",
+      "Amazon Macie で、このバケットの機密データの自動検出を有効にする"
+    ],
+    "answer": 2,
+    "explanation": "CloudTrail の証跡は、既定では管理イベント（リソースの作成・設定の変更など）だけを記録する。S3 のオブジェクトの読み書きのようなデータイベントは量が多いため、必要なバケットを指定して有効にする（追加の料金がかかる）。「だれがどのオブジェクトを読んだか」は、データイベントで記録する。",
+    "choiceNotes": [
+      "誤り。リクエストのメトリクスで分かるのはリクエストの数などの統計で、だれがどのオブジェクトを読んだかは分からない。",
+      "誤り。Config が記録するのはバケットの設定の変化で、オブジェクトの読み出しの操作は記録しない。",
+      "正しい。証跡が既定で記録するのは管理イベント（バケットの作成や設定の変更など）で、オブジェクトの読み書き（データイベント）は記録しない。対象のバケットを指定してデータイベントを有効にすれば、GetObject をだれがいつ行ったかが残る。",
+      "誤り。Macie は機密データがどこにあるかを見つけるサービスで、だれがオブジェクトを読み出したかの記録は残さない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-037",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u10",
+    "domains": [
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社は、すべてのリージョンに適用する AWS CloudTrail の証跡を作り、ログを Amazon S3 のバケットに保存している。新たに次の要件が加わった。\n\n- ルートユーザーがマネジメントコンソールにサインインしたら、数分以内にセキュリティ担当者にメールで知らせる\n- ログは S3 で 1 年以上、低いコストで保管し続ける\n\n最も適切な構成はどれか。",
+    "choices": [
+      "証跡のログを CloudWatch Logs にも送り、メトリクスフィルターとアラームから Amazon SNS でメールを送る。S3 ではライフサイクルルールで古いログを安いストレージクラスへ移す",
+      "証跡のログの送り先を CloudWatch Logs だけに変えて、S3 には置かない。ロググループの保持期間を 1 年以上にし、サインインはメトリクスフィルターとアラームで知らせる",
+      "AWS Config のルールでルートユーザーのサインインを評価させ、非準拠になったら Amazon SNS でメールを送る。S3 ではライフサイクルルールで古いログを安いストレージクラスへ移す",
+      "CloudTrail のイベント履歴を担当者が毎朝確かめ、ルートユーザーのサインインがあれば報告する。S3 のログは S3 Standard のまま、1 年以上保管し続ける"
+    ],
+    "answer": 0,
+    "explanation": "CloudTrail のログの置き場所は S3 と CloudWatch Logs の 2 つで、役割が違う。CloudWatch Logs に送ると、メトリクスフィルターで特定の操作を数え、アラームと Amazon SNS ですぐに知らせられる。S3 は長期の保管に向き、ライフサイクルルールで安いストレージクラスへ移してコストを抑える。「すぐ知らせるのは CloudWatch Logs、長く安く残すのは S3」と分けて、両方を使う。",
+    "choiceNotes": [
+      "正しい。CloudWatch Logs に送れば、メトリクスフィルターとアラームで特定のイベントを数分以内に知らせられる。長期の保管は S3 に任せ、ライフサイクルルールで安いストレージクラスへ移してコストを抑える。",
+      "誤り。知らせることはできるが、S3 にログを置かないので「S3 で 1 年以上保管」に合わない。CloudWatch Logs に長く置くと、S3 の安いストレージクラスより保管の費用がかさむ。",
+      "誤り。Config のルールが評価するのはリソースの設定で、サインインのような操作のイベントは評価しない。",
+      "誤り。人が毎朝見るのでは数分以内に知らせられず、イベント履歴で見られるのも過去 90 日分だけ。S3 Standard のままでは、長期の保管のコストも抑えられない。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-038",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u10",
+    "domains": [
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社は、AWS CloudTrail の機能のうち証跡だけを使っていて、すべてのリージョンに適用した証跡のログを、Amazon S3 のバケットに 2 年分ためている。ログは S3 にだけ届けていて、Amazon CloudWatch Logs には送っていない。インシデントが起きたときだけ、特定の IAM ユーザーが過去に行った操作を SQL で絞り込んで調べたい。調べるためのサーバーを常に動かしたり管理したりはしたくない。最も適切な方法はどれか。",
+    "choices": [
+      "Amazon CloudWatch Logs Insights で、IAM ユーザーの名前を条件にしてクエリを実行する",
+      "Amazon Athena で S3 のログに対するテーブルを作り、必要なときに SQL で検索する",
+      "CloudTrail のイベント履歴で、IAM ユーザーの名前を指定して 2 年分を検索する",
+      "CloudTrail Lake のイベントデータストアを新しく作り、SQL で過去の操作を検索する"
+    ],
+    "answer": 1,
+    "explanation": "決め手は「ログは S3 にだけある」「必要なときだけ SQL」「サーバーを管理しない」。Amazon Athena はサーバーレスで、ログを S3 に置いたままテーブルを定義して検索でき、スキャンしたデータの量に応じて料金がかかる。CloudWatch Logs Insights は CloudWatch Logs に届いたログしか調べられず、イベント履歴は 90 日分だけ、CloudTrail Lake は新規受付を止めている。ログがどこにあるかで、調べる道具が決まる。",
+    "choiceNotes": [
+      "誤り。CloudWatch Logs Insights で調べられるのは、CloudWatch Logs に届いたログだけ。この証跡は CloudWatch Logs に送っていないので、S3 にある 2 年分は調べられない。",
+      "正しい。Athena はサーバーレスで、S3 に置いたままのログに SQL を実行できる。料金は検索でスキャンしたデータの量で決まり、使わないときの費用がかからない。",
+      "誤り。イベント履歴で見られるのは過去 90 日分の管理イベントだけで、2 年分は調べられない。",
+      "誤り。CloudTrail Lake は 2026-05-31 から新規のお客様の受付を止めているので、これまで使っていない会社が新しく始める構成にはしない。S3 にあるログは、そのまま Athena で調べられる。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-039",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u10",
+    "domains": [
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社では、多くの開発チームが自分たちでセキュリティグループを作っている。社内の規程では、SSH（22 番ポート）をすべての IP アドレス（0.0.0.0/0）に開けてはならない。規程に反するセキュリティグループを継続的に見つけ、見つけたら人の手を介さずに自動でそのルールを取り除きたい。運用の手間が最も少ない方法はどれか。",
+    "choices": [
+      "AWS Trusted Advisor のセキュリティのチェックを毎週確かめ、見つかったセキュリティグループのルールを担当者が手作業で削除する",
+      "Amazon GuardDuty を有効にし、SSH へのポートスキャンが検出されたら担当者に知らせて、担当者が手作業でルールを直す",
+      "EC2 インスタンスで動く自作のスクリプトを 1 時間ごとに実行し、CloudTrail のログを読んで、ルールの追加を探して削除する",
+      "AWS Config のマネージドルールで評価し、修復アクションの Systems Manager Automation のランブックで自動で直す"
+    ],
+    "answer": 3,
+    "explanation": "「設定が決まりに合っているかを継続的に見つける」は AWS Config のルール、「見つけたら自動で直す」は Config の修復アクション（Systems Manager Automation のランブック）で実現する。どちらもマネージドな機能なので、サーバーやスクリプトを運用する必要がない。見つけるだけの道具（Trusted Advisor・GuardDuty）と、評価と修復までできる Config を見分ける。",
+    "choiceNotes": [
+      "誤り。見つけることはできても、直すのが手作業で、すぐには直らない。「自動で取り除く」という要件に合わない。",
+      "誤り。GuardDuty は攻撃などの脅威を検出するサービスで、セキュリティグループの設定が規程に合っているかの評価や修復はしない。直すのも手作業になる。",
+      "誤り。自分でサーバーとスクリプトを作って運用する手間が大きく、1 時間ごとでは見つけるまでに時間もかかる。",
+      "正しい。Config のマネージドルールが SSH を広く開けたセキュリティグループを設定の変化をきっかけに評価し、非準拠になったら修復アクションの Systems Manager Automation のランブックで自動で直せる。仕組みを作り込まずに、見つけることと直すことを自動にできる。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u10-040",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u10",
+    "domains": [
+      "SAA-1"
+    ],
+    "format": "single",
+    "stem": "ある会社は、AWS Organizations の 15 のアカウントと 3 つのリージョンで AWS Config を有効にし、各アカウントで Config ルールを使っている。セキュリティチームは、すべてのアカウントとリージョンのルールの評価の結果（準拠・非準拠）とリソースの設定を、セキュリティチームのアカウントで 1 か所にまとめて見たい。どの方法を使うべきか。",
+    "choices": [
+      "セキュリティチームのアカウントを AWS Config の委任管理者に登録し、そこに組織全体のアグリゲーターを作って、すべてのアカウントとリージョンのデータを集める",
+      "管理アカウントで AWS CloudTrail の組織の証跡を作り、すべてのアカウントとリージョンのログを、セキュリティチームのアカウントの S3 バケットに届ける",
+      "AWS Artifact から AWS のコンプライアンスのレポートをダウンロードし、組織全体の評価の結果として、セキュリティチームのアカウントにまとめて保管する",
+      "各アカウントとリージョンに Amazon CloudWatch のダッシュボードを作り、セキュリティチームの担当者が順にサインインして、評価の結果を見て回る"
+    ],
+    "answer": 0,
+    "explanation": "複数のアカウント・リージョンの AWS Config のデータを 1 か所で見るには、Config のアグリゲーターを使う。Organizations と連携すると組織のすべてのアカウントをまとめて対象にでき、このアグリゲーターは管理アカウントか、委任管理者に登録したアカウントで作る。メンバーアカウントならどこでも作れるわけではない点に注意する。操作の記録を集める CloudTrail の組織の証跡とは、集めるものが違う。",
+    "choiceNotes": [
+      "正しい。Config のアグリゲーターは、複数のアカウントとリージョンの Config のデータ（リソースの設定と準拠の状況）を 1 つのアカウントに集めて見せる。組織全体を対象にするアグリゲーターは、管理アカウントか、委任管理者に登録したアカウントで作れるので、セキュリティチームのアカウントを委任管理者にしておく。",
+      "誤り。組織の証跡が集めるのは API の操作の記録で、Config ルールの評価の結果やリソースの設定はまとめられない。",
+      "誤り。Artifact のレポートは AWS 自身の統制についての書類で、自社の Config ルールの評価の結果を集める仕組みではない。",
+      "誤り。アカウントとリージョンごとに見て回るのは手間が大きく、1 か所にまとめるという要件に合わない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  }
+]
