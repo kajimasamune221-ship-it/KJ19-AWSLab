@@ -1,0 +1,300 @@
+{
+  "id": "u24",
+  "title": "サポートと技術リソース",
+  "levels": [
+    "CLF",
+    "SAA"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "md": "この単元では、AWS を使っていて困ったときに、「だれに」「どこで」助けを求めればよいかを、目的に合わせて選べるようになることを目指す。前の u23 では、請求書や予算など、お金の管理を学んだ。ここでは、次のものを順に見ていく。\n\n- AWS サポートのプラン（請求の問い合わせも含む）\n- アカウントを自動で点検する AWS Trusted Advisor\n- AWS 側の障害を知らせる AWS Health と、上限を管理する Service Quotas\n- 自分で調べる情報源と、頼れる人や会社\n\nCLF では「この条件ならどのプランか」「この困りごとならどの窓口か」が問われ、SAA では Trusted Advisor・AWS Health・Service Quotas を運用にどう組み込むかが問われる。サポートプランは 2025 年 12 月に新しい体系に変わったので、新しい名前と旧プランの名前を対応づけて覚えよう。"
+    },
+    {
+      "type": "text",
+      "md": "### サポートの入口：だれでも使えるベーシック\n\n家電を買うと、取扱説明書やよくある質問のページ、購入の窓口はだれでも使える。一方で、技術者に電話で相談できる時間や、駆けつけてくれる速さは、入っている保証のプランで変わる。AWS のサポートも同じで、すべてのアカウントに無料の**ベーシック（Basic）**が付いていて、もっと手厚い支援がほしい会社は有料のプランを契約する。この「どこまで助けてもらえるか」の段階を、**AWS サポートプラン**という。"
+    },
+    {
+      "type": "term",
+      "term": "AWS サポートプラン",
+      "en": "AWS Support plans",
+      "desc": "AWS からどこまで手厚く助けてもらえるかを決める、契約の段階。いまはベーシック（無料）・Business Support+・Enterprise Support・Unified Operations の 4 つで、上位のプランほど重大な障害への初回応答が速く、担当者も手厚くなる。2025 年 12 月の改定でいまの体系になった。旧プランの Developer・Business・Enterprise On-Ramp は 2027-01-01 で終了（それ以降は使えない）。"
+    },
+    {
+      "type": "text",
+      "md": "ベーシックでも、次のものは追加の料金なしで使える。\n\n- アカウントと請求についての問い合わせ（請求書の中身・支払い方法など）\n- AWS の文書（ドキュメント）・ホワイトペーパー・AWS re:Post（質問を投稿できる Q&A のサイト）\n- AWS Health Dashboard（AWS 側の障害やメンテナンスの情報）\n- AWS Trusted Advisor の一部のチェック（サービスの制限のすべてのチェックと、セキュリティ・耐障害性の一部のチェック）\n\n逆に、技術的な問題を AWS のエンジニアに相談すること、Trusted Advisor のすべてのチェック、専任の担当者（TAM）は、有料のプランからになる。「請求とアカウントは全員無料、技術の相談は有料のプランから」と覚えておく。"
+    },
+    {
+      "type": "term",
+      "term": "ベーシック（Basic）",
+      "en": "Basic Support",
+      "desc": "すべての AWS アカウントに無料で付くサポートプラン。アカウントと請求の問い合わせ、文書・ホワイトペーパー・re:Post、AWS Health Dashboard、Trusted Advisor の一部のチェック（サービスの制限のすべてと、セキュリティ・耐障害性の一部）が使える。技術的な問題を AWS のエンジニアにケースで相談するには、有料のプラン（Business Support+ 以上）が要る。"
+    },
+    {
+      "type": "text",
+      "md": "AWS への問い合わせは、AWS マネジメントコンソールの中にある **AWS サポートセンター**から行う。問い合わせ 1 件ごとに「ケース」（やり取りの記録をまとめたもの）を作り、AWS の担当者と文章などでやり取りする。ケースには「アカウントと請求」と「技術的な問題」の種類があり、アカウントと請求のケースはベーシックでも作れる。たとえば、請求書に心当たりのない料金があれば、ベーシックのままサポートセンターで請求のケースを作ればよい。re:Post はほかの利用者に聞く場所で、AWS の担当者が自分の請求を調べてくれる窓口ではない点に注意する。"
+    },
+    {
+      "type": "term",
+      "term": "AWS サポートセンター",
+      "en": "AWS Support Center",
+      "desc": "AWS マネジメントコンソールの中にある、AWS への問い合わせの窓口。問い合わせ 1 件ごとに「ケース」を作り、やり取りの記録を残す。アカウントと請求のケースはベーシックでも作れ、技術的な問題のケースは有料のプランから作れる。ほかの利用者に聞く re:Post と違い、AWS の担当者が答える。",
+      "service": true
+    },
+    {
+      "type": "check",
+      "questionId": "q-u24-001"
+    },
+    {
+      "type": "text",
+      "md": "### いまの 4 つのプラン\n\n最初の節の家電のたとえを続けよう。保証のプランが手厚いほど、故障のときに技術者が早く駆けつけ、自宅の機器をよく知る担当者も付く。AWS の有料のプランも同じで、上位のプランほど、重大な障害が起きたときに AWS が最初に応答するまでの時間（**初回応答**の目標）が短くなり、自社の事情をよく知る担当者（TAM）も付く。2025 年 12 月の改定で、いまのプランは次の 4 つになった。\n\n| プラン | 重大な障害への初回応答 | 担当者 |\n|---|---|---|\n| ベーシック（Basic） | 技術のケースは開けない | なし |\n| AWS Business Support+ | 30 分 | なし |\n| AWS Enterprise Support | 15 分 | TAM |\n| AWS Unified Operations | 5 分 | TAM＋専門家のチーム |\n\n表の下の行（上位のプラン）ほど、30 分 → 15 分 → 5 分と速くなる。どの時間も「目標」で、必ずその時間で答えるという保証ではない。"
+    },
+    {
+      "type": "term",
+      "term": "AWS Business Support+",
+      "en": "AWS Business Support+",
+      "desc": "2025 年 12 月の改定で新しくできた、有料のプランの入口。24 時間いつでも技術的な問題を AWS のエンジニアに相談でき、重大な障害への初回応答の目標は 30 分。Trusted Advisor のすべてのチェックと AWS Health API も使えるが、専任の TAM は付かない。旧プランの Developer・Business は、いまの体系ではこのプランに当たる。"
+    },
+    {
+      "type": "term",
+      "term": "AWS Enterprise Support",
+      "en": "AWS Enterprise Support",
+      "desc": "基幹のシステムを AWS で動かす企業向けのプラン。重大な障害への初回応答の目標は 15 分で、専任のテクニカルアカウントマネージャー（TAM）が付き、運用の見直しなどを前もって手伝う。「15 分以内」と「専任の担当者」の両方が要るとき、条件を満たすいちばん安いプランになる。旧プランの Enterprise はそのまま続き、Enterprise On-Ramp の利用者もこのプランへ移される。"
+    },
+    {
+      "type": "term",
+      "term": "AWS Unified Operations",
+      "en": "AWS Unified Operations",
+      "desc": "いまの体系で最上位のプラン。重大な障害への初回応答の目標は 5 分で、TAM に加えて、障害対応のエンジニアなど AWS の専門家のチームが支える。数分止まるだけで大きな損失が出るシステム向け。5 分は、AWS Incident Detection and Response（AWS が重要なシステムを見張り、障害の対応を助けるサービス）を通して上げた重大なケースの目標である。"
+    },
+    {
+      "type": "text",
+      "md": "**テクニカルアカウントマネージャー（TAM）**は、お客様専任の窓口になる AWS の技術者である。お客様の環境と目標を理解したうえで、障害を防ぐための助言や運用の見直しを前もって行い、必要なら AWS 社内の専門家につなぐ。お客様のリソースを代わりに操作して運用する人ではなく、あくまで助言役だ。いまの体系で TAM が付くのは、Enterprise Support と Unified Operations の 2 つである。"
+    },
+    {
+      "type": "term",
+      "term": "テクニカルアカウントマネージャー（TAM）",
+      "en": "Technical Account Manager",
+      "desc": "お客様専任の窓口になる AWS の技術者。お客様の環境と目標を理解して、障害を防ぐための助言や運用の見直しを前もって行い、必要に応じて AWS 社内の専門家につなぐ。お客様のリソースを代わりに操作する人ではない。いまの体系では Enterprise Support と Unified Operations に付き、Business Support+ には付かない。"
+    },
+    {
+      "type": "text",
+      "md": "プランの問題は、「条件をすべて満たす中で、いちばん費用の低いもの」を選ぶ。決め手の言葉を拾うと、迷わずに選べる。\n\n- 24 時間の技術サポート・30 分以内でよい・TAM は要らない → **Business Support+**\n- 15 分以内・専任の TAM → **Enterprise Support**\n- 5 分以内・TAM に加えて専門家のチーム → **Unified Operations**\n- 請求の問い合わせ・文書・re:Post だけで足りる → **ベーシック**\n\n上位のプランも条件は満たすが、「最も費用の低い」には合わない。"
+    },
+    {
+      "type": "check",
+      "questionId": "q-u24-003"
+    },
+    {
+      "type": "text",
+      "md": "### 旧プランの名前を読みかえる\n\nやっかいなのは、試験の問題が旧プランの名前で出ることがある点だ。旧プランの Developer・Business・Enterprise On-Ramp は 2027-01-01 で終了（それ以降は使えない）。旧 Enterprise は、そのまま Enterprise Support として続く。\n\n| 旧プラン | 最も速い初回応答の目標 | TAM | いまの扱い |\n|---|---|---|---|\n| Developer | （技術の相談は業務時間内のメール） | なし | 終了 → Business Support+ |\n| Business | 本番システムの停止に 1 時間 | なし | 終了 → Business Support+ |\n| Enterprise On-Ramp | 業務に欠かせないシステムの停止に 30 分 | TAM のチーム | 終了 → Enterprise Support |\n| Enterprise | 業務に欠かせないシステムの停止に 15 分 | 専任の TAM | Enterprise Support のまま |\n\n旧 Business には「業務に欠かせないシステムの停止」の段階がなかった。読みかえは「Developer・Business → Business Support+」「Enterprise On-Ramp・Enterprise → Enterprise Support」の 2 本で覚える。"
+    },
+    {
+      "type": "term",
+      "term": "旧サポートプラン（Developer・Business・Enterprise On-Ramp）",
+      "en": "Legacy support plans",
+      "desc": "2025 年 12 月の改定より前のプランのうち、終了日が 2027-01-01 の 3 つ（それ以降は使えない）。Developer（業務時間内のメールでの相談）と Business（24 時間の技術サポート・Trusted Advisor のすべてのチェック）は、いまの Business Support+ に当たる。Enterprise On-Ramp（30 分・TAM のチーム）の利用者は、Enterprise Support へ移される。旧プランの Enterprise（15 分・専任の TAM）は、そのまま Enterprise Support として続く。"
+    },
+    {
+      "type": "text",
+      "md": "下の図は、上の表がいまの 4 つのプラン、下の表が旧プランとの対応である。上の表では、バーの右端の数字（30 分・15 分・5 分）と目盛りの棒の長さで、応答の速さを比べてほしい。図の中の「下ほど速い」は、下のバー（上位のプラン）ほど速いという意味だ。Enterprise Support と Unified Operations をくくった括弧が「TAM が付く」範囲である。下の表では、取り消し線と「終了」のバッジが付いた 3 つの旧プランが、いまのどのプランに当たるかを確かめる。"
+    },
+    {
+      "type": "figure",
+      "component": "SupportPlansOldNew",
+      "caption": "いまの 4 つのプラン（重大な障害への初回応答の目標）と、旧プランとの対応"
+    },
+    {
+      "type": "text",
+      "md": "旧プランの名前で出た問題も、この対応で解ける。たとえば「24 時間の技術サポートと Trusted Advisor のすべてのチェックが付き、TAM は要らない、最も安いプラン」は、旧プランなら Business、いまなら Business Support+ である。Developer は業務時間内のメールだけで、Trusted Advisor も一部しか使えなかったので、この条件に合わない。「15 分と専任の TAM」なら旧プランでは Enterprise で、名前の似た Enterprise On-Ramp（30 分・TAM のチーム）ではない。"
+    },
+    {
+      "type": "check",
+      "questionId": "q-u24-007"
+    },
+    {
+      "type": "text",
+      "md": "### AWS Trusted Advisor：アカウントの健康診断\n\n会社の健康診断では、決まった項目を調べて「要精密検査」「異常なし」と知らせてくれる。u04・u09 で少し見た **AWS Trusted Advisor** は、その AWS 版である。自分の AWS アカウントの設定や使い方を自動で点検し、AWS のベストプラクティス（多くの利用者の経験から生まれた、うまいやり方）と比べた改善点を一覧にする。結果は「対応を推奨（赤）」「調査を推奨（黄）」「問題なし（緑）」の 3 段階で示される。ここでは、カテゴリとサポートプランによる違いまで掘り下げる。Trusted Advisor は問題を見つけて知らせる道具で、直すのは自分たちだ。"
+    },
+    {
+      "type": "term",
+      "term": "AWS Trusted Advisor",
+      "en": "AWS Trusted Advisor",
+      "desc": "自分の AWS アカウントを自動で点検し、AWS のベストプラクティスと比べた改善点を示すサービス。コスト最適化・パフォーマンス・セキュリティ・耐障害性・サービスの制限・運用上の優秀性の 6 つのカテゴリで調べる。ベーシックで使えるのは一部のチェック（サービスの制限のすべてと、セキュリティ・耐障害性の一部）で、すべてを使えるのは Business Support+ 以上（旧プランでは Business 以上）。AWS 側の障害は AWS Health、操作の記録は AWS CloudTrail と分けて覚える。",
+      "service": true
+    },
+    {
+      "type": "text",
+      "md": "チェックは 6 つのカテゴリに分かれている。例と一緒に覚えると、問題文の「指摘」がどのカテゴリかを当てられる。\n\n- **コスト最適化**（お金）：使用率の低い EC2 インスタンス、どれにも関連付けられていない Elastic IP アドレス、アイドル状態のロードバランサー\n- **パフォーマンス**（速さ）：使用率が高すぎる EC2 インスタンス\n- **セキュリティ**（守り）：特定のポートを 0.0.0.0/0（すべての IP アドレス）に開いたセキュリティグループ、ルートユーザーの MFA が無効\n- **耐障害性**（止まりにくさ）：EBS のスナップショットがない・古い、RDS がマルチ AZ 配置でない\n- **サービスの制限**（上限）：使用量がサービスクォータ（上限）に近づいている\n- **運用上の優秀性**（運用）：ログの記録が有効になっていないリソース"
+    },
+    {
+      "type": "text",
+      "md": "下の図は、6 つのカテゴリを 1 本ずつのバーにして、チェックの例を添えたものだ。バーの右端のチップで、ベーシックで使える範囲も確かめよう。サービスの制限のチェックはベーシックでもすべて使え、セキュリティと耐障害性はベーシックでは一部だけ使える。それ以外も含めたすべてのチェックを使えるのは、Business Support+・Enterprise Support・Unified Operations（旧プランでは Business 以上）である。"
+    },
+    {
+      "type": "figure",
+      "component": "TrustedAdvisorChecks",
+      "caption": "AWS Trusted Advisor の 6 つのカテゴリと、チェックの例"
+    },
+    {
+      "type": "text",
+      "md": "ベーシックの会社が「使用率の低い EC2 インスタンスを見つけるコスト最適化のチェックが見られない」と言ったら、答えはサポートプランを Business Support+ 以上に変えることだ。AWS Marketplace でチェックを買ったり、Service Quotas で何かを引き上げたりしても、見られるようにはならない。また、Trusted Advisor は「自分の構成の改善点」を示す道具で、AWS 側の障害（AWS Health）、だれが何をしたかの記録（AWS CloudTrail）、CPU 使用率などの数値の推移（Amazon CloudWatch）とは役割が違う。費用の道具とも分けておく。むだなリソースの一覧は Trusted Advisor のコスト最適化のチェック、「予算を超えそう」という予測での通知は AWS Budgets（u23）、「いくらかかったか」の分析は AWS Cost Explorer である。"
+    },
+    {
+      "type": "text",
+      "md": "SAA では、Trusted Advisor の指摘を受けたあと「どう直すか」が問われる。指摘は「見直しの候補」で、直し方は要件で決める。\n\n- **関連付けていない Elastic IP アドレス**（コスト）：以前から料金がかかり、2024 年 2 月 1 日からは、使用中かどうかにかかわらず、すべてのパブリック IPv4 アドレスに料金がかかる。使う予定がなければ解放する\n- **使用率の低い EC2 インスタンス**（コスト）：まず使用量に合ったサイズに変える（ライトサイジング。サイズを変えるには停止が要るので、保守の時間に行う）。割引の約束（Savings Plans・RI。u22）はそのあとで考える。予期しない中断を避けたい本番をスポットインスタンスにはしない\n- **シングル AZ の RDS**（耐障害性）：マルチ AZ 配置に変える。接続先の名前を変えずに、障害のとき自動で切り替わる。リードレプリカは読み取りを増やすためのもので、目的が違う"
+    },
+    {
+      "type": "check",
+      "questionId": "q-u24-010"
+    },
+    {
+      "type": "text",
+      "md": "### AWS Health と Service Quotas：AWS 側の出来事と上限を見張る\n\n電車が遅れたとき、鉄道会社の運行情報を見れば、路線全体の状況と、自分の乗る電車への影響が分かる。u10 で少し見た **AWS Health Dashboard** は、その AWS 版である。AWS 側で起きている障害や、予定されたメンテナンス（たとえば、基盤のハードウェアの問題で EC2 インスタンスを止める「インスタンスの使用停止（リタイア）」）を知らせる。見られるのは次の 2 つで、どちらもすべての利用者が無料で使える。\n\n- **サービス全体の稼働状況**（Service health）：使っていないリージョンも含めた、AWS のサービス全体の状況\n- **自分のアカウントの状況**（Your account health）：自分のアカウントに関係するイベントと、影響を受けるリソース"
+    },
+    {
+      "type": "term",
+      "term": "AWS Health Dashboard",
+      "en": "AWS Health Dashboard",
+      "desc": "AWS 側で起きている障害や、予定されたメンテナンスを知らせる画面。サービス全体の稼働状況と、自分のアカウントに関係するイベント・影響を受けるリソースの 2 つを見られ、すべての利用者が無料で使える。以前の AWS Service Health Dashboard と AWS Personal Health Dashboard（旧称）を 1 つにまとめたもの。自分の構成の改善点は Trusted Advisor で見る。",
+      "service": true
+    },
+    {
+      "type": "text",
+      "md": "「何を知りたいか」で道具を選ぶ問題がよく出る。似た名前が多いので、次の表で分けておく。\n\n| 知りたいこと | 使うもの |\n|---|---|\n| AWS 側の障害・メンテナンス | AWS Health Dashboard |\n| 自分の構成の改善点・むだ | AWS Trusted Advisor |\n| だれがいつ何をしたか | AWS CloudTrail |\n| CPU 使用率などの推移 | Amazon CloudWatch |\n| 費用の分析 | AWS Cost Explorer |\n\nとくに Trusted Advisor と Health Dashboard は、「自分の側の改善点」か「AWS 側の出来事」かで分ける。"
+    },
+    {
+      "type": "text",
+      "md": "画面で見るのではなく、社内の監視ツールなどにプログラムから自動で取り込みたいときは、**AWS Health API** を使う。API（プログラムから呼び出すための窓口）なので、担当者が画面を開かなくても、新しいイベントを取り出せる。Health API を使うには、Business Support+ 以上のプラン（旧プランなら Business 以上）が要る。画面の Health Dashboard は、どのプランでも使える。"
+    },
+    {
+      "type": "term",
+      "term": "AWS Health API",
+      "en": "AWS Health API",
+      "desc": "AWS Health の情報（自分のアカウントに関係するイベント）を、プログラムから取り出すための API。社内の監視ツールに自動で取り込むときに使う。使うには Business Support+ 以上（旧プランでは Business 以上）のプランが要る。画面で見るだけなら、どのプランでも使える AWS Health Dashboard で足りる。",
+      "service": true
+    },
+    {
+      "type": "text",
+      "md": "SAA では、AWS Health のイベントを運用にどう組み込むかが問われる。\n\n- **イベントを受ける**：AWS Health のイベントは Amazon EventBridge（イベントを受けて別の処理につなぐサービス。u20）に届く。ルールで受け取って、次の処理につなぐ\n- **知らせる**：Amazon SNS（メールなどで知らせるサービス。u20）をターゲットにして、担当者に知らせる\n- **直す**：AWS Systems Manager Automation（決めた手順を自動で実行する機能。u19）をターゲットにして、対応を自動で動かす\n- **使用停止（リタイア）への対応**：EBS をルートボリュームにした EC2 インスタンスは、停止して起動し直すと別の正常なハードウェアに移る。通知を受けたら、停止・起動を自動で行える\n- **組織でまとめる**：AWS Organizations の多くのアカウントのイベントは、管理アカウントで AWS Health の組織ビューを有効にすると、1 か所で確かめられる"
+    },
+    {
+      "type": "text",
+      "md": "もう 1 つ見張りたいのが、アカウントの上限だ。クレジットカードには利用限度額があり、大きな買い物の前には引き上げを申し込む。AWS のアカウントにも、使い過ぎや事故を防ぐための上限があり、これを**クォータ**（以前は「サービスの制限」と呼ばれた）という。たとえば、1 つのリージョンで動かせる EC2 のオンデマンドインスタンスの vCPU 数や、作れる VPC の数である。多くのクォータはアカウントごと・リージョンごとに決まっていて、申請すれば引き上げられるものと、引き上げられないものがある。u19 で見た **Service Quotas** が、クォータを確かめて引き上げを申請する場所だ。"
+    },
+    {
+      "type": "term",
+      "term": "Service Quotas（サービスクォータ）",
+      "en": "Service Quotas",
+      "desc": "AWS のサービスごとの上限（クォータ）を 1 か所で確かめ、引き上げを申請できるサービス。多くのクォータは、アカウントごと・リージョンごとに決まっている。使用量に合わせてクォータを自動で調整する機能（自動クォータ管理。2025 年から）もあるが、必要な量まで、必要なときに上がるとは限らないので、キャンペーンや災害対策の切り替えのように急に増えるときは、前もって引き上げを申請する。費用を見張る AWS Budgets とは別物。",
+      "service": true
+    },
+    {
+      "type": "text",
+      "md": "SAA では、クォータを運用にどう組み込むかが問われる。\n\n- **上限に近いことを知る**：Trusted Advisor のサービスの制限のチェックは、使用量が上限の 80% を超えたものを知らせる。しきい値を自分で決めて「すぐに」知らせたいなら、Service Quotas から使用率の CloudWatch アラームを作り、Amazon SNS で通知する\n- **引き上げる**：Service Quotas で申請する。知らせるだけの道具（Trusted Advisor・アラーム）では上がらず、承認までに時間がかかることもあるので、キャンペーンの前など前もって申請する\n- **災害対策のリージョン**：クォータはリージョンごとなので、切り替え先のリージョンでも、切り替えたときに必要な量まで前もって引き上げておく\n- **新しいアカウントにそろえる**：組織で新しく作るアカウントに毎回同じ引き上げが要るなら、Service Quotas の**クォータリクエストテンプレート**に登録して組織に関連付ける。新しいアカウントが作られたときに、自動で引き上げが申請される（すでにあるアカウントは変わらない）\n- **関係ないもの**：Savings Plans・RI は割引の約束で、上限は変わらない。SCP は権限の上限で、クォータの値は変えられない。AWS Budgets は費用を見張る道具で、クォータの使用率は見ない"
+    },
+    {
+      "type": "check",
+      "questionId": "q-u24-025"
+    },
+    {
+      "type": "text",
+      "md": "### 自分で調べる：AWS の情報源\n\n困ったとき、まずは教科書や辞書で調べ、分からなければ掲示板で質問する人が多いだろう。AWS にも、無料で使える情報源がいくつもあり、u09 で見た AWS Security Blog や AWS Knowledge Center もその一部だ。製品ごとの使い方を書いた **AWS のドキュメント**（ユーザーガイドなど）や、新しい機能や設計の考え方を紹介する **AWS ブログ**のほか、試験では次の 4 つの見分けが問われる。\n\n- **AWS ホワイトペーパーとガイド**：考え方を体系立てて学ぶ公式の技術文書\n- **AWS re:Post**：質問を投稿して答えをもらう Q&A のコミュニティ\n- **AWS Knowledge Center**：よくある質問に、AWS がまとめた答えと手順の記事\n- **AWS Prescriptive Guidance**：移行やモダナイズの戦略・ガイド・パターン"
+    },
+    {
+      "type": "term",
+      "term": "AWS ホワイトペーパーとガイド",
+      "en": "AWS Whitepapers & Guides",
+      "desc": "AWS やその専門家が書いた、技術の公式文書。AWS Well-Architected フレームワーク、AWS の全体像、セキュリティの考え方などを、体系立てて無料で読める。設計の考え方を基礎から学ぶときに使う。個別の困りごとを聞くなら re:Post、手順の記事を探すなら Knowledge Center と使い分ける。"
+    },
+    {
+      "type": "term",
+      "term": "AWS re:Post",
+      "en": "AWS re:Post",
+      "desc": "AWS が運営する Q&A のコミュニティ。だれでも無料で質問を投稿でき、ほかの利用者や AWS の専門家が答える。旧来の AWS のフォーラムの後継にあたる。回答が必ず来る保証はないので、本番の障害で確実な応答がほしいときは、有料のサポートプランでケースを作る。",
+      "service": true
+    },
+    {
+      "type": "term",
+      "term": "AWS Knowledge Center",
+      "en": "AWS Knowledge Center",
+      "desc": "AWS サポートによく寄せられる質問について、AWS がまとめた答えと手順の記事集。いまは re:Post のサイトの中にあるが、利用者の投稿ではなく、AWS が書いた記事である点が違う。「よくある困りごとの答えと手順を読みたい」ときに使う。"
+    },
+    {
+      "type": "term",
+      "term": "AWS Prescriptive Guidance",
+      "en": "AWS Prescriptive Guidance",
+      "desc": "AWS とパートナーが実際のプロジェクトで確かめた、移行やモダナイズ（システムの作りを今風に改めること）の戦略・ガイド・パターン（具体的な手順）を集めた資料。無料で読め、使うツールや注意点も書かれているので、自分たちで移行を進めるときに役立つ。作業そのものを人に頼むなら、Professional Services か APN のパートナーを考える。"
+    },
+    {
+      "type": "text",
+      "md": "見分けのコツは「だれが書いたか」と「何のためか」である。\n\n| したいこと | 情報源 |\n|---|---|\n| 質問を投稿して答えをもらう | re:Post |\n| よくある困りごとの答えと手順を読む | Knowledge Center |\n| 移行の手順やパターンを読む | Prescriptive Guidance |\n| 設計の考え方を体系立てて学ぶ | ホワイトペーパーとガイド |\n\nre:Post と Knowledge Center は同じサイトにあるが、re:Post の答えは利用者や専門家の投稿、Knowledge Center は AWS が書いた記事だ。Prescriptive Guidance は読んで自分たちで進めるための資料で、作業を人に頼むサービスではない。"
+    },
+    {
+      "type": "check",
+      "questionId": "q-u24-016"
+    },
+    {
+      "type": "text",
+      "md": "### 人に頼む・ソフトを買う・不正を報告する\n\n家のリフォームなら、工務店に頼んだり、メーカーの専門チームに来てもらったりする。AWS でも、自分たちだけでは手が足りないときに頼める先がある。**AWS Partner Network（APN）**は、AWS のパートナー企業の集まりで、設計・構築・運用を請け負う会社（SI＝システムインテグレーターなど）と、ソフトウェアを作って提供する会社（ISV＝独立系ソフトウェアベンダー）がいる。**AWS Professional Services** は、AWS 自身の専門家のチームが、大規模な移行などのプロジェクトをお客様と一緒に有償で進めるサービスである。「外部の会社に頼む」なら APN、「AWS 自身のチームに頼む」なら Professional Services と覚える。"
+    },
+    {
+      "type": "term",
+      "term": "AWS Partner Network（APN）",
+      "en": "AWS Partner Network",
+      "desc": "AWS のパートナー企業の集まり（パートナーのプログラム）。設計・構築・運用を請け負うサービスのパートナー（SI＝システムインテグレーターなど）と、ソフトウェアを作って提供するテクノロジーのパートナー（ISV＝独立系ソフトウェアベンダー）がいる。AWS に詳しい社員がいない会社は、ここから作業の依頼先を探す。パートナーになる会社は、パートナー向けのトレーニングと認定・イベント・取引の量に応じた割引などの支援を受けられる。"
+    },
+    {
+      "type": "term",
+      "term": "AWS Professional Services",
+      "en": "AWS Professional Services",
+      "desc": "AWS 自身の専門家のチームが、大規模な移行などのプロジェクトを、お客様と一緒に有償で進めるサービス。計画づくりから実行までを支え、必要に応じてパートナーとも組む。障害や技術的な質問に答えるサポートプランとは目的が違い、外部の会社に頼むなら APN のパートナーを探す。"
+    },
+    {
+      "type": "text",
+      "md": "AWS 自身の人に頼める先は、Professional Services のほかにもある。**AWS のソリューションアーキテクト（SA）**は、お客様の要件を聞いて、どのサービスをどう組み合わせるとよいかを助言する AWS の技術者で、AWS の営業の担当者（アカウントチーム）と一緒にお客様を支える。助言が役目で、構築の作業は請け負わない。AWS の人に頼めることを、次の表で比べておこう。\n\n| 頼む相手 | すること | 条件 |\n|---|---|---|\n| ソリューションアーキテクト | 設計の助言 | 営業の担当者を通して相談 |\n| TAM | 運用の見直しなどを前もって助言 | Enterprise Support 以上 |\n| Professional Services | プロジェクトを一緒に進める | 有償の契約 |"
+    },
+    {
+      "type": "term",
+      "term": "ソリューションアーキテクト（SA）",
+      "en": "AWS Solutions Architect",
+      "desc": "お客様の要件を聞いて、どのサービスをどう組み合わせるとよいか（アーキテクチャ）を助言する AWS の技術者。AWS の営業の担当者（アカウントチーム）と一緒にお客様を支え、設計の相談に乗る。助言が役目で、構築の作業は請け負わない。作業まで一緒に進めてほしいなら Professional Services、外部の会社に頼むなら APN のパートナーを考える。"
+    },
+    {
+      "type": "text",
+      "md": "サポートプランと取り違えないようにしよう。サポートプランは、障害や技術的な質問に答えてもらう契約で、移行のプロジェクトを一緒に進めるサービスではない。また、他社のソフトウェアを使いたいときは、u09・u11 でも見た **AWS Marketplace** を使う。Marketplace は AWS のオンラインのカタログで、他社の製品が AMI（EC2 インスタンスを起動するためのひな形）・コンテナ・SaaS などの形で並んでいる。探してすぐに起動でき、ソフトウェアの利用料は AWS の請求書にまとめて載る。社内で承認した構成だけを社員に配る AWS Service Catalog とは、目的が違う。"
+    },
+    {
+      "type": "term",
+      "term": "AWS Marketplace",
+      "en": "AWS Marketplace",
+      "desc": "他社のソフトウェアやサービスを探して、すぐ使い始められる AWS のオンラインのカタログ。AMI・コンテナ・SaaS などの形で多くの製品が並び、ソフトウェアの利用料は AWS の請求書にまとめて載る。社内で承認した構成だけを社員に配る AWS Service Catalog とは目的が違う。",
+      "service": true
+    },
+    {
+      "type": "text",
+      "md": "最後に、AWS が悪用されているときの報告先である。自社のメールサーバーに AWS の IP アドレスから迷惑メールが大量に届く、AWS の IP アドレスからポートスキャン（開いている入口を探る行為）を受けた、といったときは、**AWS Trust & Safety** に報告する。迷惑メールの送信・DoS 攻撃・フィッシングサイト・マルウェアの配布などが対象だ。自分のリソースを DDoS 攻撃から守るのは AWS Shield（u09）で、報告の窓口とは役割が違う。"
+    },
+    {
+      "type": "term",
+      "term": "AWS Trust & Safety",
+      "en": "AWS Trust & Safety",
+      "desc": "AWS のリソースが悪用されている疑いを報告する窓口（AWS のチーム）。迷惑メールの送信、ポートスキャン、DoS 攻撃、フィッシングサイト、マルウェアの配布などに AWS の IP アドレスが使われていると気づいたら報告する。自分のリソースを DDoS 攻撃から守るのは AWS Shield で、役割が違う。"
+    },
+    {
+      "type": "text",
+      "md": "### まとめ：試験で狙われるポイント\n\n- **ベーシックで足りること**：アカウントと請求の問い合わせ（サポートセンターのケース）、文書・re:Post、Health Dashboard、Trusted Advisor の一部（サービスの制限のすべてと、セキュリティ・耐障害性の一部）。技術の相談・Trusted Advisor のすべてのチェック・TAM は有料のプランから\n- **いまのプランの決め手**：30 分＝Business Support+、15 分＋専任の TAM＝Enterprise Support、5 分＋専門家のチーム＝Unified Operations。「最も費用の低い」なら、条件を満たすいちばん下位のプラン\n- **旧プランの読みかえ**：Developer・Business → Business Support+、Enterprise On-Ramp・Enterprise → Enterprise Support。15 分と専任の TAM は旧 Enterprise で、On-Ramp は 30 分・TAM のチーム。旧 Developer・Business・Enterprise On-Ramp は 2027-01-01 で終了\n- **TAM**：助言役で、代わりに操作はしない。付くのは Enterprise Support 以上"
+    },
+    {
+      "type": "text",
+      "md": "道具と窓口では、次の取り違えが狙われる。\n\n- **Trusted Advisor と Health Dashboard**：自分の構成の改善点（6 つのカテゴリ）は Trusted Advisor、AWS 側の障害・メンテナンスは Health Dashboard。プログラムから取り込むなら Health API（Business Support+ 以上）、自動の対応は EventBridge、組織のアカウントをまとめて見るなら AWS Health の組織ビュー\n- **Trusted Advisor と Service Quotas**：上限に近いと知らせるのは Trusted Advisor（80%）やアラーム、引き上げの申請は Service Quotas。災害対策のリージョンも前もって引き上げ、新しいアカウントに毎回同じ引き上げが要るならクォータリクエストテンプレート\n- **re:Post と Knowledge Center と Prescriptive Guidance**：投稿して聞く／AWS がまとめた答えと手順／移行のパターン\n- **SA と TAM と Professional Services と APN**：設計の助言（AWS の SA）／契約したお客様の運用を前もって助言（TAM）／AWS のチームが有償で一緒に進める（Professional Services）／外部のパートナー企業が請け負う（APN）。他社のソフトを買うなら Marketplace（Service Catalog は社内の承認済みの構成）\n- **Trust & Safety と Shield**：AWS の悪用の報告／自分のリソースの DDoS 対策"
+    }
+  ],
+  "quizIds": [
+    "q-u24-012",
+    "q-u24-021",
+    "q-u24-022",
+    "q-u24-023",
+    "q-u24-024"
+  ]
+}

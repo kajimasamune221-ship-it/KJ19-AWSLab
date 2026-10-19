@@ -1,0 +1,809 @@
+[
+  {
+    "id": "q-u24-001",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "ある個人事業主は、ベーシック（Basic）のサポートプランで AWS を使っている。今月の請求書に、心当たりのない料金の項目があった。追加の料金をかけずに、この請求について AWS に直接問い合わせたい。どうすべきか。",
+    "choices": [
+      "AWS Business Support+ に申し込んでから、技術的な問題のケースを作る",
+      "AWS re:Post に請求書の内容を投稿して、ほかの利用者に聞く",
+      "AWS サポートセンターで、アカウントと請求に関するケースを作る",
+      "AWS Trust & Safety に連絡する"
+    ],
+    "answer": 2,
+    "explanation": "決め手は「ベーシックのまま」「請求について AWS に直接」の 2 つ。アカウントと請求についての問い合わせは、ベーシック（Basic）でも無料ででき、AWS サポートセンター（AWS Support Center）からケースを作る。有料のプランが要るのは、技術的な問題を AWS のエンジニアにケースで相談するとき。「請求とアカウントは全員無料、技術の相談は有料のプランから」と覚える。",
+    "choiceNotes": [
+      "誤り。請求の問い合わせはベーシックでもできるので、有料のプランに申し込む必要はない。技術的な問題のケースではなく、請求のケースを作る。",
+      "誤り。re:Post はだれでも読める Q&A の場で、AWS の請求の窓口ではない。アカウント固有の請求の内容を公開の場に書くのも避けるべき。",
+      "正しい。AWS サポートセンターでは、ベーシックでもアカウントと請求に関するケースを無料で作れる。",
+      "誤り。AWS Trust & Safety は、AWS のリソースが迷惑メールや攻撃などに不正に使われたときの報告の窓口で、請求の問い合わせ先ではない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-002",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "ある大企業は AWS Enterprise Support を契約した。AWS の担当者から「テクニカルアカウントマネージャー（TAM）が付きます」と説明された。TAM の役割として正しいものはどれか。",
+    "choices": [
+      "お客様に代わって、AWS のリソースを毎日操作して運用する",
+      "お客様の環境と目標を理解したうえで、運用や設計についての助言を前もって行い、AWS 社内の専門家への橋渡しをする",
+      "AWS Marketplace で、他社のソフトウェアをお客様に販売する",
+      "AWS のリソースが不正に使われているという報告を受け付けて調べる"
+    ],
+    "answer": 1,
+    "explanation": "TAM（Technical Account Manager）は、お客様の専任の窓口になる AWS の技術者。お客様の環境を理解し、障害を防ぐための助言や運用の見直し（問題が起きる前の支援）を行い、必要に応じて AWS 社内の専門家につなぐ。専任の TAM が付くのは Enterprise Support 以上（Unified Operations にも付く）。TAM は助言役で、お客様の環境を代わりに操作する人ではない。",
+    "choiceNotes": [
+      "誤り。TAM は助言と案内を行う担当者で、お客様のリソースを代わりに操作しない。運用するのはお客様（または契約したパートナー）。",
+      "正しい。お客様の環境を理解したうえでの事前の助言と、AWS の専門家への橋渡しが TAM の役割。",
+      "誤り。他社のソフトウェアは AWS Marketplace でお客様が自分で探して購入する。TAM の役割ではない。",
+      "誤り。不正利用の報告を受け付けるのは AWS Trust & Safety。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-003",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "ある中規模の EC サイトの会社は、本番のシステムを AWS で動かしている。夜間や休日でも、技術的な問題を AWS のエンジニアに相談したい。重大な障害のときの初回応答は 30 分以内であればよい。専任の担当者（TAM）は必要なく、サポートの費用はできるだけ抑えたい。どのサポートプランを選ぶべきか。",
+    "choices": [
+      "ベーシック（Basic）",
+      "AWS Business Support+",
+      "AWS Enterprise Support",
+      "AWS Unified Operations"
+    ],
+    "answer": 1,
+    "explanation": "決め手は「24 時間の技術サポート」「重大な障害に 30 分以内」「TAM は不要」「費用を抑える」の 4 つ。この条件を満たすいちばん下位のプランが Business Support+ で、旧プランの Developer・Business も、いまの体系ではこのプランに当たる。上位のプランほど重大な障害への初回応答の目標が短く（30 分 → 15 分 → 5 分）、担当者も手厚くなるが、そのぶん費用が上がる。",
+    "choiceNotes": [
+      "誤り。ベーシックは無料だが、技術的な問題を AWS のエンジニアにケースで相談できない。",
+      "正しい。24 時間の技術サポートがあり、重大な障害への初回応答の目標は 30 分。TAM の付かない、条件を満たす最も安いプラン。",
+      "誤り。条件は満たすが、専任の TAM と 15 分の初回応答の目標が付く上位のプランで、TAM が不要なこの会社には費用が高すぎる。",
+      "誤り。5 分の初回応答の目標と専門家のチームが付く最上位のプランで、この会社の条件に対して費用がかかりすぎる。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-004",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "ある保険会社は、基幹のシステムを AWS に移した。重大な障害のときは 15 分以内に AWS から初回応答がほしい。さらに、自社の環境をよく知る専任の担当者に、定期的に運用の見直しを手伝ってほしい。これらの条件を満たすプランのうち、最も費用の低いものはどれか。",
+    "choices": [
+      "AWS Business Support+",
+      "ベーシック（Basic）",
+      "AWS Enterprise Support",
+      "AWS Unified Operations"
+    ],
+    "answer": 2,
+    "explanation": "決め手は「15 分以内の初回応答」と「専任の担当者（TAM）」。この 2 つが付くいちばん下位のプランが Enterprise Support。Unified Operations も条件は満たすが、5 分の初回応答の目標や専門家のチームまで付く最上位のプランなので、「最も費用の低い」に合わない。",
+    "choiceNotes": [
+      "誤り。Business Support+ の重大な障害への初回応答の目標は 30 分で、専任の TAM も付かない。",
+      "誤り。ベーシックでは技術的な問題のケースを作れず、TAM も付かない。",
+      "正しい。重大な障害への初回応答の目標が 15 分で、専任の TAM が付く。条件を満たす最も安いプラン。",
+      "誤り。条件は満たすが、5 分の初回応答の目標や専門家のチームまで付く最上位のプランで、最も費用の低い選択ではない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-005",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "ある企業グループの 3 つの会社が、それぞれ AWS で本番のシステムを動かしている。各社の要件は次のとおり。\n\n- ア：夜間や休日も、技術的な問題を AWS のエンジニアに相談したい。重大な障害への初回応答は 30 分以内でよく、TAM は要らない\n- イ：重大な障害には 15 分以内の初回応答がほしい。自社の環境をよく知る専任の TAM にも、運用の見直しを手伝ってほしい\n- ウ：数分止まるだけで大きな損失が出る。重大な障害には 5 分の初回応答の目標と、TAM に加えて障害対応の専門チームの支えがほしい\n\n各社が、要件を満たすプランのうち最も費用の低いものを選ぶ。正しい組み合わせはどれか。",
+    "choices": [
+      "ア：AWS Business Support+／イ：AWS Enterprise Support／ウ：AWS Unified Operations",
+      "ア：AWS Business Support+／イ：AWS Unified Operations／ウ：AWS Enterprise Support",
+      "ア：ベーシック（Basic）／イ：AWS Enterprise Support／ウ：AWS Unified Operations",
+      "ア：AWS Enterprise Support／イ：AWS Business Support+／ウ：AWS Unified Operations"
+    ],
+    "answer": 0,
+    "explanation": "決め手は、各社の「初回応答の目標」と「TAM・専門チームの有無」。いまの体系では、重大な障害への初回応答の目標は Business Support+ が 30 分、Enterprise Support が 15 分、Unified Operations が 5 分で、TAM が付くのは Enterprise Support から。上位のプランも下位の会社の条件は満たすが、「最も費用の低い」なら条件を満たすいちばん下位のプランを選ぶ。どの時間も目標で保証ではなく、Unified Operations の 5 分は AWS Incident Detection and Response を通して上げた重大なケースの目標である。",
+    "choiceNotes": [
+      "正しい。ア＝30 分で TAM なしの Business Support+、イ＝15 分と専任の TAM の Enterprise Support、ウ＝5 分の目標と専門家のチームの Unified Operations。",
+      "誤り。イとウが逆。Enterprise Support の初回応答の目標は 15 分で、ウの「5 分」と「専門チーム」を満たさない。イに Unified Operations は条件を満たすが、最も費用の低い選択ではない。",
+      "誤り。ベーシックでは技術的な問題のケースを開けないので、アの「技術的な問題を AWS のエンジニアに相談したい」を満たさない。",
+      "誤り。アとイが逆。Business Support+ には TAM が付かず、初回応答の目標も 30 分なので、イを満たさない。TAM が不要なアに Enterprise Support は費用が高すぎる。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-006",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "multi",
+    "stem": "試験の問題には、2025 年 12 月の改定より前の、旧サポートプランの名前で出るものもある。旧プランの名前と、いまの体系でそれに当たるプランの組み合わせとして正しいものはどれか（2つ選択）。",
+    "choices": [
+      "Developer → AWS Business Support+",
+      "Business → AWS Unified Operations",
+      "Enterprise On-Ramp → AWS Business Support+",
+      "Enterprise On-Ramp → AWS Enterprise Support",
+      "Enterprise → AWS Unified Operations"
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "explanation": "旧プランの名前は、2 本の読みかえで覚える。「Developer・Business → Business Support+」と「Enterprise On-Ramp・Enterprise → Enterprise Support」。旧プランのうち Developer・Business・Enterprise On-Ramp は 2027-01-01 で終了（それ以降は使えない）、旧 Enterprise は Enterprise Support として続く。最上位の Unified Operations は、どの旧プランの読みかえ先にも出てこない。",
+    "choiceNotes": [
+      "正しい。旧プランの Developer は、いまの体系では Business Support+ に当たる（切り替え先も Business Support+）。",
+      "誤り。旧プランの Business に当たるのは Business Support+。最上位の Unified Operations ではない。",
+      "誤り。Enterprise On-Ramp には TAM のチームによる支援が付いていたので、TAM の付かない Business Support+ ではなく、Enterprise Support に当たる。",
+      "正しい。旧プランの Enterprise On-Ramp の利用者は、いまの体系では Enterprise Support に移される。",
+      "誤り。旧プランの Enterprise は、そのまま Enterprise Support として続く。Unified Operations は、5 分の目標と専門家のチームが付く最上位のプランで、旧 Enterprise の読みかえ先ではない。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-007",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "試験の問題には、旧プランの名前で出るものもある。次の条件に当てはまる、最も費用の低いプランを考える。\n\n- 業務に欠かせないシステムが止まったときは、15 分以内に AWS から初回応答がほしい\n- 自社の環境をよく知る、専任のテクニカルアカウントマネージャー（TAM）がほしい\n\n旧プランでの名前と、いまの体系でそれに当たるプランの組み合わせとして正しいものはどれか。",
+    "choices": [
+      "旧プラン：Enterprise On-Ramp／いまの体系：AWS Enterprise Support",
+      "旧プラン：Business／いまの体系：AWS Business Support+",
+      "旧プラン：Enterprise／いまの体系：AWS Unified Operations",
+      "旧プラン：Enterprise／いまの体系：AWS Enterprise Support"
+    ],
+    "answer": 3,
+    "explanation": "決め手は「15 分」と「専任の TAM」。旧プランでこの 2 つが付くのは Enterprise で、いまの体系でもそのまま Enterprise Support として続く。旧プランの Enterprise On-Ramp は 30 分で、TAM のチーム（プール）による支援だったので、名前が似ていても条件が違う。読みかえは「Developer・Business → Business Support+」「Enterprise On-Ramp・Enterprise → Enterprise Support」の 2 本で覚える。",
+    "choiceNotes": [
+      "誤り。旧プランの Enterprise On-Ramp は、業務に欠かせないシステムの停止への初回応答が 30 分で、TAM も専任ではなく TAM のチーム（プール）による支援だった。On-Ramp が Enterprise Support に移されるという対応は正しいが、旧プランの名前の側が条件に合わない。",
+      "誤り。旧プランの Business は、最も速い初回応答が本番システムの停止に 1 時間で、TAM も付かなかった。いまの Business Support+ も 30 分の目標で、TAM は付かない。",
+      "誤り。旧プランの Enterprise は、そのまま Enterprise Support として続く。Unified Operations は 5 分の目標と専門家のチームまで付く最上位のプランで、読みかえ先ではない。",
+      "正しい。15 分の初回応答と専任の TAM が付く最も安いプランは、旧プランでは Enterprise、いまの体系では Enterprise Support に当たる。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-008",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "multi",
+    "stem": "ある学生は、ベーシック（Basic）のサポートプランで学習用の AWS アカウントを使っている。追加の料金なしで使えるものはどれか（3つ選択）。",
+    "choices": [
+      "AWS re:Post に質問を投稿して、ほかの利用者や AWS の専門家から回答をもらう",
+      "専任のテクニカルアカウントマネージャー（TAM）による定期的な助言",
+      "自分のアカウントに関係する AWS 側の障害や予定されたメンテナンスを、AWS Health Dashboard で確かめる",
+      "AWS Trusted Advisor の、主なセキュリティのチェックとサービスの制限のチェック",
+      "技術的な障害について、AWS のエンジニアに 24 時間いつでもケースで相談する",
+      "AWS Trusted Advisor のコスト最適化のチェックをすべて使う"
+    ],
+    "answer": [
+      0,
+      2,
+      3
+    ],
+    "explanation": "ベーシック（Basic）は全員に付く無料のプラン。文書・ホワイトペーパー・re:Post、AWS Health Dashboard、Trusted Advisor の一部のチェック（サービスの制限のすべてと、セキュリティ・耐障害性の一部）、アカウントと請求の問い合わせが使える。技術的な問題のケース、Trusted Advisor のすべてのチェック、TAM は有料のプランから。",
+    "choiceNotes": [
+      "正しい。re:Post はだれでも無料で使える Q&A のコミュニティ。",
+      "誤り。専任の TAM が付くのは Enterprise Support 以上の有料のプラン。",
+      "正しい。AWS Health Dashboard はベーシックでも使え、自分のアカウントに関係するイベントを確かめられる。",
+      "正しい。ベーシックでも、Trusted Advisor の主なセキュリティのチェックとサービスの制限のチェックは使える。",
+      "誤り。技術的な問題を AWS のエンジニアにケースで相談するには、Business Support+ 以上の有料のプランが要る。",
+      "誤り。コスト最適化を含む Trusted Advisor のすべてのチェックを使えるのは、Business Support+ 以上のプラン。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-009",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "ある会社の運用担当者は、自社の AWS アカウントを自動で点検して、AWS のベストプラクティスと比べた改善点（使われていないリソース、上限に近づいている使用量、障害に弱い構成など）を一覧で示してくれるサービスを使いたい。どれを使うべきか。",
+    "choices": [
+      "AWS Trusted Advisor",
+      "AWS CloudTrail",
+      "AWS Health Dashboard",
+      "AWS Compute Optimizer"
+    ],
+    "answer": 0,
+    "explanation": "「自分のアカウントを点検して、ベストプラクティスとの差を教えてくれる」のは AWS Trusted Advisor。コスト最適化・パフォーマンス・セキュリティ・耐障害性・サービスの制限・運用上の優秀性の 6 つのカテゴリでチェックし、推奨の対応を示す。AWS 側の障害の情報は Health Dashboard、操作の記録は CloudTrail、コンピューティングのサイズの推奨は Compute Optimizer と分けて覚える。",
+    "choiceNotes": [
+      "正しい。Trusted Advisor はアカウントを点検し、6 つのカテゴリでベストプラクティスに照らした改善点を示す。",
+      "誤り。CloudTrail は「だれが・いつ・どの API を呼んだか」の記録で、改善点の一覧は示さない。",
+      "誤り。AWS Health Dashboard は AWS 側の障害やメンテナンスを知らせるもので、自分の構成の改善点は示さない。",
+      "誤り。Compute Optimizer は、使用状況から EC2 インスタンスなどの適切なサイズを推奨するもので、上限に近い使用量や障害に弱い構成までは点検しない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-010",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "AWS Trusted Advisor が、ある会社のアカウントで次の 4 つを知らせた。\n\n- ア：どの EC2 インスタンスにも関連付けられていない Elastic IP アドレスがある\n- イ：最近のスナップショットがない EBS ボリュームがある\n- ウ：VPC の数が、リージョンの上限の 80% を超えている\n- エ：CPU 使用率が何日も高いままの EC2 インスタンスがある\n\nそれぞれが当てはまる Trusted Advisor のカテゴリの組み合わせとして正しいものはどれか。",
+    "choices": [
+      "ア：パフォーマンス／イ：耐障害性／ウ：サービスの制限／エ：コスト最適化",
+      "ア：コスト最適化／イ：セキュリティ／ウ：運用上の優秀性／エ：パフォーマンス",
+      "ア：コスト最適化／イ：耐障害性／ウ：パフォーマンス／エ：サービスの制限",
+      "ア：コスト最適化／イ：耐障害性／ウ：サービスの制限／エ：パフォーマンス"
+    ],
+    "answer": 3,
+    "explanation": "使わずに料金だけかかるもの（ア）はコスト最適化、壊れたときに戻せない状態（イ）は耐障害性、上限に近い使用量（ウ）はサービスの制限、使いすぎて遅くなりそうなもの（エ）はパフォーマンス。Trusted Advisor の 6 つのカテゴリは「お金・速さ・守り・止まりにくさ・上限・運用」と一言で覚える。",
+    "choiceNotes": [
+      "誤り。使われていない Elastic IP アドレスはむだな料金なのでコスト最適化、使用率が高すぎる EC2 はパフォーマンス。アとエが逆になっている。",
+      "誤り。スナップショットがないのは、壊れたときに戻せないという耐障害性の問題。上限に近い使用量はサービスの制限のカテゴリ。",
+      "誤り。上限の 80% を超えた使用量はサービスの制限、CPU 使用率が高いままの EC2 はパフォーマンス。ウとエが逆になっている。",
+      "正しい。ア＝コスト最適化、イ＝耐障害性、ウ＝サービスの制限、エ＝パフォーマンス。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-011",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "ある会社はベーシック（Basic）のサポートプランを使っている。AWS Trusted Advisor を開いたところ、使用率の低い EC2 インスタンスやアイドル状態のロードバランサーを見つける、コスト最適化のチェックの結果が見られなかった。これらのチェックを使えるようにするには、どうすべきか。",
+    "choices": [
+      "サポートプランを AWS Business Support+ 以上に変える",
+      "AWS Marketplace で、Trusted Advisor のコスト最適化のチェックを購入する",
+      "Service Quotas で、Trusted Advisor のチェックの数の上限を引き上げる",
+      "AWS Health Dashboard を有効にする"
+    ],
+    "answer": 0,
+    "explanation": "Trusted Advisor のすべてのチェックを使えるのは Business Support+ 以上のプラン（旧プランなら Business 以上）。ベーシック（Basic）で使えるのは、サービスの制限のすべてのチェックと、セキュリティ・耐障害性の一部のチェックだけ。「Trusted Advisor を全部使いたい」と言われたら、サポートプランの変更を考える。",
+    "choiceNotes": [
+      "正しい。コスト最適化を含むすべてのチェックは、Business Support+ 以上のプランで使える。",
+      "誤り。Trusted Advisor のチェックは Marketplace で買うものではなく、サポートプランによって使える範囲が決まる。",
+      "誤り。Service Quotas は AWS のサービスの使用量の上限を確かめて引き上げるもので、Trusted Advisor のチェックの範囲は変わらない。",
+      "誤り。AWS Health Dashboard は AWS 側の障害やメンテナンスを知らせるもので、有効にしても Trusted Advisor のチェックは増えない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-012",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "ある会社は、新しい予約サイトを AWS で作る計画を立てている。構築と運用は自社のエンジニアが行う。設計の段階で、AWS の営業の担当者を通して AWS の技術者に自社の要件を説明し、どのサービスをどう組み合わせるとよいかの助言を受けたい。サポートプランはベーシック（Basic）のまま変えず、作業を有償で請け負ってもらうつもりもない。この役割に最も合うのはどれか。",
+    "choices": [
+      "AWS Professional Services",
+      "AWS のソリューションアーキテクト",
+      "AWS Partner Network（APN）のシステムインテグレーター",
+      "専任のテクニカルアカウントマネージャー（TAM）"
+    ],
+    "answer": 1,
+    "explanation": "決め手は「AWS の技術者に設計の助言を受けたい」「作業は自社で行う」「サポートプランは変えない」。これに当たるのは AWS のソリューションアーキテクト（SA）で、AWS の営業の担当者（アカウントチーム）と一緒に、要件に合う構成を助言する。有償でプロジェクトを一緒に進めるのは Professional Services、外部の会社に作業を頼むなら APN のパートナー、専任の TAM は Enterprise Support 以上の契約で付く。「助言の SA、一緒に進める Professional Services、請け負う APN」と分けて覚える。",
+    "choiceNotes": [
+      "誤り。Professional Services は、AWS の専門家のチームが移行などのプロジェクトを有償で一緒に進めるサービスで、「作業を有償で請け負ってもらうつもりはない」に合わない。",
+      "正しい。AWS のソリューションアーキテクトは、お客様の要件を聞いて、サービスの組み合わせや設計を助言する AWS の技術者。構築の作業そのものは請け負わない。",
+      "誤り。APN のシステムインテグレーターは、設計や構築を請け負う外部の会社で、AWS の技術者ではない。作業を頼むなら合うが、この会社は自社で作る。",
+      "誤り。専任の TAM が付くのは Enterprise Support 以上のプランで、ベーシックのままでは付かない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-013",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "multi",
+    "stem": "ある会社の運用担当者は、次の調べものをしようとしている。AWS Health Dashboard で確かめられるものはどれか（2つ選択）。",
+    "choices": [
+      "自社のアカウントの EC2 インスタンスに予定されている、AWS 側の保守作業（再起動を伴うもの）の日時と対象",
+      "自社の EC2 インスタンスの CPU 使用率の、この 1 週間の推移",
+      "先週、IAM ポリシーを変更したユーザーとその日時",
+      "自社が使っていないリージョンも含めた、AWS のサービス全体の稼働状況",
+      "どのリソースにも関連付けられていない Elastic IP アドレスの一覧"
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "explanation": "AWS Health Dashboard は、AWS 側の出来事を知らせる。自分のアカウントに関係するイベント（予定されたメンテナンス・障害の影響など）と、サービス全体の稼働状況の 2 つを見られる。自分のリソースの性能は CloudWatch、操作の記録は CloudTrail、むだなリソースは Trusted Advisor と、問いごとに道具を分ける。",
+    "choiceNotes": [
+      "正しい。自分のアカウントに予定された AWS 側のメンテナンスは、AWS Health Dashboard のアカウントのイベントで確かめられる。",
+      "誤り。自分のインスタンスの CPU 使用率の推移は Amazon CloudWatch のメトリクスで見る。",
+      "誤り。だれがいつ設定を変えたかは AWS CloudTrail の記録で調べる。",
+      "正しい。AWS Health Dashboard の Service health で、リージョンごとのサービス全体の稼働状況を確かめられる。",
+      "誤り。関連付けられていない Elastic IP アドレスは、AWS Trusted Advisor のコスト最適化のチェックで見つける。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-014",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "ある会社は AWS Business Support+ を契約している。社内で作った運用の監視ツールに、自社のアカウントに関係する AWS 側の障害や予定されたメンテナンスの情報を、プログラムから自動で取り込みたい。担当者が画面を開いて確かめる方法はとりたくない。何を使うべきか。",
+    "choices": [
+      "AWS CloudTrail の証跡",
+      "AWS Trusted Advisor のチェックの結果",
+      "Amazon CloudWatch の EC2 のメトリクス（CPU 使用率など）",
+      "AWS Health API"
+    ],
+    "answer": 3,
+    "explanation": "決め手は「AWS 側の障害やメンテナンスの情報」を「プログラムから」取り込むこと。画面で見るなら AWS Health Dashboard、プログラムから取り込むなら AWS Health API を使う。Health API を使うには Business Support+ 以上のプラン（旧プランなら Business 以上）が要り、この会社は条件を満たしている。API の記録は CloudTrail、リソースの数値の推移は CloudWatch と分ける。",
+    "choiceNotes": [
+      "誤り。CloudTrail の証跡は、自社のアカウントで「だれが・いつ・どの API を呼んだか」の記録で、AWS 側の障害や予定されたメンテナンスの情報ではない。",
+      "誤り。Trusted Advisor は自分の構成の改善点を示すもので、AWS 側の障害やメンテナンスの情報ではない。",
+      "誤り。CloudWatch のメトリクスは、自社のリソースの CPU 使用率などの数値の推移で、AWS 側の障害やメンテナンスの予定は分からない。",
+      "正しい。AWS Health API で、自分のアカウントに関係する AWS Health のイベントをプログラムから取得できる。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-015",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "ある開発者は、ベーシック（Basic）のサポートプランを使っていて、技術的な問題を AWS のエンジニアにケースで相談する契約はない。Amazon S3 の設定で分からないことがあり、無料で質問を投稿して、ほかの利用者や AWS の専門家から回答をもらいたい。どれを使うべきか。",
+    "choices": [
+      "AWS re:Post",
+      "AWS Prescriptive Guidance",
+      "AWS Trust & Safety",
+      "AWS Marketplace"
+    ],
+    "answer": 0,
+    "explanation": "「質問を投稿して答えをもらう」なら AWS re:Post。AWS が運営する Q&A のコミュニティで、旧来の AWS のフォーラムの後継にあたり、だれでも無料で使える。回答が必ず来る保証はないので、本番の障害などで確実な応答がほしいときは有料のサポートプランで考える。",
+    "choiceNotes": [
+      "正しい。re:Post は無料の Q&A のコミュニティで、質問を投稿してほかの利用者や AWS の専門家から回答をもらえる。",
+      "誤り。Prescriptive Guidance は移行などの戦略・ガイド・パターンを読む資料集で、質問を投稿する場所ではない。",
+      "誤り。Trust & Safety は AWS のリソースの不正利用を報告する窓口で、技術的な質問は受け付けない。",
+      "誤り。Marketplace は他社のソフトウェアを探して買う場所で、技術的な質問を投稿する場所ではない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-016",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "ある会社の 3 人の担当者が、それぞれ次の情報を探している。\n\n- ア：自分の環境での困りごとを投稿して、ほかの利用者や AWS の専門家から答えをもらいたい\n- イ：AWS サポートによく寄せられる質問について、AWS がまとめた答えと手順の記事を読みたい\n- ウ：大規模な移行やモダナイズ（システムの作りを今風に改めること）を進めるために、AWS とパートナーが実際のプロジェクトで確かめた戦略・ガイド・パターンを読みたい\n\n使うべき情報源の組み合わせとして正しいものはどれか。",
+    "choices": [
+      "ア：AWS Knowledge Center／イ：AWS re:Post／ウ：AWS Prescriptive Guidance",
+      "ア：AWS re:Post／イ：AWS Prescriptive Guidance／ウ：AWS Knowledge Center",
+      "ア：AWS re:Post／イ：AWS Knowledge Center／ウ：AWS Prescriptive Guidance",
+      "ア：AWS Trust & Safety／イ：AWS Knowledge Center／ウ：AWS Marketplace"
+    ],
+    "answer": 2,
+    "explanation": "投稿して答えをもらう Q&A は re:Post、AWS がまとめた「よくある質問の答えと手順」は Knowledge Center、移行やモダナイズの戦略・ガイド・パターンは Prescriptive Guidance。Knowledge Center の記事は re:Post のサイトの中にあるが、利用者の投稿ではなく AWS が書いた記事という点が違う。",
+    "choiceNotes": [
+      "誤り。アとイが逆。Knowledge Center は AWS が書いた記事集で投稿する場所ではなく、投稿して答えをもらうのは re:Post。",
+      "誤り。イとウが逆。よくある質問の答えと手順は Knowledge Center、移行の戦略やパターンは Prescriptive Guidance。",
+      "正しい。ア＝re:Post、イ＝Knowledge Center、ウ＝Prescriptive Guidance。",
+      "誤り。Trust & Safety は不正利用の報告の窓口、Marketplace は他社のソフトウェアを買う場所で、どちらも情報を探す場所ではない。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-017",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "ある会社は、オンプレミスの PostgreSQL データベースを Amazon Aurora PostgreSQL 互換エディションへ移す予定。外部の会社に作業を頼まず自分たちで進めるので、AWS が検証した具体的な手順（パターン）や、使うツール、注意点が書かれた資料を無料で読みたい。どれが最も合うか。",
+    "choices": [
+      "AWS Professional Services",
+      "AWS Prescriptive Guidance",
+      "AWS Partner Network（APN）のパートナー",
+      "AWS Trusted Advisor"
+    ],
+    "answer": 1,
+    "explanation": "決め手は「自分たちで進める」「検証済みの手順やパターンを読む」。AWS Prescriptive Guidance は、AWS とパートナーが実際のプロジェクトで確かめた移行・モダナイズの戦略・ガイド・パターンを無料で公開している。人に頼むなら、AWS 自身のチーム（Professional Services）か、パートナー企業（APN）を考える。",
+    "choiceNotes": [
+      "誤り。Professional Services は AWS の専門家のチームに有償で支援を頼むもので、外部に頼まず資料を読むという条件に合わない。",
+      "正しい。Prescriptive Guidance で、移行の具体的なパターンや手順、使うツール、注意点を無料で読める。",
+      "誤り。APN のパートナーは作業を請け負う外部の会社で、自分たちで進めるという条件に合わない。",
+      "誤り。Trusted Advisor はいまのアカウントの点検の道具で、移行の手順を書いた資料ではない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-018",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "新任のエンジニアは、AWS でシステムを設計するときの考え方（例：AWS Well-Architected フレームワークの 6 つの柱）を、AWS が公式にまとめた技術文書を読んで、体系立てて学びたい。どの情報源が最も合うか。",
+    "choices": [
+      "AWS re:Post",
+      "AWS Knowledge Center",
+      "AWS Well-Architected Tool",
+      "AWS ホワイトペーパーとガイド"
+    ],
+    "answer": 3,
+    "explanation": "「AWS が公式にまとめた技術文書で、考え方を体系立てて学ぶ」なら AWS ホワイトペーパーとガイド。Well-Architected フレームワークや、AWS の全体像・セキュリティの考え方などを、AWS やその専門家が書いた文書として無料で読める。個別の困りごとを聞くなら re:Post、困りごとの答えと手順を読むなら Knowledge Center、自分のワークロードを見直すなら Well-Architected Tool と使い分ける。",
+    "choiceNotes": [
+      "誤り。re:Post は利用者どうしの Q&A のコミュニティで、設計の考え方を体系立ててまとめた公式の文書ではない。",
+      "誤り。Knowledge Center は、よくある困りごとについて AWS がまとめた答えと手順の記事集で、設計の考え方を体系立てて学ぶ文書ではない。",
+      "誤り。Well-Architected Tool は、自分のワークロードについて柱ごとの質問に答えて見直す道具で、考え方を学ぶために文書を読むものではない。",
+      "正しい。ホワイトペーパーとガイドは、設計の考え方やベストプラクティスを AWS が公式にまとめた技術文書。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-019",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "ある製造業の会社には、AWS に詳しい社員がいない。AWS のパートナープログラムに参加している外部のシステムインテグレーター（システムの設計や構築を請け負う会社）を探して、移行の設計と構築を依頼したい。どれを利用すべきか。",
+    "choices": [
+      "AWS Partner Network（APN）",
+      "AWS Professional Services",
+      "AWS Prescriptive Guidance",
+      "AWS Enterprise Support のテクニカルアカウントマネージャー（TAM）"
+    ],
+    "answer": 0,
+    "explanation": "「外部の会社に頼みたい」なら AWS Partner Network（APN）。APN は AWS のパートナー企業の集まりで、設計・構築・運用を請け負うサービスのパートナー（システムインテグレーター＝SI）と、ソフトウェアを提供するパートナー（ISV）がいる。AWS 自身のチームに頼むなら Professional Services、自分たちで進めるための資料なら Prescriptive Guidance と分けて覚える。",
+    "choiceNotes": [
+      "正しい。APN には、AWS のパートナーとして設計や構築を請け負うシステムインテグレーターが参加しており、その中から依頼先を探せる。",
+      "誤り。Professional Services は AWS 自身の専門家のチームで、外部のシステムインテグレーターではない。",
+      "誤り。Prescriptive Guidance は、移行の戦略やパターンを自分たちで読んで進めるための資料で、作業を頼む外部の会社は探せない。",
+      "誤り。TAM は助言を行う AWS の担当者で、移行の構築を請け負う外部の会社ではない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-020",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "ある大手の小売企業は、数百のシステムを数年かけて AWS に移す大きな計画を立てている。外部のパートナー企業ではなく、AWS 自身の専門家のチームに、移行の計画づくりから実行までを有償で一緒に進めてもらいたい。どれを利用すべきか。",
+    "choices": [
+      "AWS re:Post",
+      "AWS Business Support+",
+      "AWS Professional Services",
+      "AWS Marketplace"
+    ],
+    "answer": 2,
+    "explanation": "決め手は「AWS 自身の専門家のチーム」「計画から実行まで一緒に進める」。これは AWS Professional Services。サポートプランは障害や技術的な質問に答える契約で、移行のプロジェクトを一緒に進めるサービスではない。外部の会社に頼むなら APN のパートナーを探す。",
+    "choiceNotes": [
+      "誤り。re:Post は無料の Q&A のコミュニティで、移行のプロジェクトを一緒に進めてはくれない。",
+      "誤り。Business Support+ は技術的な問題への応答などのサポートの契約で、移行の計画づくりや実行を担う専門家のチームではない。",
+      "正しい。Professional Services は、AWS 自身の専門家のチームが移行などの大きな取り組みを有償で支援する。",
+      "誤り。Marketplace は主に他社のソフトウェアやサービスを探して買う場所で、AWS 自身の専門家のチームに頼む窓口ではない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-021",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "ある会社の 3 つの部署が、それぞれ次のことをしたい。\n\n- ア：社内に AWS に詳しい人がいないので、AWS のパートナーになっている外部の会社に、新しいシステムの構築を頼みたい\n- イ：データセンターを閉じるための移行の計画づくりと実行を、AWS 自身の専門家のチームに有償で一緒に進めてもらいたい\n- ウ：他社のソフトウェアを探して申し込み、その利用料を AWS の請求書にまとめて払いたい\n\n使うべきものの組み合わせとして正しいものはどれか。",
+    "choices": [
+      "ア：AWS Professional Services／イ：AWS Partner Network（APN）／ウ：AWS Marketplace",
+      "ア：AWS Partner Network（APN）／イ：AWS Professional Services／ウ：AWS Service Catalog",
+      "ア：AWS Partner Network（APN）／イ：AWS Professional Services／ウ：AWS Marketplace",
+      "ア：AWS Partner Network（APN）／イ：AWS Prescriptive Guidance／ウ：AWS Marketplace"
+    ],
+    "answer": 2,
+    "explanation": "人に頼むときは「だれに頼むか」で分ける。外部のパートナー企業（システムインテグレーターなど）に頼むなら APN、AWS 自身の専門家のチームに有償で一緒に進めてもらうなら Professional Services。他社のソフトウェアを探して申し込み、利用料を AWS の請求書にまとめて払うなら Marketplace で、社内で承認した構成を配る Service Catalog とは目的が違う。",
+    "choiceNotes": [
+      "誤り。アとイが逆。外部のパートナー企業に頼むのが APN、AWS 自身の専門家のチームに頼むのが Professional Services。",
+      "誤り。ウが違う。Service Catalog は、社内で承認した構成を社員に配る仕組みで、他社のソフトウェアを探して買う場所ではない。",
+      "正しい。ア＝APN、イ＝Professional Services、ウ＝Marketplace。",
+      "誤り。イが違う。Prescriptive Guidance は、移行の戦略やパターンを読んで自分たちで進めるための資料で、AWS のチームが一緒に作業を進めるサービスではない。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-022",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "ある会社のメールサーバー（自社のデータセンターにある）に、AWS の IP アドレスから大量の迷惑メールが届くようになった。AWS のリソースが不正に使われている疑いがあるので、AWS に報告したい。どこに報告すべきか。",
+    "choices": [
+      "AWS Shield Advanced に申し込む",
+      "AWS Trust & Safety",
+      "AWS re:Post に投稿する",
+      "AWS Trusted Advisor"
+    ],
+    "answer": 1,
+    "explanation": "AWS のリソースが、迷惑メールの送信・ポートスキャン・DoS 攻撃・フィッシングサイト・マルウェアの配布などに使われている疑いがあるときは、AWS Trust & Safety に報告する。「AWS が悪用されている」と気づいたら Trust & Safety、と覚える。",
+    "choiceNotes": [
+      "誤り。Shield Advanced は自社の AWS 上のリソースを DDoS 攻撃から守る有料のサービスで、ほかの人による不正利用の報告先ではない。",
+      "正しい。AWS Trust & Safety は、AWS のリソースが不正に使われているという報告を受け付ける窓口。",
+      "誤り。re:Post は利用者どうしの Q&A の場で、不正利用の正式な報告先ではない。",
+      "誤り。Trusted Advisor は自社のアカウントを点検するもので、ほかの人の不正利用を報告する仕組みではない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-023",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u24",
+    "domains": [
+      "SAA-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は AWS Organizations（すべての機能を有効にした組織）を使い、開発チームごとに新しい AWS アカウントを毎月いくつも作っている。どのチームも、使い始めてすぐに EC2 のオンデマンドインスタンスの vCPU 数と、AWS Lambda の同時実行数のクォータ（上限）が足りなくなる。いまは新しいアカウントを作るたびに、担当者が同じ引き上げを手で申請している。この手間を最も少なくしたい。どうすべきか。",
+    "choices": [
+      "管理アカウントで、Service Quotas のクォータリクエストテンプレートに必要な引き上げを登録し、テンプレートを組織に関連付ける",
+      "AWS Organizations の SCP で、組織のすべてのアカウントの EC2 と Lambda のクォータの値を引き上げる",
+      "管理アカウントで EC2 と Lambda のクォータの引き上げを申請し、組織のすべてのアカウントに同じ値を引き継がせる",
+      "AWS Trusted Advisor のサービスの制限のチェックで、上限に近づいたアカウントを見つけて、そのつど引き上げを申請する"
+    ],
+    "answer": 0,
+    "explanation": "決め手は「新しいアカウントを作るたびに」「同じ引き上げ」「手間を最も少なく」。Service Quotas のクォータリクエストテンプレートに、引き上げたいクォータと値を登録して組織に関連付けると、組織で新しいアカウントが作られたときに自動で引き上げが申請される（組織ですべての機能を有効にしておく必要がある）。テンプレートを変えても、すでにあるアカウントのクォータは変わらない。クォータはアカウントごと・リージョンごとなので、管理アカウントで上げてもほかのアカウントには広がらない。",
+    "choiceNotes": [
+      "正しい。クォータリクエストテンプレートを組織に関連付けると、組織で新しいアカウントが作られたときに、登録した引き上げが自動で申請される。",
+      "誤り。SCP はアカウントで使える権限の上限を決める仕組みで、クォータの値は変えられない。",
+      "誤り。クォータはアカウントごと・リージョンごとに決まる。管理アカウントで引き上げても、ほかのアカウントの値は変わらない。",
+      "誤り。Trusted Advisor は上限に近いことを知らせるだけで、引き上げの申請は手作業のまま残る。「手間を最も少なく」に合わない。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-024",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u24",
+    "domains": [
+      "SAA-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は数百台の EC2 インスタンス（EBS をルートボリュームにしたもの）を運用している。ときどき AWS Health から、基盤のハードウェアの問題によるインスタンスの使用停止（リタイア。予定された停止）の通知が届くが、担当者が見落とし、期限の日にインスタンスが止まったことがあった。通知が来たら自動で担当チームに知らせ、対象のインスタンスを停止・起動して正常なハードウェアへ移す作業も自動で行いたい。最も運用の手間が少ない方法はどれか。",
+    "choices": [
+      "AWS CloudTrail の証跡で StopInstances の呼び出しを監視し、呼び出されたら担当チームに知らせる",
+      "AWS Health のイベントを Amazon EventBridge のルールで受け取り、Amazon SNS での通知と、インスタンスを停止・起動する自動化（AWS Systems Manager Automation など）をターゲットにする",
+      "担当者が毎朝 AWS Health Dashboard を開いて、対象のインスタンスがあれば手で停止・起動する",
+      "AWS Trusted Advisor の耐障害性のチェックを週に 1 回確かめ、警告があればインスタンスを停止・起動する"
+    ],
+    "answer": 1,
+    "explanation": "AWS Health のイベントは Amazon EventBridge に届くので、ルールで受け取って通知や自動の処理につなげられる。決め手は「見落とさない」「対応まで自動」「運用の手間が最も少ない」。EBS をルートにしたインスタンスは、停止して起動し直すと別の正常なハードウェアに移る。",
+    "choiceNotes": [
+      "誤り。CloudTrail は API の呼び出しの記録で、AWS 側の予定された停止の通知は分からない。使用停止の前に気づく仕組みにならない。",
+      "正しい。AWS Health のイベントを EventBridge で受け取り、SNS での通知と停止・起動の自動化を動かせば、見落としも手作業もなくせる。",
+      "誤り。人が毎朝見る方法は見落としのおそれが残り、手作業も多い。「最も運用の手間が少ない」に合わない。",
+      "誤り。Trusted Advisor の耐障害性のチェックは構成の点検で、AWS 側の使用停止（リタイア）の通知を受け取る仕組みではない。週 1 回の確認では間に合わないこともある。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-025",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u24",
+    "domains": [
+      "SAA-2"
+    ],
+    "format": "single",
+    "stem": "ある会社の Web アプリは、EC2 Auto Scaling でインスタンスの台数を増やしている。先月のキャンペーンでは、スケールアウトの途中でオンデマンドインスタンスの vCPU 数のクォータ（上限）に達し、新しいインスタンスを起動できなかった。次のキャンペーンに備え、使用量がクォータの 70% を超えた時点で、すぐに運用チームに通知したい。最も適切な方法はどれか。",
+    "choices": [
+      "AWS Trusted Advisor のサービスの制限のチェックの結果を、毎週確かめる",
+      "AWS Budgets で、EC2 の費用が予算の 70% を超えたら通知する予算を作る",
+      "AWS Health Dashboard で、自社のアカウントのイベントを確かめる",
+      "Service Quotas で、このクォータの使用率に Amazon CloudWatch のアラーム（しきい値 70%）を作り、Amazon SNS で通知する"
+    ],
+    "answer": 3,
+    "explanation": "Service Quotas では、クォータの確認と引き上げの申請に加えて、使用量の監視もできる。CloudWatch の使用量のメトリクスと結び付いたクォータには、使用率のアラームを作れるので、しきい値（ここでは 70%）を自分で決めて SNS ですぐに知らせられる。Trusted Advisor のサービスの制限のチェックは、上限の 80% を超えたものを知らせる点検で、しきい値を自分では決められない。",
+    "choiceNotes": [
+      "誤り。Trusted Advisor のサービスの制限のチェックは上限の 80% を目安に知らせるもので、70% のしきい値を自分で決められない。毎週の確認では「すぐに」にも合わない。",
+      "誤り。Budgets は費用を見張る道具で、クォータ（起動できる量の上限）の使用率は見張れない。",
+      "誤り。Health Dashboard は AWS 側の障害やメンテナンスを知らせるもので、自社のクォータの使用率は示さない。",
+      "正しい。Service Quotas から使用率の CloudWatch アラームを作れば、70% を超えた時点で SNS で通知できる。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-026",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u24",
+    "domains": [
+      "SAA-4"
+    ],
+    "format": "multi",
+    "stem": "ある会社は AWS Business Support+ を契約している。AWS Trusted Advisor のコスト最適化のチェックで、次の 2 つが見つかった。\n\n- ① どの EC2 インスタンスにも関連付けられていない Elastic IP アドレスが 3 個ある\n- ② 本番の社内システムの EC2 インスタンス（1 台。m5.2xlarge）の CPU 使用率とネットワークの通信量が、14 日間ずっと低い\n\nこのシステムは、月に一度の保守の時間なら停止してよいが、予期しない中断が起きうる方法はとらない。また、長期の利用の約束をする前に、まず使用量に見合わないむだを取り除きたい。費用を減らす対応として、適切なものはどれか（2つ選択）。",
+    "choices": [
+      "② のインスタンスをスポットインスタンスに切り替える",
+      "① の Elastic IP アドレスのうち、使う予定のないものを解放する",
+      "① の Elastic IP アドレスは、インスタンスに関連付けていなければ料金がかからないので、そのまま残す",
+      "② のインスタンスを、実際の使用量に合った小さいサイズに変える（ライトサイジング）",
+      "② のインスタンスを今のサイズのまま、3 年のリザーブドインスタンスで購入する"
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "explanation": "Trusted Advisor の指摘は「見直しの候補」で、どう直すかは要件で決める。関連付けていない Elastic IP アドレスには以前から料金がかかり、2024-02-01 からはすべてのパブリック IPv4 アドレスに料金がかかるので、使う予定のないものは解放する。使用率の低いインスタンスは、保守の時間に停止して使用量に合ったサイズに変え（ライトサイジング）、割引の約束はそのあとで考える。予期しない中断があるスポットインスタンスは、1 台だけの本番のシステムには合わない。",
+    "choiceNotes": [
+      "誤り。スポットインスタンスは、AWS の都合で予期しない中断が起きることがあり、「予期しない中断が起きうる方法はとらない」に合わない。",
+      "正しい。関連付けていない Elastic IP アドレスにも料金がかかるので、使う予定のないものは解放して費用を減らす。",
+      "誤り。関連付けていない Elastic IP アドレスには以前から料金がかかり、2024-02-01 からは使用中かどうかにかかわらず、すべてのパブリック IPv4 アドレスに料金がかかる。残しておくと料金がかかり続ける。",
+      "正しい。保守の時間にインスタンスを停止してサイズを変えれば、予期しない中断を招かずに、使用量に見合わないむだを取り除ける。",
+      "誤り。大きすぎるサイズのまま 3 年の約束をすると、むだを取り除く前に長期の約束をすることになり、「まずむだを取り除きたい」に合わない。先にライトサイジングをしてから、割引の約束を考える。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-027",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u24",
+    "domains": [
+      "CLF-4"
+    ],
+    "format": "single",
+    "stem": "ある会社は AWS Business Support+ を契約している。財務チームと運用チームから、次の 2 つの要望が出た。\n\n- ① 使われていない Elastic IP アドレス・アイドル状態のロードバランサー・使用率の低い EBS ボリュームを、自前のスクリプトを作らずに洗い出したい\n- ② 今月の請求額が予算を超えそうだと予測された時点で、メールで知らせてほしい\n\n運用の手間が最も少ない組み合わせはどれか。",
+    "choices": [
+      "①：AWS Cost Explorer のサービス別の費用のグラフ／②：AWS Cost and Usage Report",
+      "①：AWS Trusted Advisor のサービスの制限のチェック／②：AWS Budgets の予測額に基づくアラート",
+      "①：AWS Trusted Advisor のコスト最適化のチェック／②：AWS Budgets の予測額に基づくアラート",
+      "①：AWS Health Dashboard／②：Amazon CloudWatch の請求アラーム"
+    ],
+    "answer": 2,
+    "explanation": "① の「むだなリソースを自前の仕組みなしで洗い出す」は、Trusted Advisor のコスト最適化のチェックが合う（すべてのチェックを使うには Business Support+ 以上が要る）。② の「予測で超えそうなら知らせる」は、AWS Budgets の予測額に基づくアラート。Cost Explorer は「いくらかかったか」の分析で、どのリソースがむだかまでは一覧にしない。",
+    "choiceNotes": [
+      "誤り。Cost Explorer のグラフはサービスごとの費用は分かるが、使われていないリソースを一覧にはしない。Cost and Usage Report は明細のデータで、予測で知らせる機能ではない。",
+      "誤り。サービスの制限のチェックは上限に近い使用量を知らせるもので、むだなリソースは見つけない。",
+      "正しい。Trusted Advisor のコスト最適化のチェックでむだなリソースを洗い出し、Budgets の予測額のアラートで超えそうなときに知らせられる。",
+      "誤り。Health Dashboard は AWS 側の障害やメンテナンスの情報。CloudWatch の請求アラームは、それまでにかかった見積りの請求額で知らせるもので、月末の予測では知らせない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u24-028",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u24",
+    "domains": [
+      "SAA-2"
+    ],
+    "format": "single",
+    "stem": "ある会社は AWS Organizations（すべての機能を有効にした組織）で 40 の AWS アカウントを使い、AWS Business Support+ を契約している。運用チームは、AWS 側の障害や予定されたメンテナンスで、どのアカウントのどのリソースが影響を受けるかを、毎朝アカウントごとにサインインして AWS Health Dashboard で確かめている。すべてのアカウントのイベントを、1 か所でまとめて確かめられるようにしたい。最も運用の手間が少ない方法はどれか。",
+    "choices": [
+      "AWS CloudTrail の組織の証跡を作り、すべてのアカウントのログを 1 つの S3 バケットに集める",
+      "AWS Trusted Advisor の組織ビューで、すべてのアカウントのチェックの結果をまとめて見る",
+      "各アカウントに読み取り専用の IAM ロールを作り、運用チームがロールを切り替えながら AWS Health Dashboard を順に開く",
+      "管理アカウントで AWS Health の組織ビューを有効にし、組織のすべてのアカウントのイベントと、影響を受けるリソースをまとめて見る"
+    ],
+    "answer": 3,
+    "explanation": "決め手は「組織の多くのアカウント」「AWS 側の障害やメンテナンス」「1 か所でまとめて」。AWS Health の組織ビュー（organizational view）を管理アカウントで有効にすると、組織のすべてのアカウントの AWS Health のイベントを 1 か所で確かめられる（AWS Organizations ですべての機能を有効にしておく）。Trusted Advisor や CloudTrail にも組織でまとめる仕組みがあるが、扱うのは構成の点検の結果や API の記録で、AWS 側の出来事ではない。「AWS 側の出来事は AWS Health、組織でまとめるなら組織ビュー」と覚える。",
+    "choiceNotes": [
+      "誤り。CloudTrail の組織の証跡は、各アカウントで「だれが・いつ・どの API を呼んだか」の記録を集めるもので、AWS 側の障害やメンテナンスの情報は含まない。",
+      "誤り。Trusted Advisor の組織ビューは、各アカウントの構成の点検の結果をまとめるもので、AWS 側の障害や予定されたメンテナンスは示さない。",
+      "誤り。サインインの手間はロールの切り替えで少し減るが、アカウントごとに順に確かめる手作業は残り、「最も運用の手間が少ない」に合わない。",
+      "正しい。AWS Health の組織ビューを使うと、管理アカウントから、組織のすべてのアカウントの AWS Health のイベントと、影響を受けるリソースをまとめて確かめられる。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  }
+]

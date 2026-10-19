@@ -1,0 +1,870 @@
+[
+  {
+    "id": "q-u21-001",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "single",
+    "stem": "ある会社は、Amazon S3 にためた Web サイトのアクセスログを、ときどき SQL で調べたい。分析のためのサーバーやデータベースは用意せず、S3 に置いたままのデータに直接クエリを実行したい。どの AWS のサービスを使うべきか。",
+    "choices": [
+      "Amazon Redshift",
+      "Amazon Athena",
+      "Amazon RDS",
+      "Amazon Kinesis"
+    ],
+    "answer": 1,
+    "explanation": "決め手は「S3 に置いたまま」「サーバーを用意しない」「SQL」の 3 つ。Amazon Athena はサーバーレスのクエリサービスで、S3 のデータに直接 SQL を実行できる。料金は主にクエリでスキャンしたデータの量に応じてかかるので、ときどき調べる用途に向く。覚え方は「S3 に SQL なら Athena」。",
+    "choiceNotes": [
+      "誤り。Amazon Redshift はデータを取り込んで保管し、大量のデータを集計するデータウェアハウスで、まずデータウェアハウスを用意して使う。S3 に置いたまま準備なしで SQL を実行する条件には Athena のほうが合う。",
+      "正しい。Amazon Athena はサーバーレスのクエリサービスで、S3 に置いたままのデータに標準の SQL でクエリを実行できる。",
+      "誤り。Amazon RDS はリレーショナルデータベースのマネージドサービスで、データをデータベースに入れてから使う。S3 のファイルに直接クエリを実行するものではない。",
+      "誤り。Amazon Kinesis は流れ続けるデータ（ストリーミングデータ）を受け取って処理するサービスで、S3 にたまったログに SQL を実行するものではない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-002",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "single",
+    "stem": "ある会社は、複数の部署から集まる CSV ファイルの形式をそろえ、分析しやすい形に変換してから保存したい。どこにどんなデータがあるかの一覧（データカタログ）も作りたい。サーバーを管理せずに使える、データの抽出・変換・書き出し（ETL）のサービスはどれか。",
+    "choices": [
+      "Amazon Athena",
+      "Amazon Quick Sight（旧称 Amazon QuickSight）",
+      "Amazon EMR",
+      "AWS Glue"
+    ],
+    "answer": 3,
+    "explanation": "決め手は「形式をそろえて変換する（ETL）」と「データカタログ」。AWS Glue は、データを取り出して整え、別の場所へ書き出す ETL をサーバーなしで実行し、データの場所や項目の一覧を AWS Glue データカタログで管理する。Athena などの分析サービスは、このカタログを使ってデータを表として読める。分析の流れでは「整える」段階の道具と覚える。",
+    "choiceNotes": [
+      "誤り。Athena は S3 のデータに SQL でクエリを実行する分析のサービスで、データの形式をそろえて変換するのは主な役目ではない。データの一覧には Glue のデータカタログを使う。",
+      "誤り。Quick Sight は分析の結果をグラフやダッシュボードにして見せる BI のサービスで、ETL やデータカタログの道具ではない。",
+      "誤り。Amazon EMR は Apache Spark などのフレームワークで大規模なデータを処理する基盤で、データの一覧（データカタログ）を作って管理するのは Glue の役目。ETL とカタログをまとめてサーバーなしで任せるなら Glue が合う。",
+      "正しい。AWS Glue はサーバーレスのデータ統合（ETL）サービスで、データの形式を変換するジョブと、データの一覧をまとめた AWS Glue データカタログを提供する。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-003",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "single",
+    "stem": "ある電力会社には、数百万台のスマートメーター（電気の使用量を自動で送ってくるメーター）から、使用量のデータが絶え間なく届く。これをリアルタイムに集めて、使用量が急に増えた地域をすぐに見つけたい。流れ続けるデータ（ストリーミングデータ）を集めて処理に渡すためのサービスはどれか。",
+    "choices": [
+      "Amazon Kinesis",
+      "AWS Glue",
+      "Amazon Athena",
+      "Amazon Quick Sight"
+    ],
+    "answer": 0,
+    "explanation": "決め手は「絶え間なく届く」「リアルタイムに集める」。流れ続けるデータ（ストリーミングデータ）の入口は Amazon Kinesis で、分析の流れでは「取り込む」段階に置く。ためたデータを後から調べる Athena や、データを整える Glue とは段階が違う。",
+    "choiceNotes": [
+      "正しい。Amazon Kinesis は、絶え間なく届くデータをリアルタイムに集めて、処理や分析に渡すためのサービス群（Kinesis Data Streams など）。",
+      "誤り。AWS Glue は主にたまったデータを整える ETL とデータカタログのサービスで、絶え間なく届くデータを受け取る入口ではない。",
+      "誤り。Amazon Athena は S3 にたまったデータに SQL を実行するサービスで、届いた瞬間のデータを受け取って処理するものではない。",
+      "誤り。Amazon Quick Sight（旧称 Amazon QuickSight）はグラフやダッシュボードで見せるサービスで、データを集める役目はない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-004",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "single",
+    "stem": "ある広告配信の会社には、広告の表示とクリックの記録が毎日たまり、全部で数百 TB になる。この記録を、オープンソースの Apache Spark を使って数百台のサーバーに分けて同時に処理し（分散処理）、広告ごとの効果を集計したい。サーバーの準備やソフトウェアの設定の手間は AWS に任せたい。どのサービスを使うべきか。",
+    "choices": [
+      "Amazon Redshift",
+      "Amazon Kinesis",
+      "Amazon EMR",
+      "Amazon OpenSearch Service"
+    ],
+    "answer": 2,
+    "explanation": "決め手は「Apache Spark」「数百台のサーバーに分けて同時に処理（分散処理）」「準備や設定は AWS に任せる」。Amazon EMR は、Apache Spark や Apache Hadoop などのビッグデータのフレームワークを、AWS が用意するクラスター（まとめて動かすサーバーの集まり）で動かすサービスで、大量のデータの分散処理に使う。「Hadoop・Spark が出たら EMR」と覚える。",
+    "choiceNotes": [
+      "誤り。Redshift は SQL で大量のデータを集計するデータウェアハウスで、Apache Spark の処理を数百台のサーバーに分けて動かす場所ではない。",
+      "誤り。Kinesis は流れ続けるデータを受け取る入口のサービスで、たまった数百 TB の記録を Spark で分散処理するものではない。",
+      "正しい。Amazon EMR は Apache Spark などのビッグデータのフレームワークを動かすマネージドサービスで、多数のサーバーに処理を分けて大量のデータを集計できる。クラスターの準備やソフトウェアの設定の手間が減る。",
+      "誤り。OpenSearch Service は検索とログの分析のサービスで、Spark の分散処理を動かすものではない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-005",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "single",
+    "stem": "あるコンビニエンスストアのチェーンは、全国の店舗の POS レジが記録する操作のログを 1 か所に集めたい。レジに不具合が出たとき、本部の担当者がエラーコードを入れてログを検索し、どの店舗でいつから起きているかをグラフで確かめたい。どのサービスを使うべきか。",
+    "choices": [
+      "Amazon Kendra",
+      "Amazon OpenSearch Service",
+      "Amazon Comprehend",
+      "Amazon Lex"
+    ],
+    "answer": 1,
+    "explanation": "決め手は「ログを集めて検索する」「グラフで確かめる」。Amazon OpenSearch Service は、検索と、ログなどの分析・可視化に使うマネージドサービスで、エラーコードのようなキーワードでログを探し、OpenSearch Dashboards でグラフにできる。名前に「Search（検索）」が入ると覚えるとよい。社内の文書を自然な文章の質問で探す Kendra とは、探す相手と探し方が違う。",
+    "choiceNotes": [
+      "誤り。Amazon Kendra は社内の文書を自然な文章の質問で探すためのサービスで、大量のログを検索してグラフにする道具ではない。2026 年 7 月 30 日から新規受付を止めたと報じられている（非公式の情報）ので、このアプリでは正答にしない。",
+      "正しい。Amazon OpenSearch Service は、検索エンジンの OpenSearch を AWS が管理するサービスで、ログのキーワード検索や、OpenSearch Dashboards でのグラフ・ダッシュボードに使える。",
+      "誤り。Amazon Comprehend は文章の感情やキーフレーズを取り出すサービスで、ログを集めてエラーコードで検索したり、グラフにしたりするものではない。",
+      "誤り。Amazon Lex は会話のボット（チャットボット）を作るサービスで、ログの検索とは関係がない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-006",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "single",
+    "stem": "ある小売会社の経営者は、売上の分析結果を、ブラウザーで見られるグラフやダッシュボードにして、各店の店長と共有したい。BI（ビジネスインテリジェンス）のためのサーバーは自分たちで管理したくない。どのサービスを使うべきか。",
+    "choices": [
+      "AWS Glue",
+      "Amazon Kinesis",
+      "Amazon SageMaker AI",
+      "Amazon Quick Sight（旧称 Amazon QuickSight）"
+    ],
+    "answer": 3,
+    "explanation": "決め手は「グラフやダッシュボードで共有」「サーバーを管理しない」。分析の流れの最後の「見せる」段階の道具が Amazon Quick Sight（旧称 Amazon QuickSight）。2025 年に Amazon Quick Suite の一部になり、BI の部分が Quick Sight という名前で残っている。",
+    "choiceNotes": [
+      "誤り。Glue はデータを整える ETL とデータカタログのサービスで、グラフやダッシュボードは作らない。",
+      "誤り。Kinesis は流れ続けるデータを集めるサービスで、分析の結果を見せる道具ではない。",
+      "誤り。SageMaker AI は機械学習のモデルを作って学習させ、動かすためのサービスで、ダッシュボードの共有には使わない。",
+      "正しい。Amazon Quick Sight は、データをグラフやダッシュボードにして共有できる BI のサービスで、サーバーの管理はいらない。いまは Amazon Quick Suite の一部として提供されている。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-007",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "single",
+    "stem": "ある会社は、Web サイトのクリックの記録を「取り込む → ためる → 整える → 分析する → 見せる」の順に処理する仕組みを AWS で作りたい。各段階とサービスの組み合わせとして、最も適切なものはどれか。",
+    "choices": [
+      "取り込む：AWS Glue → ためる：Amazon Kinesis → 整える：Amazon S3 → 分析する：Amazon Quick Sight → 見せる：Amazon Athena",
+      "取り込む：Amazon Kinesis → ためる：Amazon S3 → 整える：Amazon Athena → 分析する：AWS Glue → 見せる：Amazon Quick Sight",
+      "取り込む：Amazon Kinesis → ためる：Amazon S3 → 整える：AWS Glue → 分析する：Amazon Athena → 見せる：Amazon Quick Sight",
+      "取り込む：Amazon Athena → ためる：Amazon S3 → 整える：AWS Glue → 分析する：Amazon Kinesis → 見せる：Amazon Quick Sight"
+    ],
+    "answer": 2,
+    "explanation": "分析の道具は段階ごとに覚える。取り込む＝Kinesis、ためる＝S3、整える＝Glue（大規模な分散処理なら EMR）、分析する＝Athena（ほかに Redshift・OpenSearch Service）、見せる＝Quick Sight。上から下への流れとして段階と道具を対応づけておくと、組み合わせの問題で迷わない。",
+    "choiceNotes": [
+      "誤り。Glue は整える道具、Kinesis は取り込む道具、S3 はデータをためる場所で、役割がずれている。SQL で分析する Athena を見せる段階に置いているのも誤り。",
+      "誤り。取り込む・ためる・見せるは合っているが、整える（Glue）と分析する（Athena）が入れ替わっている。",
+      "正しい。Kinesis で流れ続けるデータを取り込み、S3 にためて、Glue で整えてカタログにし、Athena で SQL の分析をして、Quick Sight でグラフにする。",
+      "誤り。Athena はたまったデータに SQL を実行する道具で、データを受け取る入口ではない。取り込む段階に Athena、分析する段階に Kinesis を置いていて、役割が逆になっている。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-008",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "single",
+    "stem": "Amazon Athena と Amazon Redshift の違いの説明として、正しいものはどれか。",
+    "choices": [
+      "Athena は S3 に置いたままのデータに準備なしで SQL を実行でき、Redshift はデータを取り込んで保管し、大量のデータの複雑な集計を繰り返し速く行うデータウェアハウスである",
+      "Athena はデータを取り込んで保管するデータウェアハウスで、Redshift は S3 に置いたままのデータに準備なしで SQL を実行するサービスである",
+      "Athena は流れ続けるデータをリアルタイムに集めるサービスで、Redshift はグラフやダッシュボードを作るサービスである",
+      "Athena も Redshift も、注文の登録のような 1 件ずつの読み書き（OLTP）に向いたリレーショナルデータベースである"
+    ],
+    "answer": 0,
+    "explanation": "「S3 に置いたまま、準備なしで SQL」なら Athena、「データを取り込んで、大量のデータの集計を繰り返す」なら Redshift（データウェアハウス）。どちらも SQL を使うので取り違えやすい。データをどこに置くか（S3 のまま／Redshift に取り込む）で区別するとよい。",
+    "choiceNotes": [
+      "正しい。Athena はサーバーレスで S3 のデータに直接クエリでき、ときどきの分析に向く。Redshift はデータを取り込んで列ごとにまとめて保管し、大量のデータの集計を繰り返す分析に向く。",
+      "誤り。2 つのサービスの説明が入れ替わっている。",
+      "誤り。流れ続けるデータを集めるのは Kinesis、グラフやダッシュボードを作るのは Quick Sight。",
+      "誤り。1 件ずつの読み書き（OLTP）に向くのは RDS や Aurora。Athena と Redshift は、どちらも大量のデータを集計する分析のための道具。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-009",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "single",
+    "stem": "ある保険会社のデータサイエンティストは、自社の過去の契約データを使って、解約しそうな顧客を予測する独自の機械学習（ML）モデルを作りたい。モデルの作成・学習から本番での利用までを、1 つのサービスで行いたい。どのサービスを使うべきか。",
+    "choices": [
+      "Amazon Comprehend",
+      "Amazon Rekognition",
+      "Amazon SageMaker AI",
+      "Amazon Quick Sight"
+    ],
+    "answer": 2,
+    "explanation": "決め手は「自社のデータで独自のモデルを作る」「作成・学習から本番での利用まで」。自分でモデルを作るなら Amazon SageMaker AI、決まった仕事（画像の認識・翻訳など）を学習済みのモデルで済ませるなら目的別の AI サービス、と分けて覚える。",
+    "choiceNotes": [
+      "誤り。Comprehend は文章の感情や要点を取り出す学習済みの AI サービスで、契約データから解約を予測する独自のモデルを作るものではない。",
+      "誤り。Rekognition は画像や動画を認識する学習済みの AI サービスで、表の形の契約データから予測するモデルは作れない。",
+      "正しい。Amazon SageMaker AI は、機械学習のモデルを作り、学習させ、本番で動かす（デプロイする）までをまとめて行うためのサービス。2024 年 12 月に Amazon SageMaker から名前が変わった。",
+      "誤り。Quick Sight はグラフやダッシュボードで見せる BI のサービスで、独自のモデルを作って学習させるものではない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-010",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "single",
+    "stem": "社内の勉強会で、2023 年に作られた資料に「Amazon SageMaker で機械学習のモデルを学習させる」と書いてあった。新人から「いまのマネジメントコンソールで同じことをするには、どのサービスを探せばよいか」と聞かれた。正しい答えはどれか。",
+    "choices": [
+      "Amazon SageMaker は終了したので、Amazon Bedrock を探す",
+      "2024 年 12 月に名前が変わった Amazon SageMaker AI を探す",
+      "Amazon Comprehend に統合されたので、Comprehend を探す",
+      "Amazon Q に統合されたので、Amazon Q Developer を探す"
+    ],
+    "answer": 1,
+    "explanation": "名前が変わっただけのサービスを「終了した」と取り違えないこと。機械学習のモデルを作る・学習させる・動かすサービスは、2024 年 12 月に Amazon SageMaker から Amazon SageMaker AI という名前になった。いま「Amazon SageMaker」という名前は、データ・分析・AI の道具をまとめた新しい統合の環境の名前として使われている。同じように、BI の Amazon QuickSight も、いまは Amazon Quick Suite の中の Quick Sight として提供されている。",
+    "choiceNotes": [
+      "誤り。SageMaker の機能は終了していない。Bedrock は基盤モデルを API で使う生成 AI のサービスで、自分でモデルを作って学習させる道具はいまも SageMaker AI。",
+      "正しい。機械学習のモデルを作って学習させ、動かすサービスは、2024 年 12 月に Amazon SageMaker AI という名前になった。機能は引き続き使える。",
+      "誤り。Comprehend は文章を分析する学習済みの AI サービスで、SageMaker を統合したわけではない。",
+      "誤り。Amazon Q Developer は開発や AWS の操作を手伝う生成 AI のアシスタントで、SageMaker の後継ではない。Amazon Q Developer に統合されたのは、旧来の Amazon CodeWhisperer。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-011",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "single",
+    "stem": "ある総合病院は、Web サイトとスマートフォンのアプリに、診察の予約や予約の変更を、文字や音声のやり取りで受け付ける会話のボット（チャットボット）を置きたい。会話のボットを作るためのサービスはどれか。",
+    "choices": [
+      "Amazon Polly",
+      "Amazon Transcribe",
+      "Amazon Comprehend",
+      "Amazon Lex"
+    ],
+    "answer": 3,
+    "explanation": "決め手は「会話のボット（チャットボット）」。Amazon Lex は、話し言葉や書き言葉から利用者の意図を理解する仕組みで、会話のインターフェイスを作る。Amazon Connect（クラウドのコールセンター）の自動応答にも使われる。「話し相手（会話）なら Lex」と覚える。",
+    "choiceNotes": [
+      "誤り。Polly は文字を音声に変えるサービスで、会話の流れを作って質問に答えるボットそのものではない。",
+      "誤り。Transcribe は音声を文字にするサービスで、会話のボットを作るものではない。",
+      "誤り。Comprehend は文章の感情や要点を取り出すサービスで、利用者と会話をするボットは作れない。",
+      "正しい。Amazon Lex は、文字や音声で会話するボットを作るサービス。利用者の言いたいこと（意図）を理解して、予約の受け付けや変更などの処理につなげられる。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-012",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "single",
+    "stem": "ある e ラーニングの会社は、教材の文章から、自然な読み上げ音声のファイルを自動で作りたい。ナレーターの録音の手間を減らすために使うサービスはどれか。",
+    "choices": [
+      "Amazon Polly",
+      "Amazon Transcribe",
+      "Amazon Translate",
+      "Amazon Textract"
+    ],
+    "answer": 0,
+    "explanation": "決め手は「文章から音声を作る」。文字 → 音声は Amazon Polly、音声 → 文字は Amazon Transcribe。向きが逆なので取り違えやすい。Polly は「しゃべらせる」側、Transcribe は「書き取る」側と覚える。",
+    "choiceNotes": [
+      "正しい。Amazon Polly は文字（テキスト）を自然な音声に変えるサービスで、読み上げの音声ファイルを作れる。",
+      "誤り。Transcribe は逆向きで、音声を文字にするサービス。文章から音声は作れない。",
+      "誤り。Translate は文章を別の言語に翻訳するサービスで、音声は作らない。",
+      "誤り。Textract はスキャンした文書や画像から文字や表を取り出すサービスで、音声とは関係がない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-013",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "single",
+    "stem": "ある写真共有アプリでは、利用者が投稿した写真と動画に不適切な内容が含まれていないかを自動で確かめ、写っている物や場面に合わせてタグを付けたい。写真に写った看板や標識の文字も読み取って、タグに加えたい。社内に機械学習の専門家はおらず、モデルを作る手間はかけたくない。どのサービスを使うべきか。",
+    "choices": [
+      "Amazon Textract",
+      "Amazon Comprehend",
+      "Amazon Rekognition",
+      "Amazon SageMaker AI"
+    ],
+    "answer": 2,
+    "explanation": "決め手は「写真と動画」「不適切な内容・写っている物の判定」「看板の文字」「専門家がいない」。画像・動画の認識は Amazon Rekognition で、写真に写った看板のような短い文字を見つける機能もある。「文字を読む」から Textract を選びたくなるが、Textract は書類（スキャンした紙・PDF）から文字や表を取り出す道具で、動画や写っている物の判定は扱わない。自分でモデルを作る SageMaker AI と違い、Rekognition は学習済みのモデルを API で呼ぶだけで使える。",
+    "choiceNotes": [
+      "誤り。Textract は書類から文字や表、フォームの項目を取り出すサービスで、動画は扱わず、写真の不適切な内容や写っている物の判定もしない。",
+      "誤り。Comprehend は文章（テキスト）を分析するサービスで、画像や動画は扱わない。",
+      "正しい。Amazon Rekognition は、画像や動画から物・場面・顔・不適切な内容などを判定し、写真に写った文字も見つけられる学習済みの AI サービスで、ML の専門家がいなくても API で使える。",
+      "誤り。SageMaker AI でも画像を判定するモデルは作れるが、モデルを自分で作って学習させる必要がある。専門家がいない条件では、学習済みの Rekognition のほうが合う。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-014",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "single",
+    "stem": "あるホテルチェーンは、宿泊客が書いた数万件のアンケートの自由記述から、満足しているか不満なのか（感情）と、よく出てくる話題（キーフレーズ）を自動で取り出したい。どのサービスを使うべきか。",
+    "choices": [
+      "Amazon Translate",
+      "Amazon Comprehend",
+      "Amazon Lex",
+      "Amazon Rekognition"
+    ],
+    "answer": 1,
+    "explanation": "決め手は「文章」から「感情」と「キーフレーズ」を取り出すこと。文章の中身を理解して分析するのは Amazon Comprehend。翻訳（Translate）や会話（Lex）とは目的が違う。「文章の気持ちを読むなら Comprehend（comprehend＝理解する）」と覚える。",
+    "choiceNotes": [
+      "誤り。Translate は文章を別の言語に翻訳するサービスで、感情や話題は取り出さない。",
+      "正しい。Amazon Comprehend は、自然言語処理（NLP：人の言葉をコンピューターで扱う技術）で、文章の感情・キーフレーズ・言語などを取り出すサービス。",
+      "誤り。Lex は利用者と会話するボットを作るサービスで、たまった文章をまとめて分析するものではない。",
+      "誤り。Rekognition は画像や動画を認識するサービスで、文章の感情は分析しない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-015",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "single",
+    "stem": "ある会計事務所は、紙の請求書をスキャンした画像から、取引先の名前や金額などの項目と、明細の表を、表の形のまま取り出してシステムに入れたい。手で入力する手間を減らすために使うサービスはどれか。",
+    "choices": [
+      "Amazon Rekognition",
+      "Amazon Comprehend",
+      "Amazon Transcribe",
+      "Amazon Textract"
+    ],
+    "answer": 3,
+    "explanation": "決め手は「スキャンした文書」から「項目」と「表」を表の形のまま取り出すこと。これは Amazon Textract。画像の中の文字を見つけるだけなら Rekognition にも機能があるので取り違えやすいが、文書のフォームや表の構造を理解して取り出すのは Textract。Comprehend は文字になった後の文章を分析する道具で、Textract の次の段階で使う。",
+    "choiceNotes": [
+      "誤り。Rekognition でも画像に写った文字を見つけることはできるが、請求書のフォームの項目や表の構造（行と列）まで取り出すのは Textract の役目。",
+      "誤り。Comprehend はすでに文字になっている文章を分析するサービスで、スキャンした画像から文字や表を読み取るものではない。",
+      "誤り。Transcribe は音声を文字にするサービスで、紙の文書は扱わない。",
+      "正しい。Amazon Textract は、スキャンした文書や画像から、文字だけでなくフォームの項目（キーと値）や表の構造も取り出すサービス。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-016",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "single",
+    "stem": "ある会社は、オンライン会議の録音から議事録の下書きを作るため、話した内容を自動で文字にしたい。どのサービスを使うべきか。",
+    "choices": [
+      "Amazon Transcribe",
+      "Amazon Polly",
+      "Amazon Comprehend",
+      "Amazon Lex"
+    ],
+    "answer": 0,
+    "explanation": "決め手は「話した内容（音声）を文字にする」。音声 → 文字は Amazon Transcribe（transcribe＝書き写す）。文字 → 音声の Polly と向きを取り違えないこと。",
+    "choiceNotes": [
+      "正しい。Amazon Transcribe は、音声を文字（テキスト）にする自動音声認識のサービス。録音ファイルからも、リアルタイムの音声からも文字にできる。",
+      "誤り。Polly は逆向きで、文字を音声に変えるサービス。",
+      "誤り。Comprehend は文字になった文章の感情や要点を分析するサービスで、音声を文字にはしない。",
+      "誤り。Lex は会話のボットを作るサービスで、会議の録音を文字に起こす用途には使わない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-017",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "single",
+    "stem": "あるネットショップは、日本語で書いた数千件の商品説明を、英語・中国語・韓国語のページにも載せたい。人手で訳す時間とコストを減らすために使うサービスはどれか。",
+    "choices": [
+      "Amazon Comprehend",
+      "Amazon Polly",
+      "Amazon Translate",
+      "Amazon Transcribe"
+    ],
+    "answer": 2,
+    "explanation": "決め手は「別の言語のページにも載せたい（翻訳）」。翻訳は Amazon Translate。Comprehend は文章が何語で書かれているかを見分けることはできるが、訳すのは Translate の役目。",
+    "choiceNotes": [
+      "誤り。Comprehend は文章の言語を見分けたり感情を分析したりするが、別の言語に訳すことはしない。",
+      "誤り。Polly は文字を音声にするサービスで、翻訳はしない。",
+      "正しい。Amazon Translate は、機械翻訳で文章を別の言語に訳すサービス。大量の文章をまとめて訳すこともできる。",
+      "誤り。Transcribe は音声を文字にするサービスで、文章の翻訳はしない。"
+    ],
+    "difficulty": 1,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-018",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "multi",
+    "stem": "AWS の AI サービスと、「何を入れると何が出るか」の組み合わせとして、正しいものはどれか。（2つ選択）",
+    "choices": [
+      "Amazon Polly：文字（テキスト）を入れると、自然な音声が出る",
+      "Amazon Transcribe：文字（テキスト）を入れると、読み上げの音声が出る",
+      "Amazon Textract：会議の録音を入れると、話した内容の文字が出る",
+      "Amazon Rekognition：画像や動画を入れると、写っている物や顔などのラベルが出る",
+      "Amazon Translate：写真を入れると、写っている場面の説明文が出る"
+    ],
+    "answer": [
+      0,
+      3
+    ],
+    "explanation": "目的別の AI サービスは「入力 → 出力」で覚える。音声 → 文字は Transcribe、文字 → 音声は Polly、画像・動画 → ラベルは Rekognition、文書 → 文字と表は Textract、文章 → 感情や要点は Comprehend、文章 → 別の言語の文章は Translate、会話 → 応答は Lex。名前が似ていなくても、入力と出力の向きを確かめれば選べる。",
+    "choiceNotes": [
+      "正しい。Polly は文字 → 音声のサービス。",
+      "誤り。Transcribe は音声 → 文字のサービスで、向きが逆。文字 → 音声は Polly。",
+      "誤り。録音から文字を起こすのは Transcribe。Textract はスキャンした文書や画像から文字や表を取り出す。",
+      "正しい。Rekognition は画像・動画を認識して、物・場面・顔などのラベルを返す。",
+      "誤り。Translate は文章を別の言語の文章に訳すサービスで、写真は扱わない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-019",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "single",
+    "stem": "ある会社の開発チームは、使い慣れた IDE（開発用のエディター）やマネジメントコンソールの中で、生成 AI のアシスタントにコードを提案させたり、AWS のサービスの使い方を質問したりしたい。どのサービスを使うべきか。",
+    "choices": [
+      "Amazon SageMaker AI",
+      "Amazon Q Developer",
+      "Amazon Lex",
+      "Amazon Comprehend"
+    ],
+    "answer": 1,
+    "explanation": "決め手は「生成 AI のアシスタント」「コードの提案」「AWS についての質問」。これは Amazon Q（開発者向けは Amazon Q Developer）。自分でモデルを作る SageMaker AI や、自社の利用者向けの会話のボットを作る Lex と取り違えないこと。",
+    "choiceNotes": [
+      "誤り。SageMaker AI は機械学習のモデルを自分で作って学習させるためのサービスで、そのまま使える開発のアシスタントではない。",
+      "正しい。Amazon Q Developer は、生成 AI のアシスタント Amazon Q のうち開発者向けのもので、IDE やマネジメントコンソールで、コードの提案や AWS についての質問への回答をしてくれる。旧来の Amazon CodeWhisperer は Amazon Q Developer に統合された。",
+      "誤り。Lex は自社の利用者向けの会話のボットを作るためのサービスで、開発者を手伝う AI アシスタントではない。",
+      "誤り。Comprehend は文章の感情や要点を分析するサービスで、コードの提案はしない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-020",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "single",
+    "stem": "ある機械部品のメーカーは、次の 3 つのことをしたい。それぞれに使うサービスの組み合わせとして、最も適切なものはどれか。\n\n- やりたいこと 1：自社の設備の稼働データを使って、故障しそうな機械を予測する独自のモデルを作り、学習させて本番で使う\n- やりたいこと 2：取引先から届く紙の注文書をスキャンして、品名と数量の表を表の形のまま取り出す\n- やりたいこと 3：開発チームが、テストのコードづくりやエラーの原因の調べ方を、生成 AI のアシスタントに手伝わせる",
+    "choices": [
+      "1：Amazon Bedrock ／ 2：Amazon Textract ／ 3：Amazon Q Developer",
+      "1：Amazon SageMaker AI ／ 2：Amazon Rekognition ／ 3：Amazon Q Developer",
+      "1：Amazon SageMaker AI ／ 2：Amazon Textract ／ 3：Amazon Lex",
+      "1：Amazon SageMaker AI ／ 2：Amazon Textract ／ 3：Amazon Q Developer"
+    ],
+    "answer": 3,
+    "explanation": "AI の使い方は 3 つに分けて考える。自社のデータで独自のモデルを作って学習させるなら Amazon SageMaker AI（1）。決まった仕事を学習済みのモデルで済ませるなら目的別の AI サービスで、書類から文字と表を取り出すのは Amazon Textract（2）。仕事を手伝う生成 AI のアシスタントは Amazon Q で、開発を手伝うのは Amazon Q Developer（3）。誤答はどれも 1 か所だけが違うので、やりたいことを 1 つずつ確かめる。",
+    "choiceNotes": [
+      "誤り。1 が違う。Amazon Bedrock は基盤モデルを API で呼び出して文章などを生成するサービス（CLF の対象サービスの一覧での扱いが確かめられていない参考のサービス）で、自社の稼働データで故障を予測するモデルを作って学習させるなら SageMaker AI。",
+      "誤り。2 が違う。Rekognition は写真や動画に写った物や場面を判定するサービスで、注文書の表を行と列の形のまま取り出すのは Textract。",
+      "誤り。3 が違う。Lex は自社の利用者と会話するボットを作るサービスで、開発チームを手伝う生成 AI のアシスタントではない。",
+      "正しい。1 は独自のモデルを作る SageMaker AI、2 は書類から文字と表を取り出す Textract、3 は開発を手伝う生成 AI のアシスタントの Amazon Q Developer。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-021",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "multi",
+    "stem": "次のうち、生成 AI（文章・画像などの新しいコンテンツを作り出す AI）の使い方の例はどれか。（2つ選択）",
+    "choices": [
+      "過去 3 年の売上の記録から、来月の売上の数を予測する",
+      "商品の特徴を箇条書きで渡して、紹介文の下書きを作らせる",
+      "工場のカメラの画像から、傷のある製品を見分ける",
+      "クレジットカードの利用の記録から、不正な利用かどうかを判定する",
+      "「海辺のカフェ」のような短い説明から、新しいイラストを作らせる"
+    ],
+    "answer": [
+      1,
+      4
+    ],
+    "explanation": "機械学習（ML）は、データからパターンを学んで、予測や分類をする仕組み。生成 AI はその一種で、大量のデータで学習した基盤モデルを使い、文章・画像・コードなどの新しいコンテンツを作り出す。「答えを選ぶ・数を当てる」のが従来の ML、「新しく作る」のが生成 AI と覚える。",
+    "choiceNotes": [
+      "誤り。数値の予測は、データからパターンを学ぶ従来の機械学習（ML）の代表的な使い方で、新しいコンテンツを作り出すものではない。",
+      "正しい。指示から新しい文章を作り出すのは、生成 AI の代表的な使い方。",
+      "誤り。画像を見て良い品と傷のある品に分けるのは、機械学習による分類（画像の認識）で、新しいコンテンツは作らない。",
+      "誤り。不正な利用かどうか（はい／いいえ）の答えを選ぶのは、従来の機械学習による分類で、新しいコンテンツは作らない。",
+      "正しい。短い説明から新しい画像を作るのは、生成 AI の代表的な使い方。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-022",
+    "levels": [
+      "CLF"
+    ],
+    "unit": "u21",
+    "domains": [
+      "CLF-3"
+    ],
+    "format": "multi",
+    "stem": "ある会社のコールセンターには、海外のお客様との英語の通話の録音が毎日たまっている。この録音から日本語の文章を作り、お客様が不満を感じているかどうかを自動で判定したい。組み合わせて使うサービスはどれか。（3つ選択）",
+    "choices": [
+      "Amazon Polly",
+      "Amazon Transcribe",
+      "Amazon Translate",
+      "Amazon Textract",
+      "Amazon Lex",
+      "Amazon Comprehend"
+    ],
+    "answer": [
+      1,
+      2,
+      5
+    ],
+    "explanation": "処理を「入力 → 出力」の順に分けて考える。音声 → 文字（Transcribe）、英語 → 日本語（Translate）、文章 → 感情（Comprehend）。どれも学習済みの AI サービスなので、モデルを作らずに API を組み合わせるだけで作れる。音声が出てきたら Transcribe と Polly の向き、文書が出てきたら Textract と Comprehend の役割を確かめる。",
+    "choiceNotes": [
+      "誤り。Polly は文字を音声に変えるサービスで、録音を文字にする向きとは逆。",
+      "正しい。Transcribe で、英語の通話の録音を英語の文字にする。",
+      "正しい。Translate で、英語の文章を日本語に翻訳する。",
+      "誤り。Textract はスキャンした文書や画像から文字や表を取り出すサービスで、音声の録音は扱わない。",
+      "誤り。Lex は利用者と会話するボットを作るサービスで、たまった録音を分析する用途ではない。",
+      "正しい。Comprehend で文章の感情（肯定的・否定的など）を判定し、不満を感じているかどうかを見分ける。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-023",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u21",
+    "domains": [
+      "SAA-3"
+    ],
+    "format": "single",
+    "stem": "ある大学は、学部ごとの事務システムが出力する CSV と JSON のファイルを、Amazon S3 に集めている。ファイルの列の数や並びは学部ごとにまちまちで、ときどき列が増える。分析の担当者は、ファイルを S3 に置いたまま SQL で調べたい。表の定義（列の名前と型）を手で書いたり、サーバーを管理したりはしたくない。どの方法が最も適切か。",
+    "choices": [
+      "学部ごとに Amazon Athena の CREATE TABLE 文を手で書いて表を作り、列が増えるたびに書き直してからクエリする",
+      "ファイルを毎晩 Amazon RDS for PostgreSQL に読み込み、学部ごとに表を作ってから SQL で調べる",
+      "Amazon Quick Sight で学部ごとに S3 のファイルを読むデータセットを作り、ダッシュボードのグラフで集計する",
+      "AWS Glue のクローラーを定期的に実行して表の定義をデータカタログに登録させ、Amazon Athena でクエリする"
+    ],
+    "answer": 3,
+    "explanation": "決め手は「S3 に置いたまま SQL」「形式がまちまちで列も増える」「表の定義を手で書かない」「サーバーを管理しない」。AWS Glue のクローラーは、S3 のファイルを調べて列の名前と型を推測し、表の定義を AWS Glue データカタログに自動で登録する。列が増えても、次に実行したときに表の定義を更新できる。Amazon Athena はこのデータカタログの表を使い、サーバーなしで S3 のファイルに直接 SQL を実行する。「表の定義を自動で作る＝クローラー」「S3 に SQL＝Athena」の組み合わせで覚える。",
+    "choiceNotes": [
+      "誤り。Athena で S3 のファイルに直接クエリはできるが、表の定義を学部ごとに手で書き、列が増えるたびに直す手間が残る。「表の定義を手で書かない」という条件に合わない。",
+      "誤り。S3 のファイルをデータベースに移すことになり、毎晩の読み込みの仕組みと DB インスタンスの管理が必要になる。表も手で作らなければならない。",
+      "誤り。Quick Sight はグラフやダッシュボードで見せる BI のサービスで、分析の担当者が S3 のファイルに SQL を自由に実行する道具ではない。データセットも学部ごとに手で用意することになる。",
+      "正しい。Glue のクローラーが S3 のファイルから表の定義を推測してデータカタログに登録し、Athena がその表を使って S3 のファイルに直接 SQL を実行する。どちらもサーバーの管理はいらない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-024",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u21",
+    "domains": [
+      "SAA-3"
+    ],
+    "format": "single",
+    "stem": "ある家電メーカーは、数十万台のスマート家電から、運転の開始・停止や運転の状態を表すイベントを毎秒受け取っている。同じイベントを、故障を予測するアプリと、利用料金を計算するアプリの 2 つが、それぞれ独立してほぼリアルタイムに読み、家電ごとに届いた順に処理する必要がある。後から処理をやり直せるように、データを一定の期間残しておきたい。どの構成が最も適切か。",
+    "choices": [
+      "Amazon Kinesis Data Streams に、家電の ID をパーティションキーにして送り、2 つのアプリが同じストリームをそれぞれ読む",
+      "Amazon SQS の FIFO キューに、家電の ID をメッセージグループ ID にしてイベントを送り、2 つのアプリが同じキューから受け取る",
+      "イベントを Amazon S3 に 1 日分ずつまとめて保存し、翌朝に Amazon Athena で 2 つのアプリ向けの集計をそれぞれ実行する",
+      "AWS Glue の ETL ジョブを 1 時間ごとに実行してイベントを家電ごとに並べ替え、整えたデータを 2 つのアプリにそれぞれ渡す"
+    ],
+    "answer": 0,
+    "explanation": "決め手は「同じデータを 2 つのアプリが独立して読む」「ほぼリアルタイム」「家電ごとに届いた順」「後からやり直せるように残す」。Kinesis Data Streams はデータを保持期間のあいだ残し、複数のコンシューマー（読み手のアプリ）がそれぞれ全部を読める。同じパーティションキーのデータは同じシャードに届いた順に並ぶ。SQS の FIFO キューも順番は守るが、1 つのメッセージを 1 つの受け手が処理して削除するキューなので、2 つのアプリがそれぞれ全部を読んだり、処理済みのデータを読み直したりはできない。SQS は「1 つの仕事を 1 人が片付けるキュー」、Kinesis Data Streams は「何人でも読める記録の流れ」と区別する。",
+    "choiceNotes": [
+      "正しい。Kinesis Data Streams では、複数のアプリが同じデータをそれぞれ独立して読める。同じパーティションキー（家電の ID）のデータは同じシャードに届いた順に並び、保持期間のあいだ残るので、読み直して処理をやり直せる。",
+      "誤り。FIFO キューとメッセージグループ ID で家電ごとの順番は守れるが、SQS では 1 つのメッセージを 1 つの受け手が受け取り、処理を終えたら受け手が削除する。2 つのアプリが同じイベントをそれぞれ全部読むことも、処理済みのイベントを読み直してやり直すこともできない。",
+      "誤り。1 日ごとにまとめて処理するので、ほぼリアルタイムという条件に合わない。",
+      "誤り。1 時間ごとのバッチ処理では、ほぼリアルタイムに処理できない。Glue はデータを整える ETL の道具で、流れ続けるデータを複数のアプリに配る仕組みではない。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-025",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u21",
+    "domains": [
+      "SAA-3"
+    ],
+    "format": "single",
+    "stem": "ある法律事務所は、紙の契約書をスキャンした数十万件の PDF を Amazon S3 に保存している。担当者が「違約金」「解約」のようなキーワードで、契約書の本文を全文検索できるようにしたい。新しい契約書が S3 に置かれるたびに、自動で検索の対象に加えたい。検索の仕組みを自分のサーバーで構築したり、パッチを適用したりはしたくない。どの構成が最も適切か。",
+    "choices": [
+      "S3 のイベント通知で AWS Lambda 関数を起動し、Amazon Rekognition で画像の中の文字を見つけて、Amazon OpenSearch Service に登録する",
+      "S3 のイベント通知で AWS Lambda 関数を起動し、Amazon Textract で文書の文字を取り出して、Amazon OpenSearch Service に登録する",
+      "Amazon Textract で文字を取り出し、Amazon Comprehend でキーフレーズだけを抜き出して、Amazon Athena の SQL で調べる",
+      "Amazon Textract で取り出した文字を、Amazon EC2 に自分でインストールした OpenSearch のソフトウェアに登録して検索する"
+    ],
+    "answer": 1,
+    "explanation": "決め手は「スキャンした PDF」「本文の全文検索」「置かれるたびに自動で」「検索の仕組みを自分で構築しない」。まず Amazon Textract でスキャンした文書から文字を取り出し、それを Amazon OpenSearch Service に登録すれば、マネージドの検索エンジンでキーワードの全文検索ができる。S3 のイベント通知で Lambda 関数を起動すれば、新しい契約書が置かれるたびに自動で処理できる。書類の文字は Textract、写真の中の短い文字は Rekognition、全文検索は OpenSearch Service と、役割で選び分ける。",
+    "choiceNotes": [
+      "誤り。Rekognition の文字の検出は、写真に写った看板や番号のような短い文字向けで、契約書のページいっぱいの文章を読み取る道具ではない。書類の文字は Textract で取り出す。",
+      "正しい。Textract がスキャンした契約書から本文の文字を取り出し、OpenSearch Service がそれを全文検索できるように登録する。イベント通知と Lambda で、置かれるたびに自動で処理でき、どれもサーバーの管理はいらない。",
+      "誤り。キーフレーズは文章の要点の一部だけなので、本文の中にある言葉で探しても見つからないことがある。Athena は SQL で集計する道具で、キーワードの全文検索の仕組みではない。",
+      "誤り。検索はできるが、EC2 のサーバーと検索のソフトウェアの構築・パッチ適用・拡張を自分で行うことになり、条件に反する。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-026",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u21",
+    "domains": [
+      "SAA-3"
+    ],
+    "format": "single",
+    "stem": "ある SNS の運営会社は、利用者どうしのつながり（だれがだれをフォローしているか）のデータを Apache HBase に置き、アプリから 1 件ずつすぐに引けるようにしたい。同じデータを毎晩 Apache Spark で集計して、お勧めの相手を計算する。処理に合わせてメモリの多い EC2 のインスタンスの種類を選び、HBase と Spark の設定も自分たちで調整したい。サーバーの調達やソフトウェアのインストールは AWS に任せたい。どのサービスが最も適切か。",
+    "choices": [
+      "Amazon Athena",
+      "AWS Glue",
+      "Amazon EMR",
+      "Amazon Redshift"
+    ],
+    "answer": 2,
+    "explanation": "決め手は「HBase と Spark」「EC2 のインスタンスの種類を選ぶ」「ソフトウェアの設定を自分で調整する」。Amazon EMR は、Spark・HBase・Hive などのオープンソースのビッグデータのソフトウェアを、AWS が用意するクラスターで動かすサービスで、インスタンスの種類や台数、ソフトウェアの設定を選べる。AWS Glue の ETL ジョブも Spark で動くが、サーバーレスなので、選べるのはワーカーの種類と数ぐらいで、HBase のようなソフトウェアを動かす場所でもない。「インスタンスを選ぶ・HBase などを動かすなら EMR、手軽な ETL なら Glue」と覚える。",
+    "choiceNotes": [
+      "誤り。Athena はサーバーレスで S3 のデータに SQL を実行するサービスで、HBase を動かしたり、EC2 のインスタンスの種類を選んだりはできない。",
+      "誤り。Glue の ETL ジョブも Spark で動くが、ワーカーの種類と数を選ぶだけで、EC2 のインスタンスの種類やクラスターの細かな構成までは選べない。HBase のようなソフトウェアを動かす場所でもない。",
+      "正しい。Amazon EMR は Spark・HBase などのオープンソースのビッグデータのソフトウェアを動かすマネージドサービスで、インスタンスの種類や台数、ソフトウェアの設定を選べる。サーバーの調達やインストールは AWS が行う。",
+      "誤り。Redshift は SQL で集計するデータウェアハウスで、HBase を動かしたり、Spark の処理をそのまま動かしたりする場所ではない。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-027",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u21",
+    "domains": [
+      "SAA-3"
+    ],
+    "format": "multi",
+    "stem": "ある会社は、Amazon S3 のデータレイクにためた販売データを、データアナリストが SQL で分析し、その結果を営業部門がブラウザーのダッシュボードで見られるようにしたい。サーバーやクラスターは用意も管理もしたくない。どのサービスを組み合わせるべきか。（2つ選択）",
+    "choices": [
+      "常に起動しておく Amazon EMR のクラスター",
+      "Amazon Athena",
+      "Amazon Redshift のプロビジョニングされたクラスター",
+      "Amazon Quick Sight",
+      "Amazon EC2 にインストールした BI ソフトウェア"
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "explanation": "決め手は「S3 のデータレイクに SQL」「ブラウザーのダッシュボード」「サーバーやクラスターを用意・管理しない」。分析は Amazon Athena、見せるのは Amazon Quick Sight（旧称 Amazon QuickSight）という、どちらもサーバーレスの組み合わせが合う。同じ分析でも、常に動くクラスター（EMR・Redshift のプロビジョニングされたクラスター）は、管理の手間と待機中の費用がかかる。",
+    "choiceNotes": [
+      "誤り。常に起動しておく EMR のクラスターは、クラスターの管理が必要で、使わない時間にも料金がかかる。",
+      "正しい。Athena はサーバーレスで、S3 のデータレイクに直接 SQL を実行できる。",
+      "誤り。プロビジョニングされたクラスターは、ノードの種類と台数を選んで用意し、管理する必要がある。「用意も管理もしない」という条件に合わない。",
+      "正しい。Quick Sight はサーバーの管理がいらない BI のサービスで、Athena をデータソースにしたダッシュボードをブラウザーで共有できる。",
+      "誤り。EC2 の BI ソフトウェアは、サーバーとソフトウェアの管理が必要になり、条件に反する。"
+    ],
+    "difficulty": 2,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-028",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u21",
+    "domains": [
+      "SAA-2"
+    ],
+    "format": "single",
+    "stem": "ある自治体の防災アプリは、お知らせの文章を音声にして読み上げる。いまは 1 台の Amazon EC2 インスタンスで動く音声合成のソフトウェアを使っているが、このインスタンスが止まると読み上げもすべて止まる。運用の手間を増やさずに、読み上げの可用性を高めたい。どの方法が最も適切か。",
+    "choices": [
+      "アプリから Amazon Polly の API を呼んで音声を作るように変え、EC2 の音声合成のサーバーをやめる",
+      "別のアベイラビリティーゾーンにもう 1 台の EC2 インスタンスを立て、Application Load Balancer で振り分ける",
+      "音声合成のサーバーを Amazon Transcribe に置き換える",
+      "EC2 インスタンスのスナップショットを毎日取り、止まったら手で復元する"
+    ],
+    "answer": 0,
+    "explanation": "決め手は「1 台のサーバーが単一障害点」と「運用の手間を増やさない」。自分で動かしている機能を、同じ働きのマネージドサービス（ここでは Amazon Polly）に置き換えると、可用性と拡張を AWS に任せられる。SAA では、Polly や Comprehend のような AI サービスも「自前のサーバーをなくして止まりにくくする」選択肢として問われる。",
+    "choiceNotes": [
+      "正しい。Polly は AWS が運用するマネージドの音声合成のサービスで、自分でサーバーを持たずに API で音声を作れる。サーバーが 1 台しかないという単一障害点がなくなり、パッチ適用や台数の管理もいらない。",
+      "誤り。可用性は上がるが、2 台のサーバーとソフトウェアの更新・パッチ適用を自分で続けることになり、運用の手間が増える。",
+      "誤り。Transcribe は音声を文字にするサービスで、文章を音声にする向きとは逆。",
+      "誤り。手で復元するまで読み上げが止まるので、可用性は上がらない。毎日の作業も増える。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-029",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u21",
+    "domains": [
+      "SAA-2"
+    ],
+    "format": "single",
+    "stem": "ある EC サイトでは、商品レビューが届くたびに Amazon S3 に保存している。いまは 1 台の EC2 インスタンスで自作の感情分析のモデルを動かして夜に 1 回まとめて分析しているが、このモデルを保守できる担当者が退職する。レビューが届くたびに分析し、サーバーの保守をなくして、止まりにくい構成にしたい。どの構成が最も適切か。",
+    "choices": [
+      "Amazon SageMaker AI で感情分析のモデルを新しく学習させてエンドポイントに置き、夜に 1 回のバッチ処理から全部のレビューをまとめて呼び出す",
+      "S3 のイベント通知で AWS Lambda 関数を起動し、Amazon Comprehend で感情を判定して、結果を Amazon DynamoDB に保存する",
+      "S3 のイベント通知で AWS Lambda 関数を起動し、Amazon Textract でレビューの文字を取り出して、結果を Amazon RDS に保存する",
+      "EC2 インスタンスを 2 つの AZ にまたがる Auto Scaling グループに入れて最小 2 台にし、自作のモデルでレビューが届くたびに分析する"
+    ],
+    "answer": 1,
+    "explanation": "決め手は「モデルを保守できる人がいなくなる」「届くたびに分析」「サーバーの保守をなくす」。感情分析のような決まった仕事は、学習済みの Amazon Comprehend に任せられる。S3 のイベント通知 → Lambda → Comprehend → DynamoDB と、すべてマネージドサービスでつなぐと、単一障害点と保守の手間が同時になくなる。",
+    "choiceNotes": [
+      "誤り。モデルの学習や再学習、エンドポイントの管理が残り、保守する人がいなくなる問題が解決しない。夜に 1 回では「届くたびに」という条件にも合わない。",
+      "正しい。S3 のイベント通知と Lambda で、レビューが届くたびに処理できる。Comprehend は学習済みの感情分析を API で使えるので、モデルもサーバーも保守しなくてよい。",
+      "誤り。Textract はスキャンした文書や画像から文字や表を取り出すサービスで、感情は判定しない。レビューはもともと文字なので、Textract はいらない。",
+      "誤り。2 つの AZ で台数を増やすと止まりにくくなり、届くたびの分析もできるが、自作のモデルとサーバーの保守が残り、担当者がいなくなる問題が解決しない。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  },
+  {
+    "id": "q-u21-030",
+    "levels": [
+      "SAA"
+    ],
+    "unit": "u21",
+    "domains": [
+      "SAA-2"
+    ],
+    "format": "multi",
+    "stem": "あるテレビ局の番組サイトでは、視聴者が感想を投稿すると、Web サーバーのアプリがその場で Amazon Comprehend の API を呼んで感情を判定している。人気番組の放送中は投稿が急に数十倍に増え、Comprehend の呼び出しが上限を超えて拒否（スロットリング）され、判定されないまま失われる感想が出ている。投稿の受け付けは止めずに、急な増加を吸収し、失敗した判定は自動でやり直して、すべての感想を判定したい。どの組み合わせが最も適切か。（2つ選択）",
+    "choices": [
+      "Web サーバーのアプリは、投稿された感想を Amazon SQS の標準キューに送るだけにして、すぐに受け付けの応答を返す",
+      "Web サーバーを、より大きいインスタンスタイプの Amazon EC2 インスタンスに変えて、Comprehend を呼ぶ処理を速くする",
+      "キューをイベントソースにした AWS Lambda 関数で Comprehend を呼び、同時に動く数に上限を決める。失敗したらキューから再試行させる",
+      "感想を Amazon SNS のトピックに発行し、Comprehend をトピックのサブスクライバーにして感想を直接届ける",
+      "Auto Scaling で Web サーバーの台数を増やし、それぞれのサーバーからその場で Comprehend を呼び続ける"
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "explanation": "決め手は「急な増加を吸収する」「投稿の受け付けは止めない」「失敗したらやり直して取りこぼさない」。Web サーバーは感想を Amazon SQS のキューに入れるだけにすれば、投稿が急に増えてもキューにたまるだけで、受け付けは止まらない（疎結合）。キューの後ろの Lambda 関数が自分のペースで Comprehend を呼び、同時に動く数に上限を決めれば呼び出しの上限も超えにくい。失敗したメッセージは削除されずにキューに戻るので、あとで再試行される。Web サーバーを大きくしたり増やしたりしても、Comprehend の呼び出しの上限は変わらない。",
+    "choiceNotes": [
+      "正しい。感想を SQS のキューに入れるだけにすると、投稿が急に増えてもキューにためておけるので、受け付けは止まらず、感想も失われない。",
+      "誤り。サーバーを大きくしても、Comprehend の呼び出しの上限は変わらない。その場で呼ぶ作りのままなので、拒否された感想は失われる。",
+      "正しい。Lambda 関数がキューから感想を取り出して Comprehend を呼ぶ。同時に動く数に上限を決めれば呼び出しの上限を超えにくくなり、失敗したメッセージは削除されずにキューに戻って再試行される。",
+      "誤り。Comprehend は SNS のトピックのサブスクライバーにはできない。SNS は届いたメッセージをすぐに配る仕組みで、キューのようにためておいて、受け手のペースで処理させる働きはない。",
+      "誤り。サーバーを増やしてその場で呼ぶ数を増やすと、Comprehend の呼び出しの上限をさらに超えやすくなる。拒否された感想を再試行する仕組みもない。"
+    ],
+    "difficulty": 3,
+    "source": "original"
+  }
+]
