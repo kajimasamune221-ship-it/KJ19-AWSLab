@@ -55,7 +55,7 @@ kj19-awslab.kajims.com {
 | 形 | ビルド | エッジ Caddy の設定例 |
 | --- | --- | --- |
 | サブドメイン（**採用**：`kj19-awslab.kajims.com`） | そのまま（`BASE_PATH=/`） | 上の設定 |
-| サブパス（参考：`kajims.com/spi/`） | `BASE_PATH=/spi/`（Docker なら `--build-arg BASE_PATH=/spi/`） | `handle_path /spi/* { reverse_proxy kj19-awslab-web:80 }` と `redir /spi /spi/ 308` |
+| サブパス（参考：`kajims.com/aws/`） | `BASE_PATH=/aws/`（Docker なら `--build-arg BASE_PATH=/aws/`） | `handle_path /aws/* { reverse_proxy kj19-awslab-web:80 }` と `redir /aws /aws/ 308` |
 
 - サブパスのときは、エッジでプレフィックスを外してからコンテナへ渡す（コンテナ側は常に `/` 直下で配信する）
 - `BASE_PATH` を変えると、アセット・マニフェスト（`start_url`・`scope`）・Service Worker の範囲・画面のルーティングがすべてそのパスに合わせて出力される
@@ -74,12 +74,12 @@ npx vite preview                      # http://localhost:4173
 # (b) 本番と同じ Caddy の規則で配信（caddy コマンドが必要）
 npm run serve:caddy                   # http://localhost:8080
 
-# (b') kajims.com と同じ形（ルート直下とサブパス /spi/ の両方）で E2E テスト（caddy コマンドが必要）
+# (b') kajims.com と同じ形（ルート直下とサブパス /aws/ の両方）で E2E テスト（caddy コマンドが必要）
 npm run test:e2e:caddy
 
 # (c) 本番と同じコンテナで確認（Docker が必要）
 docker compose up --build             # http://localhost:8080
-BASE_PATH=/spi/ docker compose --profile subpath up --build   # http://localhost:8081/spi/（エッジ役つき）
+BASE_PATH=/aws/ docker compose --profile subpath up --build   # http://localhost:8081/aws/（エッジ役つき）
 
 # (d) VPS の構成（GitHub・エッジ Caddy・自動更新コンテナ）を docker で再現して、公開の流れを最初から最後まで確かめる
 npm run rehearse:vps

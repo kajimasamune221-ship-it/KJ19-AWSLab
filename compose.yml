@@ -1,7 +1,7 @@
 # ローカル確認用
 #   ルート直下:  docker compose up --build                                   → http://localhost:8080/
-#   サブパス:    BASE_PATH=/spi/ docker compose --profile subpath up --build  → http://localhost:8081/spi/
-#                （kajims.com のエッジ Caddy の代わりに edge が /spi を外して web へ渡す。web 単体の 8080 では表示できない）
+#   サブパス:    BASE_PATH=/aws/ docker compose --profile subpath up --build  → http://localhost:8081/aws/
+#                （kajims.com のエッジ Caddy の代わりに edge が /aws を外して web へ渡す。web 単体の 8080 では表示できない）
 services:
   web:
     build:

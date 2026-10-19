@@ -279,15 +279,20 @@ release_message_ok() {
     grep -qx 'Rehearsal-Footer: yes' <<<"$m"
 }
 release_json_ok() {
-  git -C "$BARE" show release:RELEASE.json | DEV_HEAD="$DEV_HEAD" node -e '
-    const r = JSON.parse(require("fs").readFileSync(0, "utf8"))
-    const ok = r.source_commit === process.env.DEV_HEAD && r.questions_total >= 2000 &&
-      Object.keys(r.questions_by_category).length >= 20 && /^v\d+/.test(r.node_version) && !!r.built_at
+  # 問題数は、公開したコミットの src/data/questions/*.json の合計と一致すること
+  git -C "$BARE" show release:RELEASE.json | DEV_HEAD="$DEV_HEAD" DEV="$DEV" node -e '
+    const fs = require("fs")
+    const r = JSON.parse(fs.readFileSync(0, "utf8"))
+    const root = `${process.env.DEV}/src/data/questions`
+    const files = fs.readdirSync(root).filter((f) => f.endsWith(".json"))
+    const total = files.reduce((s, f) => s + JSON.parse(fs.readFileSync(`${root}/${f}`, "utf8")).length, 0)
+    const ok = r.source_commit === process.env.DEV_HEAD && total > 0 && r.questions_total === total &&
+      Object.keys(r.questions_by_unit).length === files.length && /^v\d+/.test(r.node_version) && !!r.built_at
     process.exit(ok ? 0 : 1)'
 }
 assert "release ブランチは 1 コミットだけ（site/・Caddyfile・RELEASE.json・README.md）" release_shape_ok
 assert "リリースコミットの件名・元コミット・フッター" release_message_ok
-assert "RELEASE.json に元コミット・問題数（2,000問以上）・ビルド日時・Node の版がある" release_json_ok
+assert "RELEASE.json に元コミット・問題数（単元ごと・合計）・ビルド日時・Node の版がある" release_json_ok
 assert "release.sh は VPS と同じ検査を docker の $CADDY_IMG（VPS と同じ版の Caddy）で行う" \
   grep -q "リリースの検査: docker の $CADDY_IMG" "$WORK/logs/release-v1.log"
 mkdir -p "$WORK/trees/v1"
@@ -525,12 +530,12 @@ assert "v2 の assets（reh-v2-marker.js）は v3 の後も配信される" is_c
 # ---- 9. Caddyfile の変更は再読み込みされる ---------------------------------------------------------
 say "9. v4: Caddyfile の変更（ヘッダーを 1 つ足す）が反映される"
 derive_tree v3 v4
-sed -i 's/^\t\t-Server$/\t\tX-Kj17-Rehearsal "v4"\n\t\t-Server/' "$WORK/trees/v4/Caddyfile"
-grep -q 'X-Kj17-Rehearsal' "$WORK/trees/v4/Caddyfile" || abort "v4 の Caddyfile を作れる"
+sed -i 's/^\t\t-Server$/\t\tX-Kj19-Rehearsal "v4"\n\t\t-Server/' "$WORK/trees/v4/Caddyfile"
+grep -q 'X-Kj19-Rehearsal' "$WORK/trees/v4/Caddyfile" || abort "v4 の Caddyfile を作れる"
 V4="$(publish_tree "$WORK/trees/v4" v4)"
 wait_for 30 is_live "$V4" || true
 assert "v4 が公開される" is_live "$V4"
-has_v4_header() { [[ "$(http_header / X-Kj17-Rehearsal)" == v4 ]]; }
+has_v4_header() { [[ "$(http_header / X-Kj19-Rehearsal)" == v4 ]]; }
 wait_for 10 has_v4_header || true
 assert "v4 の Caddyfile が再読み込みされ、足したヘッダーがエッジ越しに見える" has_v4_header
 assert "再読み込みしたことがログに出る" logs_have 'Caddy に再読み込みさせました'

@@ -60,7 +60,7 @@ export default defineConfig({
         scope: base,
         display: 'standalone',
         background_color: '#f8fafc',
-        theme_color: '#0f766e',
+        theme_color: '#0c4a6e',
         // ホーム画面に追加したときのアイコン（Android は PNG の 192・512 が要る。maskable は円などに切り抜かれる端末向け）
         icons: [
           { src: `${base}icon-192.png`, sizes: '192x192', type: 'image/png', purpose: 'any' },

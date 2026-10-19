@@ -160,21 +160,19 @@ SOURCE_COMMIT="$head_sha" SOURCE_SUBJECT="$subject" BUILT_AT="$(date -u +%Y-%m-%
   node --input-type=module -e '
     import { readdirSync, readFileSync, writeFileSync } from "node:fs"
     const root = "src/data/questions"
-    const byCategory = {}
+    const byUnit = {}
     let total = 0
-    for (const field of readdirSync(root).sort()) {
-      for (const file of readdirSync(`${root}/${field}`).filter((f) => f.endsWith(".json")).sort()) {
-        const n = JSON.parse(readFileSync(`${root}/${field}/${file}`, "utf8")).length
-        byCategory[`${field}/${file.replace(/\.json$/, "")}`] = n
-        total += n
-      }
+    for (const file of readdirSync(root).filter((f) => f.endsWith(".json")).sort()) {
+      const n = JSON.parse(readFileSync(`${root}/${file}`, "utf8")).length
+      byUnit[file.replace(/\.json$/, "")] = n
+      total += n
     }
     const info = {
       source_commit: process.env.SOURCE_COMMIT,
       source_subject: process.env.SOURCE_SUBJECT,
       built_at: process.env.BUILT_AT,
       questions_total: total,
-      questions_by_category: byCategory,
+      questions_by_unit: byUnit,
       node_version: process.version,
     }
     writeFileSync(process.argv[1], JSON.stringify(info, null, 2) + "\n")

@@ -4,7 +4,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-# サブパス（例: kajims.com/spi/）で出すときは --build-arg BASE_PATH=/spi/
+# サブパス（例: kajims.com/aws/）で出すときは --build-arg BASE_PATH=/aws/
 ARG BASE_PATH=/
 ENV BASE_PATH=${BASE_PATH}
 # 問題データの検査と検算に通らないものはイメージにしない

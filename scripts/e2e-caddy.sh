@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 本番（kajims.com）と同じ配信の形をローカルで再現して E2E テストを流す。
 #   A) ルート直下:  deploy/Caddyfile で dist を配信
-#   B) サブパス:    BASE_PATH=/spi/ でビルドし、エッジ役（deploy/edge.local.Caddyfile）が /spi を外して A と同じ Caddy へ渡す
+#   B) サブパス:    BASE_PATH=/aws/ でビルドし、エッジ役（deploy/edge.local.Caddyfile）が /aws を外して A と同じ Caddy へ渡す
 # 必要なもの: caddy コマンド（CADDY=/path/to/caddy で指定可）、npm ci 済みの node_modules
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -20,11 +20,11 @@ PIDS+=($!)
 wait_http http://localhost:18080/
 E2E_BASE_URL=http://localhost:18080/ npx playwright test "$@"
 
-echo "== B) サブパス /spi/ =="
-BASE_PATH=/spi/ npx vite build --outDir "$TMP/spi" --emptyOutDir >/dev/null
-SITE_ROOT="$TMP/spi" PORT=18082 "$CADDY" run --config deploy/Caddyfile --adapter caddyfile >"$TMP/b-app.log" 2>&1 &
+echo "== B) サブパス /aws/ =="
+BASE_PATH=/aws/ npx vite build --outDir "$TMP/aws" --emptyOutDir >/dev/null
+SITE_ROOT="$TMP/aws" PORT=18082 "$CADDY" run --config deploy/Caddyfile --adapter caddyfile >"$TMP/b-app.log" 2>&1 &
 PIDS+=($!)
 EDGE_PORT=18081 APP_UPSTREAM=localhost:18082 "$CADDY" run --config deploy/edge.local.Caddyfile --adapter caddyfile >"$TMP/b-edge.log" 2>&1 &
 PIDS+=($!)
-wait_http http://localhost:18081/spi/
-E2E_BASE_URL=http://localhost:18081/spi/ npx playwright test "$@"
+wait_http http://localhost:18081/aws/
+E2E_BASE_URL=http://localhost:18081/aws/ npx playwright test "$@"
