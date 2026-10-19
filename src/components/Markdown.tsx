@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react'
 
 /**
  * 教材用の小さな Markdown 表示。対応するのは
- * **太字**・`コード`・段落（空行区切り）・箇条書き（"- "）・番号付き（"1. "）・表（| a | b |）・改行
+ * **太字**・`コード`・段落（空行区切り）・見出し（"## "〜"#### "。同じ段落の続きの行は本文）・箇条書き（"- "）・番号付き（"1. "）・表（| a | b |）・改行
  * のみ（外部ライブラリを使わず、オフラインで軽く動かすため）。
  */
 export default function Markdown({ md, className = '' }: { md: string; className?: string }) {
@@ -29,6 +29,22 @@ export default function Markdown({ md, className = '' }: { md: string; className
 
 function renderBlock(block: string): ReactNode {
   const lines = block.split('\n')
+  // 見出し（### 節の名前）。レッスンは見出しのすぐ下の行から本文を書くので、残りの行は段落として続ける
+  const h = lines[0].match(/^(#{2,4})\s+(.+?)\s*#*$/)
+  if (h) {
+    const level = h[1].length
+    const cls = { 2: 'mt-4 text-xl font-bold lg:text-2xl', 3: 'mt-3 text-lg font-bold lg:text-xl', 4: 'mt-2 text-base font-bold lg:text-lg' }[level as 2 | 3 | 4]
+    const rest = lines.slice(1).join('\n').trim()
+    const heading = level === 2 ? <h2 className={cls}>{inline(h[2])}</h2> : level === 3 ? <h3 className={cls}>{inline(h[2])}</h3> : <h4 className={cls}>{inline(h[2])}</h4>
+    return rest ? (
+      <>
+        {heading}
+        {renderBlock(rest)}
+      </>
+    ) : (
+      heading
+    )
+  }
   if (lines.every((l) => /^\s*[-・]\s+/.test(l))) {
     return (
       <ul className="list-disc space-y-1 pl-6">
