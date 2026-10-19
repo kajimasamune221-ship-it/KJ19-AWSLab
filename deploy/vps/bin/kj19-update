@@ -1,0 +1,221 @@
+#!/bin/sh
+# kj19-update: release ブランチを確かめ、新しいリリースがあれば取り込んで公開を切り替える。
+#   kj19-update            いますぐ確かめる（結果を表示する）
+#   kj19-update --quiet    変化が無いときは何も表示しない（自動更新ループが使う）
+#   kj19-update --retry    検査に通らなかったリリースも、もう一度試す
+#   kj19-update --check    release ブランチが見えるかだけ確かめる（何も変えない）
+#   kj19-update --check --deep  さらに /tmp へ clone して検査まで試す（公開には何も触れない。setup.sh が使う）
+#
+# 取り込みの流れ: git ls-remote → 浅い clone（/live/releases/.incoming-*）→ .git を消す → 検査
+# （kj19-check-release: 必須ファイル・通常ファイルだけ・Caddyfile の決まり・caddy validate）→ 1 つ前の assets を引き継ぐ →
+# releases/<sha> へ rename → current のシンボリックリンクを不可分に置き換え → Caddyfile が変わったときだけ
+# caddy reload（失敗したら元に戻す）→ 古いリリースを片付ける。リポジトリのコードは何も実行しない。
+set -u
+. /usr/local/bin/kj19-lib.sh
+
+QUIET=0
+RETRY=0
+CHECK=0
+DEEP=0
+for a in "$@"; do
+	case "$a" in
+	--quiet) QUIET=1 ;;
+	--retry) RETRY=1 ;;
+	--check) CHECK=1 ;;
+	--deep) DEEP=1 ;;
+	-h | --help)
+		sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
+		exit 0
+		;;
+	*)
+		echo "kj19-update: 知らないオプションです: $a" >&2
+		exit 2
+		;;
+	esac
+done
+
+say() { [ "$QUIET" = 1 ] || log "$@"; }
+# 同じ知らせを確認のたびに繰り返さない（--quiet のときは、状態が変わったときに 1 回だけ出す）
+say_once() {
+	_key="$1"
+	shift
+	if [ "$QUIET" = 0 ] || [ "$(state_read notified)" != "$_key" ]; then
+		log "$@"
+		state_write notified "$_key"
+	fi
+}
+
+ERRF="$(mktemp)"
+INCOMING=""
+cleanup() {
+	if [ -n "$INCOMING" ]; then rm -rf "$INCOMING"; fi
+	rm -f "$ERRF"
+	lock_release
+}
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# git の決まり文句（Could not read from remote repository など）を除いた、原因の行だけを 1 行にする
+errtail() {
+	grep -v -e '^fatal: Could not read from remote repository' -e '^Please make sure you have the correct access rights' \
+		-e '^and the repository exists' -e '^[[:space:]]*$' "$ERRF" | tail -n 3 | tr '\n' ' ' | sed 's/  */ /g' | cut -c1-300
+}
+
+remote_sha() {
+	_out="$(timeout 60 git ls-remote --exit-code "$REPO_URL" "refs/heads/$BRANCH" 2>"$ERRF")" || return 1
+	_s="$(printf '%s\n' "$_out" | awk 'NR == 1 { print $1 }')"
+	is_sha "$_s" || return 1
+	printf '%s' "$_s"
+}
+
+reject() {
+	state_write rejected "$1"
+	if [ -n "$(current_sha)" ]; then
+		record_error "リリース $(short "$1") を受け付けませんでした（公開中のリリースはそのまま）: $2"
+	else
+		record_error "リリース $(short "$1") を受け付けませんでした（まだ何も公開していません）: $2"
+	fi
+}
+
+# ---- --check: 見えるかだけ ----------------------------------------------------------------
+if [ "$CHECK" = 1 ]; then
+	case "$REPO_URL" in
+	*@* | ssh://*)
+		if [ ! -r "$DEPLOY_KEY" ]; then
+			echo "NG デプロイキー（$DEPLOY_KEY）が読めません"
+			exit 1
+		fi
+		;;
+	esac
+	if ! s="$(remote_sha)"; then
+		echo "NG $(errtail)"
+		exit 1
+	fi
+	if [ "$DEEP" = 1 ]; then
+		# 本番の取り込みと同じ clone と検査を、/tmp の一時ディレクトリで試す（/live には触れない）
+		INCOMING="$(mktemp -d /tmp/kj19-check.XXXXXX)" || exit 1
+		if ! timeout 300 git clone --quiet --depth 1 --single-branch --branch "$BRANCH" --no-tags "$REPO_URL" "$INCOMING/tree" 2>"$ERRF"; then
+			echo "NG 取り込み（git clone）に失敗しました: $(errtail)"
+			exit 1
+		fi
+		s="$(git -C "$INCOMING/tree" rev-parse HEAD 2>/dev/null || true)"
+		rm -rf "$INCOMING/tree/.git"
+		if ! reason="$(kj19-check-release "$INCOMING/tree")"; then
+			echo "NG 検査に通りません（$(short "$s")）: $reason"
+			exit 1
+		fi
+	fi
+	echo "OK $s"
+	exit 0
+fi
+
+# ---- 確認 --------------------------------------------------------------------------------
+mkdir -p "$RELEASES" "$STATE" || exit 1
+if ! lock_acquire; then
+	say "別の更新処理が実行中なので、今回は見送ります"
+	exit 75
+fi
+state_write last_check "$(now_epoch) $(now_human)" # 心拍（kj19-health が見る）
+
+if ! remote="$(remote_sha)"; then
+	record_error "release ブランチを確認できません（$REPO_URL の $BRANCH）: $(errtail)"
+	exit 1
+fi
+cur="$(current_sha)"
+
+if [ "$remote" = "$cur" ]; then
+	# 公開中なのに state/applied の最後に無い（前回、ディスクがいっぱいで書けなかったなど）ときは書き直す
+	if [ "$(tail -n 1 "$STATE/applied" 2>/dev/null)" != "$cur" ] && list_append applied "$cur"; then
+		log "state/applied に公開中のリリース $(short "$cur") を書き直しました"
+	fi
+	record_ok "$cur"
+	say "最新です（公開中: $(short "$cur")）"
+	exit 0
+fi
+if list_has skip "$remote"; then
+	record_ok "$cur"
+	say_once "skip $remote" "$(short "$remote") は適用しないリリース（kj19-rollback で戻した、または Caddy が読み込めなかった）なので見送ります（公開中: $(short "${cur:-なし}")。解除: $(host_cmd kj19-rollback --clear)）"
+	exit 0
+fi
+if [ "$RETRY" = 0 ] && [ "$(state_read rejected)" = "$remote" ]; then
+	say_once "rejected $remote" "$(short "$remote") は検査に通らなかったので適用しません（次のリリースを待ちます。再挑戦: $(host_cmd kj19-update --retry)）"
+	exit 1
+fi
+
+# ---- 取り込み ------------------------------------------------------------------------------
+log "新しいリリース $(short "$remote") を取り込みます（公開中: $(short "${cur:-なし}")）"
+for d in "$RELEASES"/.incoming-*; do
+	if [ -e "$d" ]; then rm -rf "$d"; fi # 前回の途中で止まった残骸（ロックを持っているので消してよい）
+done
+INCOMING="$RELEASES/.incoming-$$"
+if ! timeout 300 git clone --quiet --depth 1 --single-branch --branch "$BRANCH" --no-tags "$REPO_URL" "$INCOMING" 2>"$ERRF"; then
+	record_error "取り込み（git clone）に失敗しました: $(errtail)"
+	exit 1
+fi
+sha="$(git -C "$INCOMING" rev-parse HEAD 2>/dev/null || true)"
+if ! is_sha "$sha"; then
+	record_error "取り込んだリリースのコミットを読めません"
+	exit 1
+fi
+if [ "$sha" != "$remote" ]; then
+	log "確認のあとで release が更新されていたので、$(short "$sha") を取り込みます"
+	if [ "$sha" = "$cur" ] || list_has skip "$sha"; then
+		record_ok "$cur"
+		exit 0
+	fi
+fi
+rm -rf "$INCOMING/.git" "$INCOMING/.kj19"
+
+if ! reason="$(kj19-check-release "$INCOMING")"; then
+	reject "$sha" "$reason"
+	exit 1
+fi
+
+mkdir -p "$INCOMING/.kj19"
+(cd "$INCOMING/site/assets" 2>/dev/null && find . -type f | sed 's|^\./||' | sort) >"$INCOMING/.kj19/native-assets"
+carried=0
+if [ -n "$cur" ]; then
+	carried="$(carry_assets "$RELEASES/$cur" "$INCOMING")"
+fi
+
+if [ -e "$RELEASES/$sha" ]; then
+	rm -rf "$RELEASES/$sha" # 以前に取り込んで外したもの（ロールバックの解除など）。取り込み直した方を使う
+fi
+if ! mv "$INCOMING" "$RELEASES/$sha"; then
+	record_error "取り込んだリリースを配置できません"
+	exit 1
+fi
+INCOMING=""
+
+# ---- 切り替え --------------------------------------------------------------------------------
+if ! switch_current "$sha"; then
+	record_error "公開の切り替えに失敗しました"
+	exit 1
+fi
+if [ -n "$cur" ] && ! cmp -s "$RELEASES/$cur/Caddyfile" "$RELEASES/$sha/Caddyfile" && caddy_running; then
+	if caddy_reload >"$ERRF" 2>&1; then
+		log "Caddyfile が変わったので、Caddy に再読み込みさせました"
+	else
+		why="$(grep -i error "$ERRF" | tail -n 1 | cut -c1-300)"
+		switch_current "$cur"
+		caddy_reload --force >/dev/null 2>&1 || true
+		if ! list_append skip "$sha"; then
+			why="$why（ただし state/skip を書き込めないので、次の確認でまた取り込もうとします。ディスクの空きを確認）"
+		fi
+		record_error "新しい Caddyfile を Caddy が読み込めなかったので $(short "$cur") に戻しました。$(short "$sha") は適用しません: $why"
+		exit 1
+	fi
+fi
+if ! list_append applied "$sha"; then
+	# 公開は切り替わった。applied が古いまま片付けると戻り先を消しかねないので、片付けは見送る
+	record_error "公開を $(short "$sha") に切り替えましたが、state/applied を書き込めません（ディスクの空きを確認）。古いリリースの片付けは見送ります"
+	exit 1
+fi
+rm -f "$STATE/rejected" # 前に受け付けなかったリリースの印（kj19-status に古いまま出さない）
+record_ok "$sha"
+history_add "公開 $sha（前: ${cur:-なし}・引き継いだ assets $carried 件）$(release_summary "$RELEASES/$sha")"
+log "公開を $(short "$sha") に切り替えました（前: $(short "${cur:-なし}")・引き継いだ assets $carried 件・$(release_summary "$RELEASES/$sha")）"
+prune_releases
+exit 0

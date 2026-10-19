@@ -1,0 +1,16 @@
+# 手動配信（予備）。本番はふつう deploy/vps/ の自動更新コンテナを使う（docs/deploy.md の「5.8 手動配信」）
+#   docker compose -p kj19-awslab -f compose.yml -f compose.prod.yml up -d --build
+# ポートはホストに公開せず、エッジ Caddy と同じ edge ネットワークにだけつなぐ。
+# エッジ側は kj19-awslab.kajims.com { reverse_proxy kj19-awslab-web:80 }。BASE_PATH は指定しない（/ 直下）。
+services:
+  # 本番ではエッジ Caddy が別プロジェクトにあるので、ローカル確認用の edge は使わない（profiles: subpath のまま起動しない）
+  web:
+    ports: !reset []
+    mem_limit: 128m
+    networks:
+      edge:
+        aliases:
+          - kj19-awslab-web
+networks:
+  edge:
+    external: true

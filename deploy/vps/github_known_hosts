@@ -1,0 +1,5 @@
+# GitHub の SSH ホスト鍵（ed25519）。自動更新コンテナは、この 1 本だけを信用して github.com に接続する。
+# 指紋: SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU
+# 出典: https://docs.github.com/ja/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints
+# GitHub が鍵を替えたときは、上のページで新しい指紋を確かめてから書き換え、setup.sh を再実行する。
+github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl

@@ -1,0 +1,58 @@
+# KJ19-AWSLab の静的配信（コンテナ内 Caddy）。
+#
+# 本番（kajims.com）では、80/443 を持つエッジ Caddy が TLS を終端し、ここへ reverse_proxy する。
+# このコンテナはホストにポートを公開せず、edge ネットワークの中からだけ到達できる。
+# ローカル確認では SITE_ROOT=dist PORT=8080 で起動すれば、ビルド成果物を本番と同じ規則で配信できる。
+{
+	# 管理 API は既定で無効（ローカル確認・ルートの Dockerfile・compose.prod.yml の手動配信ではこのまま off）。
+	# VPS の自動更新コンテナ（deploy/vps/）だけが CADDY_ADMIN=localhost:2019 を渡し、新しいリリースの
+	# Caddyfile を自分で再読み込みする。localhost はコンテナ自身のネットワーク名前空間の中だけで、
+	# edge ネットワーク（エッジ Caddy や他のアプリ）からは届かない。
+	admin {$CADDY_ADMIN:off}
+	servers {
+		# エッジ Caddy が付けた X-Forwarded-For を信頼する（内部ネットワーク限定なので安全）
+		trusted_proxies static private_ranges
+	}
+}
+
+:{$PORT:80} {
+	root * {$SITE_ROOT:/srv}
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+		# 外部への通信を一切しないアプリなので、すべて 'self' に閉じる。
+		# style-src の 'unsafe-inline' は React の style 属性（進捗バーの幅など）のため。
+		# img-src の blob: / data: は将来の画像埋め込みと学習記録の書き出し用。
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+		-Server
+	}
+
+	# ハッシュ付きの成果物は1年キャッシュ。ただし SPA フォールバックはさせない:
+	# 消えた旧ハッシュに index.html を immutable で返すと、端末が JS の URL に HTML を
+	# 1年キャッシュしてしまう。実在するファイルだけ長期キャッシュし、無ければ素の404。
+	handle /assets/* {
+		@hit file
+		header @hit Cache-Control "public, max-age=31536000, immutable"
+		@miss not file
+		header @miss Cache-Control "no-store"
+		file_server
+	}
+
+	# Service Worker とマニフェストは毎回再検証する（更新がすぐ端末に届くように）
+	@revalidate path /sw.js /workbox-*.js /registerSW.js /manifest.webmanifest
+	handle @revalidate {
+		header Cache-Control "no-cache"
+		file_server
+	}
+
+	# それ以外（index.html・アイコン・画面の URL）。画面の URL は index.html に落とす（SPA）
+	handle {
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -1,0 +1,65 @@
+#!/bin/sh
+# kj19-status: 自動更新の状態を表示する（公開中のリリース・最後の確認・エラー・ロールバック・保存しているリリース）。
+set -u
+. /usr/local/bin/kj19-lib.sh
+
+ago() {
+	_e="${1%% *}"
+	case "$_e" in '' | *[!0-9]*) return 0 ;; esac
+	printf '（%s 秒前）' "$(($(now_epoch) - _e))"
+}
+when() { printf '%s' "$1" | cut -d' ' -f2-4; }
+
+cur="$(current_sha)"
+prev="$(previous_sha)"
+echo "== KJ19-AWSLab 自動更新の状態 =="
+if [ -n "$cur" ]; then
+	echo "公開中:       $cur"
+	echo "              $(release_summary "$RELEASES/$cur")"
+else
+	echo "公開中:       なし（まだ最初のリリースを取り込めていません）"
+fi
+echo "取得元:       $REPO_URL の $BRANCH ブランチ（${INTERVAL} 秒ごとに確認・${KEEP} 件まで保存）"
+
+c="$(state_read last_check)"
+o="$(state_read last_ok)"
+e="$(state_read last_error)"
+stamp() { if [ -n "$1" ]; then printf '%s%s' "$(when "$1")" "$(ago "$1")"; else printf 'まだ'; fi; }
+echo "最後の確認:   $(stamp "$c")"
+echo "最後の成功:   $(stamp "$o")"
+if [ -n "$e" ]; then
+	e_epoch="${e%% *}"
+	o_epoch="${o%% *}"
+	note=""
+	if [ -n "$o_epoch" ] && [ "$o_epoch" -ge "$e_epoch" ] 2>/dev/null; then note="（その後は正常）"; fi
+	echo "直近のエラー: $(when "$e")$(ago "$e")$note"
+	echo "              $(printf '%s' "$e" | cut -d' ' -f5-)"
+else
+	echo "直近のエラー: なし"
+fi
+if [ -s "$STATE/skip" ]; then
+	echo "適用しない:   $(tr '\n' ' ' <"$STATE/skip")"
+	echo "              （ロールバック中＝kj19-rollback で戻した、または Caddy が読み込めなかったリリース。解除: $(host_cmd kj19-rollback --clear)）"
+else
+	echo "適用しない:   なし"
+fi
+r="$(state_read rejected)"
+echo "受け付けなかったリリース: ${r:-なし}"
+echo "保存しているリリース:"
+for d in "$RELEASES"/*; do
+	[ -d "$d" ] || continue
+	s="${d##*/}"
+	mark="  "
+	label=""
+	if [ "$s" = "$cur" ]; then
+		mark="* "
+		label="（公開中）"
+	elif [ "$s" = "$prev" ]; then
+		label="（1 つ前・kj19-rollback の戻り先）"
+	fi
+	echo "  $mark$(short "$s") $(release_summary "$d")$label"
+done
+if [ -s "$STATE/history" ]; then
+	echo "最近の記録:"
+	tail -n 8 "$STATE/history" | sed 's/^/  /'
+fi

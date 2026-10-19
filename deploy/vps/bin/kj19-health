@@ -1,0 +1,19 @@
+#!/bin/sh
+# kj19-health: docker の healthcheck。配信できていて、自動更新ループが止まっていなければ healthy。
+#   - http://127.0.0.1/ が 200 を返す
+#   - 最後の確認（state/last_check の更新時刻）が 3×INTERVAL+120 秒より古くない
+set -u
+. /usr/local/bin/kj19-lib.sh
+
+if ! wget -q -T 5 -O /dev/null http://127.0.0.1/; then
+	echo "配信が応答しません（http://127.0.0.1/）"
+	exit 1
+fi
+hb="$(stat -c %Y "$STATE/last_check" 2>/dev/null || echo 0)"
+age="$(($(now_epoch) - hb))"
+max="$((3 * INTERVAL + 120))"
+if [ "$age" -gt "$max" ]; then
+	echo "自動更新ループが止まっています（最後の確認は ${age} 秒前。上限 ${max} 秒）"
+	exit 1
+fi
+echo "OK（公開中: $(short "$(current_sha)")・最後の確認は ${age} 秒前）"

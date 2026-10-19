@@ -1,0 +1,70 @@
+# KJ19-AWSLab 本番（VPS）: release ブランチを自動で取り込んで配信するコンテナ。docs/deploy.md の「5. 本番に出す」。
+#   初回・設定を変えたとき:  ./deploy/vps/setup.sh（.env を書いて、これを up -d --build する）
+#   状態:                    docker exec kj19-awslab-web kj19-status
+#   ログ:                    docker logs -f kj19-awslab-web
+#
+# プロジェクト名はリポジトリ直下の手動配信（compose.yml + compose.prod.yml）と同じ kj19-awslab。
+# どちらで up しても同じ web サービスのコンテナが置き換わるだけで、2 つ同時には動かない。
+# ホストにはポートを公開しない。エッジ Caddy と同じ edge ネットワークに kj19-awslab-web という名前でつなぐだけ。
+#
+# BASE_IMAGE・KJ19_IMAGE・KJ19_CONTAINER・HEALTH_INTERVAL はローカルのリハーサル（scripts/rehearse-vps.sh）用。
+name: kj19-awslab
+services:
+  web:
+    build:
+      context: .
+      args:
+        BASE_IMAGE: ${BASE_IMAGE:-caddy:2.10-alpine}
+    image: ${KJ19_IMAGE:-kj19-awslab-auto-update}
+    container_name: ${KJ19_CONTAINER:-kj19-awslab-web}
+    init: true
+    restart: unless-stopped
+    mem_limit: 192m
+    pids_limit: 128
+    environment:
+      REPO_URL: ${REPO_URL:-git@github.com:kajimasamune221-ship-it/KJ19-AWSLab.git}
+      BRANCH: ${BRANCH:-release}
+      INTERVAL: ${INTERVAL:-300}
+      KEEP: ${KEEP:-3}
+      # 案内に出すコマンド（docker exec <この名前> ...）用。container_name と同じ値
+      KJ19_CONTAINER: ${KJ19_CONTAINER:-kj19-awslab-web}
+    volumes:
+      # 公開中・保存中のリリースと状態（コンテナを作り直しても残る。再起動してすぐ配信を再開できる）
+      - live:/live
+      # 読み取り専用デプロイキー（このリポジトリだけ・書き込み不可）の秘密鍵
+      - ${DEPLOY_KEY_PATH:?DEPLOY_KEY_PATH を deploy/vps/.env に書いてください（./deploy/vps/setup.sh が書きます）}:/run/secrets/deploy_key:ro
+    networks:
+      edge:
+        aliases:
+          - kj19-awslab-web
+    healthcheck:
+      test: ["CMD", "kj19-health"]
+      interval: ${HEALTH_INTERVAL:-30s}
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    # 被害を広げないための制限: ルートファイルシステムは読み取り専用（書けるのは /live と tmpfs だけ）、
+    # 権限は 80 番で待ち受ける分と、ホストの利用者が持つデプロイキーを読む分だけ、特権の昇格は禁止
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /config
+      - /data
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+      - DAC_OVERRIDE
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "5"
+volumes:
+  live:
+networks:
+  edge:
+    name: ${EDGE_NETWORK:-edge}
+    external: true

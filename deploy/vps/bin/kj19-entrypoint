@@ -1,0 +1,110 @@
+#!/bin/sh
+# kj19-entrypoint: 自動更新コンテナの起動処理（docker の ENTRYPOINT）。
+#   1. まだ公開データが無ければ（初回）、取り込めるまで kj19-update を繰り返す（30 秒おき）
+#   2. 自動更新ループ（5 秒後に 1 回、その後 INTERVAL 秒ごと）を裏で動かす。失敗してもループは止めない
+#   3. Caddy を子プロセスとして動かして見張る（/live/current/Caddyfile。公開データは /live の名前付きボリュームに
+#      あるので、再起動しても GitHub に届かなくてもすぐ配信を再開できる）。
+#      公開中のリリースの Caddyfile で Caddy が起動できない（validate は通るが待ち受けられないなど）ときは、
+#      そのリリースを適用しない印を付けて 1 つ前に戻す。戻せるものが無ければ（初回など）、自動更新ループが次の
+#      リリースを取り込むのを待つ。Caddy がしばらく動いてから止まったときは、同じ設定で起動し直す
+set -u
+. /usr/local/bin/kj19-lib.sh
+export INTERVAL KEEP
+
+mkdir -p "$RELEASES" "$STATE"
+# 前のコンテナが残したロックを外す（このコンテナではまだ誰も更新していない）
+rm -rf "$LOCK_DIR"
+
+STOPPING=0
+CADDY_PID=""
+on_stop() {
+	STOPPING=1
+	if [ -n "$CADDY_PID" ]; then kill -TERM "$CADDY_PID" 2>/dev/null; fi
+}
+trap on_stop TERM INT
+# 待っている間も docker stop にすぐ応じられるように、sleep は裏で動かして wait する
+nap() {
+	sleep "$1" &
+	wait "$!"
+}
+RETRY_WAIT=30
+if [ "$INTERVAL" -lt "$RETRY_WAIT" ]; then RETRY_WAIT="$INTERVAL"; fi
+QUICK_FAIL_SECS=10 # 起動からこの秒数以内に「起動失敗」（終了コード 1）で止まったら、設定のせいとみなす
+
+log "KJ19-AWSLab 自動更新コンテナを起動します（取得元: $REPO_URL の $BRANCH ブランチ・${INTERVAL} 秒ごとに確認・リリースを ${KEEP} 件まで保存）"
+if [ ! -f "$CURRENT/Caddyfile" ]; then
+	log "まだ公開データがありません。最初のリリースを取り込みます"
+	until [ "$STOPPING" = 1 ] || { kj19-update && [ -f "$CURRENT/Caddyfile" ]; }; do
+		case "$(state_read last_error_msg)" in
+		"release ブランチを確認できません"* | "取り込み（git clone）"*) hint="デプロイキーの登録・GitHub への接続・release ブランチがあるかを確認" ;;
+		*) hint="理由は上の行。$(host_cmd kj19-status) でも確認できる" ;;
+		esac
+		log "最初のリリースを公開できませんでした。${RETRY_WAIT} 秒後にやり直します（${hint}。docs/deploy.md の「困ったとき」）"
+		nap "$RETRY_WAIT"
+	done
+	if [ "$STOPPING" = 1 ]; then exit 0; fi
+fi
+
+(
+	sleep 5
+	kj19-update --quiet
+	while :; do
+		sleep "$INTERVAL"
+		kj19-update --quiet
+	done
+) </dev/null &
+
+# 公開中のリリース（$1）の Caddyfile で Caddy が起動できなかった: 適用しない印を付けて 1 つ前に戻す
+start_failed() {
+	_bad="$1"
+	until lock_acquire; do nap 1; done
+	if [ "$(current_sha)" != "$_bad" ]; then
+		lock_release # 待っている間に自動更新が別のリリースへ切り替えた。そちらで起動し直す
+		return 0
+	fi
+	if [ -z "$_bad" ]; then
+		rm -f "$CURRENT"
+		record_error "公開中のリリースを読めないので、外しました。次のリリースを待ちます"
+		lock_release
+		return 0
+	fi
+	list_append skip "$_bad" || log "state/skip を書き込めません（ディスクの空きを確認）"
+	list_remove applied "$_bad" || log "state/applied を書き込めません（ディスクの空きを確認）"
+	_to="$(previous_sha)"
+	if [ -n "$_to" ] && switch_current "$_to"; then
+		history_add "起動できないので戻した $_bad → $_to"
+		record_error "Caddy が $(short "$_bad") の Caddyfile で起動できなかったので $(short "$_to") に戻しました。$(short "$_bad") は適用しません（解除: $(host_cmd kj19-rollback --clear)）"
+	else
+		rm -f "$CURRENT"
+		history_add "起動できないので外した $_bad"
+		record_error "Caddy が $(short "$_bad") の Caddyfile で起動できませんでした。戻せる前のリリースが無いので配信を止め、$(short "$_bad") は適用せずに次のリリースを待ちます"
+	fi
+	lock_release
+}
+
+while :; do
+	if [ ! -f "$CURRENT/Caddyfile" ]; then
+		log "配信できるリリースがありません。次のリリースを待ちます（自動更新ループが ${INTERVAL} 秒ごとに確認）"
+		until [ "$STOPPING" = 1 ] || [ -f "$CURRENT/Caddyfile" ]; do nap 2; done
+	fi
+	if [ "$STOPPING" = 1 ]; then exit 0; fi
+	sha="$(current_sha)"
+	started="$(now_epoch)"
+	log "配信を始めます（公開中: $(short "${sha:-不明}")）"
+	caddy run --config "$CURRENT/Caddyfile" --adapter caddyfile &
+	CADDY_PID="$!"
+	wait "$CADDY_PID"
+	rc="$?"
+	if [ "$STOPPING" = 1 ]; then
+		wait "$CADDY_PID" # 止めるように言われた。Caddy が片付け終わるのを待って終わる
+		exit 0
+	fi
+	CADDY_PID=""
+	if [ "$rc" = 1 ] && [ "$(($(now_epoch) - started))" -lt "$QUICK_FAIL_SECS" ]; then
+		log "Caddy が起動できませんでした（公開中: $(short "${sha:-不明}")）"
+		start_failed "$sha"
+	else
+		log "Caddy が止まりました（終了コード $rc）。5 秒後に起動し直します"
+		nap 5
+	fi
+done

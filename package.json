@@ -1,0 +1,41 @@
+{
+  "name": "kj19-awslab",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build && tsx scripts/check-precache.ts",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "validate": "vitest run tests/validate.test.ts",
+    "check": "npm run test && npm run build",
+    "serve:caddy": "SITE_ROOT=dist PORT=8080 caddy run --config deploy/Caddyfile --adapter caddyfile",
+    "test:e2e": "playwright test",
+    "test:e2e:caddy": "bash scripts/e2e-caddy.sh",
+    "release": "bash scripts/release.sh",
+    "rehearse:vps": "bash scripts/rehearse-vps.sh"
+  },
+  "dependencies": {
+    "framer-motion": "^11.18.2",
+    "lucide-react": "^1.57.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^22.20.5",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.1.2",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9",
+    "vite": "^8.3.4",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.0.4",
+    "workbox-window": "^7.4.1"
+  }
+}

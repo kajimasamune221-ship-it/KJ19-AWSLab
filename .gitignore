@@ -1,0 +1,16 @@
+node_modules
+dist
+dev-dist
+*.tsbuildinfo
+.DS_Store
+.vercel
+# Playwright（E2E）の出力
+test-results
+playwright-report
+blob-report
+playwright/.cache
+
+
+# VPS の自動更新コンテナの設定（deploy/vps/setup.sh が書く）
+deploy/vps/.env
+deploy/vps/backups/

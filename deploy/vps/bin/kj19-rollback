@@ -1,0 +1,90 @@
+#!/bin/sh
+# kj19-rollback: 1 つ前に公開していたリリースへ戻す。戻したリリースは、release ブランチがそれのままでも
+# 自動更新で再び適用しない（それより新しいリリースが来れば、そちらは普通に適用する）。
+#   kj19-rollback           1 つ前へ戻す（もう一度実行すると、さらに前へ）
+#   kj19-rollback --clear   「適用しない」を解除する（次の確認で release ブランチの最新を適用する）
+set -u
+. /usr/local/bin/kj19-lib.sh
+
+CLEAR=0
+for a in "$@"; do
+	case "$a" in
+	--clear) CLEAR=1 ;;
+	-h | --help)
+		sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'
+		exit 0
+		;;
+	*)
+		echo "kj19-rollback: 知らないオプションです: $a" >&2
+		exit 2
+		;;
+	esac
+done
+
+ERRF="$(mktemp)"
+trap 'rm -f "$ERRF"; lock_release' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+mkdir -p "$STATE"
+if ! lock_acquire; then
+	echo "更新処理が実行中です。少し待ってからもう一度実行してください" >&2
+	exit 75
+fi
+
+if [ "$CLEAR" = 1 ]; then
+	if [ -s "$STATE/skip" ]; then
+		rm -f "$STATE/skip" "$STATE/notified"
+		history_add "ロールバックを解除"
+		log "ロールバックを解除しました。次の確認（${INTERVAL} 秒以内。すぐなら $(host_cmd kj19-update)）で release ブランチの最新を適用します"
+	else
+		log "解除するロールバックはありません"
+	fi
+	exit 0
+fi
+
+cur="$(current_sha)"
+prev="$(previous_sha)"
+if [ -z "$cur" ]; then
+	echo "公開中のリリースがありません" >&2
+	exit 1
+fi
+if [ -z "$prev" ]; then
+	echo "戻せる前のリリースがありません（保存しているリリースは $(host_cmd kj19-status) で確認）" >&2
+	exit 1
+fi
+
+# 先に「適用しない」を書く。書けない（ディスクがいっぱいなど）まま戻すと、自動更新がすぐ同じリリースを
+# 再び適用してしまうので、そのときは何も変えずにやめる
+if ! list_append skip "$cur"; then
+	echo "状態（$STATE/skip）を書き込めないので、ロールバックをやめました（公開中は $(short "$cur") のまま）。ディスクの空きを確認してください（df -h）" >&2
+	exit 1
+fi
+# 新しい方を開いていたタブが古いハッシュのファイルを読みに来ても 404 にならないよう、戻す先へ引き継ぐ
+carried="$(carry_assets "$RELEASES/$cur" "$RELEASES/$prev")"
+caddyfile_differs() { ! cmp -s "$RELEASES/$cur/Caddyfile" "$RELEASES/$prev/Caddyfile"; }
+if ! switch_current "$prev"; then
+	list_remove skip "$cur" || true
+	echo "公開の切り替えに失敗したので、やめました（公開中は $(short "$cur") のまま）" >&2
+	exit 1
+fi
+if caddyfile_differs && caddy_running; then
+	if ! caddy_reload >"$ERRF" 2>&1; then
+		switch_current "$cur"
+		list_remove skip "$cur" || true
+		echo "戻す先の Caddyfile を Caddy が読み込めなかったので、やめました: $(grep -i error "$ERRF" | tail -n 1)" >&2
+		exit 1
+	fi
+fi
+if ! list_remove applied "$cur"; then
+	# applied に残ったままだと「1 つ前」や片付けの判断が狂うので、戻したのを取り消す
+	switch_current "$cur"
+	if caddyfile_differs && caddy_running; then caddy_reload --force >/dev/null 2>&1 || true; fi
+	list_remove skip "$cur" || true
+	echo "状態（$STATE/applied）を書き込めないので、ロールバックを取り消しました（公開中は $(short "$cur") のまま）。ディスクの空きを確認してください（df -h）" >&2
+	exit 1
+fi
+rm -f "$STATE/notified"
+history_add "ロールバック $cur → $prev（引き継いだ assets $carried 件）"
+log "ロールバックしました: $(short "$cur") → $(short "$prev")（$(release_summary "$RELEASES/$prev")）"
+log "$(short "$cur") は自動更新で再び適用しません。新しいリリースを出せば、そちらは適用します（解除: $(host_cmd kj19-rollback --clear)）"

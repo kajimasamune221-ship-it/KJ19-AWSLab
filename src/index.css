@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  /* 日本語フォント厳守（CLAUDE.md 1章）。lang="ja" と合わせて指定し、中国語フォントに落ちないようにする。
+     Linux の Chrome は sans-serif を中国語フォントに解決することがあるので、
+     よく入っている日本語フォント（Noto Sans CJK JP・IPA フォント）を sans-serif より前に置く */
+  --font-sans: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "Source Han Sans JP", "IPAexGothic", "IPAPGothic", sans-serif;
+  --font-mono: "BIZ UDGothic", "Noto Sans Mono", "Noto Sans Mono CJK JP", monospace;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  color-scheme: light dark;
+}
+/* 広い画面では横幅を広く使うぶん、文字と余白も一回り大きくする（Tailwind の rem 指定がすべて連動する） */
+@media (min-width: 1024px) {
+  html {
+    font-size: 17px;
+  }
+}
+
+body {
+  @apply bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100;
+  font-family: var(--font-sans);
+}
+
+button {
+  cursor: pointer;
+}
+
+/* 図解（SVG）の配色。ダークモードでも読めるよう CSS 変数で切り替える */
+:root {
+  --fig-fg: #1e293b;
+  --fig-muted: #64748b;
+  --fig-bg: #ffffff;
+  --fig-panel: #f1f5f9;
+  --fig-line: #94a3b8;
+  --fig-accent: #0f766e;
+  --fig-accent-soft: #ccfbf1;
+  --fig-warn: #dc2626;
+  --fig-warn-soft: #fee2e2;
+  --fig-info: #2563eb;
+  --fig-info-soft: #dbeafe;
+  --fig-ok: #16a34a;
+  --fig-ok-soft: #dcfce7;
+  --fig-amber: #d97706;
+  --fig-amber-soft: #fef3c7;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fig-fg: #e2e8f0;
+    --fig-muted: #94a3b8;
+    --fig-bg: #0f172a;
+    --fig-panel: #1e293b;
+    --fig-line: #64748b;
+    --fig-accent: #2dd4bf;
+    --fig-accent-soft: #134e4a;
+    --fig-warn: #f87171;
+    --fig-warn-soft: #450a0a;
+    --fig-info: #60a5fa;
+    --fig-info-soft: #172554;
+    --fig-ok: #4ade80;
+    --fig-ok-soft: #14532d;
+    --fig-amber: #fbbf24;
+    --fig-amber-soft: #451a03;
+  }
+}
+
+svg text {
+  font-family: var(--font-sans);
+}

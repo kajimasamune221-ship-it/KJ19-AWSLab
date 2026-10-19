@@ -1,0 +1,7 @@
+# kajims.com のエッジ Caddy（80/443 を持つ別プロジェクトの Caddyfile）に足すサイト設定。
+# TLS 証明書はエッジ Caddy が自動で取得する。アプリのコンテナ（deploy/vps/compose.yml、手動配信なら compose.prod.yml の kj19-awslab-web）へ edge ネットワーク越しに渡す。
+# キャッシュ規則・CSP などはコンテナ側の deploy/Caddyfile で付けるので、ここでは足さない。
+kj19-awslab.kajims.com {
+	encode zstd gzip
+	reverse_proxy kj19-awslab-web:80
+}

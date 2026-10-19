@@ -1,0 +1,67 @@
+#!/bin/sh
+# kj19-check-release <ディレクトリ>: release ブランチの中身（取り込んだリリース）を検査する。
+#   通れば何も出さずに 0、だめなら理由を 1 行出して 1 を返す。
+# VPS の kj19-update が取り込むたびに使い、scripts/release.sh も push する前に同じものを同じ版の Caddy で使う
+# （VPS が受け付けないリリースを、公開したつもりにならないように）。
+# busybox sh でも bash でも動くように POSIX sh の範囲で書き、kj19-lib.sh は読まない（単独で動かすため）。
+#   環境変数: CADDY_ADMIN（既定 localhost:2019。VPS のコンテナと同じ値）・CADDY（caddy コマンド。既定 caddy）
+set -u
+if [ "$#" -ne 1 ] || [ -z "$1" ]; then
+	echo "使い方: kj19-check-release <ディレクトリ>" >&2
+	exit 2
+fi
+_d="${1%/}"
+case "$_d" in /*) ;; *) _d="$(pwd)/$_d" ;; esac
+CADDY_ADMIN="${CADDY_ADMIN:-localhost:2019}"
+CADDY="${CADDY:-caddy}"
+ERRF="$(mktemp)" || exit 1
+trap 'rm -f "$ERRF"' EXIT
+ng() {
+	echo "$*"
+	exit 1
+}
+errline() { grep -i error "$ERRF" | tail -n 1 | cut -c1-300; }
+# 標準入力の中に文字列 $1 が何回出てくるか（busybox の grep -oF は 1 行に 1 つしか出さないので awk で数える）
+count_of() {
+	awk -v n="$1" '{ s = $0; while ((i = index(s, n)) > 0) { c++; s = substr(s, i + length(n)) } } END { print c + 0 }'
+}
+
+for _f in site/index.html site/sw.js site/manifest.webmanifest Caddyfile; do
+	[ -f "$_d/$_f" ] || ng "$_f がありません"
+done
+_odd="$(find "$_d" ! -type f ! -type d | head -n 1)"
+[ -z "$_odd" ] || ng "通常のファイル以外（シンボリックリンクなど）が含まれています: ${_odd#"$_d"/}"
+
+_cf="$_d/Caddyfile"
+if ! grep -qF '{$SITE_ROOT' "$_cf" || ! grep -qF '{$CADDY_ADMIN' "$_cf"; then
+	ng 'Caddyfile に {$SITE_ROOT} と {$CADDY_ADMIN} の両方が必要です'
+fi
+# Caddyfile は「静的ファイルの配信設定」だけを受け付ける。ほかのファイルを読む・配る（SITE_ROOT の外の root、
+# root を書き換える vars）・ほかのコンテナへ中継する（edge ネットワークの別アプリに届いてしまう）・管理 API を
+# 外へ開く設定は、ここで止める。判定は caddy adapt した JSON で行う（Caddyfile の書き方の違いに左右されない）
+if grep -Eq '^[[:space:]]*import([[:space:]]|$)' "$_cf"; then
+	ng "Caddyfile で import は使えません"
+fi
+_site="$_d/site"
+if ! _json="$(SITE_ROOT="$_site" CADDY_ADMIN="$CADDY_ADMIN" "$CADDY" adapt --config "$_cf" --adapter caddyfile 2>"$ERRF")"; then
+	ng "Caddyfile を読めません: $(errline)"
+fi
+for _h in reverse_proxy forward_auth acme_server templates; do
+	case "$_json" in *"\"handler\":\"$_h\""*) ng "Caddyfile で $_h は使えません" ;; esac
+done
+case "$_json" in *'{file.'*) ng 'Caddyfile で {file.*} は使えません' ;; esac
+case "$_json" in *"\"admin\":{\"listen\":\"$CADDY_ADMIN\""*) ;; *) ng 'Caddyfile の admin は {$CADDY_ADMIN} にしてください' ;; esac
+# root は {$SITE_ROOT} そのものだけ（前方一致にすると {$SITE_ROOT}/../.. や {$SITE_ROOT}/{query.x} で外へ出られる）。
+# 値に引用符などが入って grep が途中で切ると一致しなくなるので、その場合も受け付けない側に倒れる
+_bad="$(printf '%s' "$_json" | grep -o '"root":"[^"]*"' | sed 's/^"root":"//; s/"$//' |
+	awk -v p="$_site" '$0 != p { print; exit }')"
+[ -z "$_bad" ] || ng "Caddyfile の root は {\$SITE_ROOT} そのものにしてください（ほかの場所・..・プレースホルダーは不可）: $_bad"
+# root は vars の 1 種なので、vars は「root を {$SITE_ROOT} にするもの」以外を認めない（vars {query.k} /etc のように
+# 鍵をプレースホルダーにすると、リクエストから root を書き換えられてしまう）
+_nv="$(printf '%s' "$_json" | count_of '"handler":"vars"')"
+_nok="$(printf '%s' "$_json" | count_of "{\"handler\":\"vars\",\"root\":\"$_site\"}")"
+[ "$_nv" = "$_nok" ] || ng 'Caddyfile で vars は使えません（root * {$SITE_ROOT} だけにしてください）'
+if ! SITE_ROOT="$_site" CADDY_ADMIN="$CADDY_ADMIN" "$CADDY" validate --config "$_cf" --adapter caddyfile >"$ERRF" 2>&1; then
+	ng "caddy validate に通りません: $(errline)"
+fi
+exit 0
