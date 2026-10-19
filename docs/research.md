@@ -777,3 +777,14 @@ SAA（594 問）
 - **Amazon EC2 Auto Scaling のヘルスチェックと停止したインスタンス**：インスタンスの状態が running 以外（stopping・stopped・shutting-down・terminated）になると、猶予期間を待たずにすぐ異常と判定して置き換える。ステータスチェックの impaired には待ち時間があり、insufficient-data では異常にしない。https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-checks-overview.html （high。WebSearch で確認）。EC2 の終了保護（DisableApiTermination）は Auto Scaling による終了を防がず、スケールイン保護もヘルスチェックによる置き換えは防がない（作成者の知識・high）
 - **インスタンスタイプの vCPU・メモリ**：t3.large＝2 vCPU・8 GiB、m7i.large＝2 vCPU・8 GiB、c7i.large＝2 vCPU・4 GiB、r7i.large＝2 vCPU・16 GiB（作成者の知識・high。EC2 のインスタンスタイプのページ）
 - **AWS Backup と S3**：S3 のバケットも対象にできるが、バケットのバージョニングを有効にしておくことが前提（作成者の知識・high）
+
+## 補足（ステージ 2 確認テストの指摘の修正で確かめたこと・2026-10-19）
+
+修正役の知識による（このセッションからは docs.aws.amazon.com に届かず、URL は開いて確かめていない。確度は medium）。問題はこの内容に合わせた。
+
+- **Organizations のルートアクセス管理（centralized root access、2024-11）**：管理アカウント（または委任管理者）から、メンバーアカウントのルートユーザーの認証情報（パスワード・MFA・アクセスキー）を一元的に取り除ける。管理アカウント自身のルートユーザーの認証情報は取り除けず残る。u07 の演習は「AWS Organizations は使っていない」と前提を書き、s2 の確認テスト（q-s2-004）は「管理アカウントのルートユーザー」に限定して、正答（MFA を設定する）が揺るがないようにした。https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user-access-management.html
+- **IAM Roles Anywhere（2022-07 GA）**：社内のプライベート CA などが発行した X.509 証明書をもとに、AWS の外のサーバーやアプリに IAM ロールの一時的な認証情報を渡す仕組み。IdP とのフェデレーションが無くても使える。q-s2-005 では「証明書の仕組みを持たず、入れる予定もない」と除外して、IAM ユーザーのアクセスキーを「最後の手段」として正答にした。https://docs.aws.amazon.com/rolesanywhere/latest/userguide/introduction.html
+- **流出したアクセスキーへの AWS の対応**：公開リポジトリなどに IAM ユーザーのアクセスキーが流出したと AWS が検知すると、隔離用の AWS 管理ポリシー（AWSCompromisedKeyQuarantineV2）をそのユーザーに付けて通知することがある。無効化・取り替え・影響の調査はお客様の責任で、AWS の連絡を待つものではない（q-s2-011 の誤答の解説）。https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AWSCompromisedKeyQuarantineV2.html
+- **IAM ロールの発行済みの一時的な認証情報**：期限が来るまで有効で、ロールをインスタンスから外しても失効しない。IAM の「セッションの取り消し」は、`aws:TokenIssueTime` が取り消した時刻より前の認証情報の操作をすべて拒否するインラインポリシーをロールに付ける（q-s2-011 の正答）。https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html
+- **Security Hub CSPM の基準と Config のルール**：CSPM の基準（AWS 基礎セキュリティのベストプラクティス・CIS AWS Foundations Benchmark・PCI DSS など）は AWS が用意したコントロールの集まりで、社内独自の決まりをコントロールとして書き足すことはできない。社内の決まりは AWS Config のマネージドルール（対象をタグで絞れる）かカスタムルールで評価する。Trusted Advisor は AWS のベストプラクティスとの差を知らせ、特定の基準のスコアは出さない（q-s2-010）
+- **組織の単位で自動で効く設定**：CloudTrail の組織の証跡・Firewall Manager のポリシー・AWS Config の組織の適合パックは、新しく加わったメンバーアカウントにも自動で配られる。IAM のパスワードポリシー・IAM ユーザーの MFA デバイス・各アカウントの証跡はアカウントごとの設定（q-s2-015）。https://docs.aws.amazon.com/config/latest/developerguide/conformance-pack-organization-apis.html
