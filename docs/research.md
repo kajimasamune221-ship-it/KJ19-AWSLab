@@ -363,6 +363,7 @@
 | 2025-07-31 | QLDB のサポート終了 | high |
 | 2025-09-30 | SysOps が CloudOps Engineer – Associate（SOA-C03）になる | high |
 | 2025-10 | QuickSight が Amazon Quick Suite に発展し、BI の部分は Quick Sight として残る | medium |
+| 2025-10-07 | Service Quotas の自動管理（Automatic Management）が一般提供。上限に近づくと通知できる。2025-11 に、使用量に応じて引き上げを自動で申請するモード（Notify and Auto-Adjust。承認は保証されない）が加わる | medium（u31 の検査役の指摘。作成者は WebSearch の上限で未確認） |
 | 2025-11-07 | Snowball Edge・Fraud Detector・CodeCatalyst などが新規受付を停止 | high |
 | 2025-11-24 | CodeCommit が一般提供に戻る | high |
 | 2025-12-02 | サポートプランを改定。新しい Security Hub が一般提供になる | high |
@@ -372,6 +373,7 @@
 | 2026-04-30 | App Runner・Audit Manager が新規受付を停止 | high |
 | 2026-05-31 | CloudTrail Lake が新規受付を停止 | high |
 | 2026-06-23 | 資格の更新の新しい道「Maintain」がオープンベータで始まる | high |
+| 2026-07-27 | AWS Shield Advanced の「自動アプリケーションレイヤー DDoS 緩和」を、AWS WAF の Anti-DDoS マネージドルールグループ（AWSManagedRulesAntiDDoSRuleSet）へ移すと告知。2026-10 から自動の移行、旧機能は 2027-01 に終了予定（終了日は当初の告知・報道で 2027-01-01。検査役は 2026-09-14 の改訂で 2027-01-29 と報告。どちらも 2027-01 なので、アプリでは「2027 年 1 月」と書く） | high |
 | 2026-07-30 | Kendra・Amazon Q Business・Bedrock Agents（Classic）・Cognito Sync・Simple AD が新規受付を停止 | medium（非公式の報道） |
 | 2026-09-01 | SAP-C03・DVA-C03・MLA-C02 を告知。SAA は対象外 | high |
 | 2026-09-29 | AI Business Strategist のベータ開始（英語・日本語） | high |
@@ -410,6 +412,7 @@
 | Amazon Elastic Transcoder | 2025-11-13 に提供終了とされる（確かめ役の知識・未確認） | SAA の新版の一覧に残っている | 正答にしない（移行先は MediaConvert） | low |
 | VMware Cloud on AWS | 2024-04-30 で AWS による再販が終了（確かめ役の知識） | SAA | 出題しない | low |
 | Timestream for LiveAnalytics | 2025 年に新規受付を停止したとみられる | SAA の旧版 | 出題しない | low |
+| Shield Advanced の自動アプリケーションレイヤー DDoS 緩和 | 2027-01 に終了予定。後継は AWS WAF の Anti-DDoS マネージドルールグループで、WAF のドキュメントは「HTTP フラッド対策の既定になり、L7 の自動緩和に代わる」とする | SAA（Shield Advanced の特典として出ることがある） | 正答にしない。「分散した HTTP フラッドを人の手なしで緩和＝L7 の自動緩和（いまは Anti-DDoS マネージドルールグループ。旧：Shield Advanced の自動緩和）」と対応づけて教える | high |
 | サポートプラン | 2025-12 に改定。いまは Basic・Business Support+・Enterprise Support・Unified Operations。旧プランは 2027-01-01 に終了 | CLF 4.3（いまの HTML は新しい体系） | 新しい体系を主にし、新旧の対応表で旧名でも答えられるようにする | high |
 | 無料利用枠 | 2025-07-15 からクレジット制 | CLF 4.1 | 新旧の違いを説明する。金額は「変わる」と添える | high |
 | パブリック IPv4 アドレス | 2024-02-01 から課金 | CLF 4.1・SAA 4.4 | 「何に料金がかかるか」の題材にする（金額は問わない） | high |
@@ -743,3 +746,26 @@ SAA（594 問）
 - **AMI とスナップショット**：AMI の登録そのものに料金はかからないが、もとになった EBS スナップショットには料金がかかり続ける。登録されている AMI が使っているスナップショットは、先に AMI の登録を解除しないと削除できない。https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/deregister-ami.html （medium。作成者の知識。公式の文言は未取得）
 - **Amazon S3 Files**（検査役の指摘：2026-04-07 に、S3 の汎用バケットを NFS でマウントする機能が出た）：作成者は公式の出典を確かめていない（確度 unknown）。試験範囲外なので問題・レッスンでは扱わず、「S3 へ移しただけでは NFS・SMB のファイル共有として使えない」という書き方にとどめた
 - **Amazon FSx File Gateway は 2024-10-28 に新規受付を停止**（File Gateway のドキュメント履歴）。S3 ファイルゲートウェイ・ボリュームゲートウェイ・テープゲートウェイは続いている（ボリュームゲートウェイは正答に使ってよい）。AL2 版のゲートウェイ（S3 File Gateway 1.x・Tape Gateway 2.x・Volume Gateway 2.x）は 2026-06-30 までに AL2023 版へ移行が必要という告知があった（出典：https://docs.aws.amazon.com/filegateway/latest/filefsxw/DocumentHistory.html ・ https://docs.aws.amazon.com/filegateway/latest/files3/al2-to-al2023-migration.html ）
+
+## 補足（単元 u28 アプリケーションの保護の検査で確かめたこと・2026-10-19）
+
+- **Shield Advanced の自動アプリケーションレイヤー DDoS 緩和の終了**：AWS Security Blog「AWS Shield Advanced is embracing the AWS WAF Anti-DDoS managed rule group: What changes and how to prepare」（2026-07-27）。2026-07-27〜08-07 にカウントのモードで Anti-DDoS マネージドルールグループを対象のウェブ ACL に追加、2026-10 から自動で切り替え、旧機能は 2027-01 に終了（当初の告知は 2027-01-01。検査役は 2026-09-14 の改訂で、自動の移行が 2026-10-24〜25 ごろから、終了が 2027-01-29 と報告。作成者は改訂後の本文を取得できなかった）。移行しないリソースは L7 の自動緩和を失う。https://aws.amazon.com/blogs/security/aws-shield-advanced-is-embracing-the-aws-waf-anti-ddos-managed-rule-group-what-changes-and-how-to-prepare/ ・ https://docs.aws.amazon.com/waf/latest/developerguide/ddos-automatic-app-layer-response.html ・ https://www.helpnetsecurity.com/2026/07/28/aws-waf-anti-ddos-rule-group/ （high。WebSearch で確認）
+- **SRT の利用に要るサポートプラン**：Shield Advanced への加入に加えて、Business Support+ 以上（旧プランでは Business・Enterprise）のサポートプランが要る（検査役の指摘。Shield のドキュメント・料金ページと、DDoS のホワイトペーパーの新しい名前による。high）
+- **CloudFront の VPC オリジン**：2024-11 から、プライベートサブネットの ALB・NLB・EC2 インスタンスを CloudFront のオリジンにできる（検査役の指摘・作成者の知識。high）。レッスンでは ALB の近道をふさぐ新しい方法として添え、プレフィックスリスト＋カスタムヘッダーの問題の選択肢には入れない
+- **表記**：WAF の地理一致のルールは AWS の日本語の資料に合わせて「地理的一致ルール（geo match）」、Secrets Manager のローテーションの方式は「交代ユーザー（alternating users）」、GuardDuty の S3 Protection は「S3 保護（S3 Protection）」と書く（検査役の指摘。medium）
+
+## 補足（単元 u31 高可用性とスケーリングの検査で確かめたこと・2026-10-19）
+
+検査役の指摘と作成者の知識による（作成者は WebSearch の上限に達したため、この単元では新たに検索していない）。問題・レッスンはこの内容に合わせた。
+
+- **Service Quotas の自動管理**：上限に近づいたときの通知と、引き上げの自動の申請ができる（承認は保証されない）。日付は 7 章の表（medium）。レッスンでは「ふつうは自分で申請する。自動管理を有効にすると通知や自動の申請もできる」と書き、日付は書かない
+- **ElastiCache (Memcached)**：ノードを自分で選んで作る（独自設計の）クラスターは、ノードの間でデータを複製しない。ElastiCache Serverless は Memcached でも複数の AZ に複製する（検査役が AWS 公式ドキュメントで確認。high）。「Memcached は複製しない」と言い切らず、「ノードを自分で置く Memcached は」と範囲を書く
+- **ElastiCache (Redis OSS) の接続先**：クラスターモードが無効な構成では、プライマリエンドポイントがフェイルオーバーのあとも、いまのプライマリのノードを指す。読み取りを分けるならリーダーエンドポイント（作成者の知識・high）
+- **NAT ゲートウェイ**：「作った AZ の中で冗長・AZ が止まると使えない」はゾーン単位の NAT ゲートウェイの性質として書く。リージョン単位の NAT ゲートウェイがあることは、図の仕様の補足（上）のとおり
+- **クロスゾーン負荷分散**：ALB はロードバランサーの単位では常に有効で、ターゲットグループの単位で無効にもできる。NLB と GWLB は既定で無効（検査役の指摘・high）
+- **ALB の振る舞い**：ターゲットグループのすべてのターゲットが異常になると、判定にかかわらず全部のターゲットに送る（フェイルオープン）。登録解除の遅延は、処理中のリクエストが無ければ待たずに終わる（作成者の知識・high）
+- **Auto Scaling**：既定のインスタンスウォームアップは、起動したばかりのインスタンスの指標を、決めた時間がたつまでグループの平均に入れない。AZRebalance は少ない AZ に先に起動してから多い AZ のものを終了する。スケールイン保護は、ヘルスチェックによる置き換えや手作業の終了は防がない。終了時のライフサイクルフックは、ライフサイクルアクションを完了させるか、待ち時間を過ぎると終了が進む（作成者の知識・high）
+- **予測スケーリングのモード**：「予測のみ（Forecast only）」は予測を作るだけで台数を変えない。「予測してスケール（Forecast and scale）」で台数を変える（作成者の知識・high）
+- **Aurora のフェイルオーバーの優先順位**：tier-0〜tier-15 で、数字が小さいほど先に昇格する。同じ優先順位どうしなら大きいインスタンスが選ばれる（作成者の知識・high）
+- **Amazon EFS**：One Zone は 1 つの AZ にだけ保存し、ほかの AZ からもマウントできるが、その AZ が止まると使えない。リージョン別は複数の AZ に保存し、AZ ごとにマウントターゲットを置ける。EBS のマルチアタッチは同じ AZ のインスタンスだけ（作成者の知識・high）
+- **Route 53**：フェイルオーバーのプライマリにヘルスチェックを関連付けず、エイリアスの「ターゲットのヘルスを評価」も「いいえ」だと、プライマリはいつも正常とみなされる。CloudWatch アラームにもとづくヘルスチェックには「データが不足しているときの状態」の設定があり、アラームには欠落データの扱い（breaching など）の設定がある（作成者の知識・high）
