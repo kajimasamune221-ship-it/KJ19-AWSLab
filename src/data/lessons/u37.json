@@ -102,7 +102,7 @@
         "Amazon Kinesis Data Streams で受け取り、複数のアプリがほぼリアルタイムに読んで処理する",
         "Amazon Data Firehose は、受け取ったデータを S3 や Redshift などに自動で届ける（読み手のプログラムは不要）",
         "S3 にたまったデータは、AWS Glue でカタログ化し、Amazon Athena で SQL を使ってそのまま分析する",
-        "Amazon QuickSight でグラフにして見る"
+        "Amazon Quick Sight（旧称 Amazon QuickSight）でグラフにして見る"
       ]
     },
     {
