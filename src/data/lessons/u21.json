@@ -125,8 +125,8 @@
     },
     {
       "type": "term",
-      "term": "Amazon Quick Sight（旧称 Amazon QuickSight）",
-      "desc": "データをグラフやダッシュボードにして、ブラウザーで共有できる BI のサービスで、サーバーの管理はいらない。Athena や Redshift などをデータソース（データの読み先）にできる。いまは Amazon Quick Suite の一部として提供されている。データを集める Kinesis や整える Glue と違い、分析の流れの最後の「見せる」道具である。",
+      "term": "Amazon Quick Sight",
+      "desc": "データをグラフやダッシュボードにして、ブラウザーで共有できる BI のサービスで、サーバーの管理はいらない。Athena や Redshift などをデータソース（データの読み先）にできる。いまは Amazon Quick Suite の一部として提供されている。データを集める Kinesis や整える Glue と違い、分析の流れの最後の「見せる」道具である。（旧称 Amazon QuickSight）",
       "service": true
     },
     {

@@ -1,7 +1,9 @@
 {
   "id": "u35",
   "title": "高性能なデータベースとキャッシュ",
-  "levels": ["SAA"],
+  "levels": [
+    "SAA"
+  ],
   "blocks": [
     {
       "type": "text",
@@ -96,7 +98,7 @@
     },
     {
       "type": "term",
-      "term": "パーティションキー",
+      "term": "パーティションキー（DynamoDB）",
       "en": "Partition key",
       "desc": "DynamoDB のテーブルで、項目（1 件のデータ）をどのパーティションに置くかを決めるキー。ユーザー ID・車両 ID・注文 ID のように、値の種類が多く、アクセスが均等に散らばる属性を選ぶ。テーブルのキーは後から変えられないので、変えるときは新しいテーブルを作ってデータを移す。"
     },
@@ -205,7 +207,7 @@
     },
     {
       "type": "term",
-      "term": "Amazon ElastiCache（Redis OSS・Memcached）",
+      "term": "Amazon ElastiCache",
       "en": "Amazon ElastiCache",
       "service": true,
       "desc": "マネージドのインメモリのデータストア。RDS などの前に置いてクエリの結果をキャッシュしたり、Web アプリのセッションを置いたりして、ミリ秒未満で返す。どのデータをいつキャッシュに入れるかは、アプリのコードに書く。エンジンは Redis OSS・Memcached のほか、Redis OSS と互換の Valkey も選べる。"
@@ -357,5 +359,11 @@
       "md": "問題文の手がかりと打ち手を、1 つの表にまとめておく。\n\n| 問題文の手がかり | 打ち手 |\n|---|---|\n| 読み取りが多く CPU が高い | リードレプリカ・Aurora レプリカ・キャッシュ |\n| 読み取りの量が時間帯で変わる | Aurora Auto Scaling |\n| 読み取りだけが数十秒で急増 | Aurora Serverless v2 のリーダー |\n| 同じクエリの繰り返し | ElastiCache（遅延読み込み＋TTL） |\n| 書き込みが多い・規模が大きい | DynamoDB（キーの選び方が大事） |\n| 1 台分・時刻の範囲を読む | Query（Scan にしない） |\n| いつ来るか分からない負荷 | Aurora Serverless v2・DynamoDB オンデマンド |\n| 接続が多すぎる（Lambda など） | RDS Proxy |\n| CPU は余裕・IOPS が上限 | プロビジョンド IOPS |\n| 分析が取引を遅くする | Redshift に分ける（ゼロ ETL 統合） |\n| 商用 DB のライセンスをなくす | SCT で変換＋DMS で Aurora へ |\n| SQL Server の SQL のまま移す | Babelfish for Aurora PostgreSQL |"
     }
   ],
-  "quizIds": ["q-u35-001", "q-u35-007", "q-u35-008", "q-u35-016", "q-u35-026"]
+  "quizIds": [
+    "q-u35-001",
+    "q-u35-007",
+    "q-u35-008",
+    "q-u35-016",
+    "q-u35-026"
+  ]
 }

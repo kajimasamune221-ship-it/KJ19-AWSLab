@@ -140,7 +140,7 @@
     },
     {
       "type": "term",
-      "term": "API（Application Programming Interface）",
+      "term": "API",
       "en": "Application Programming Interface",
       "desc": "プログラムどうしが機能やデータをやり取りするための窓口と、その使い方の約束ごと。使う側は決まった形でリクエストを送れば、相手の中の仕組みを知らなくても結果を受け取れる。Web では HTTPS で呼び出す API が多く、AWS では Amazon API Gateway で API を作って公開する。"
     },

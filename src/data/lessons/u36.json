@@ -207,7 +207,7 @@
     },
     {
       "type": "term",
-      "term": "VPC ピアリング接続（推移的でない）",
+      "term": "VPC ピアリング接続",
       "en": "VPC peering connection",
       "desc": "2 つの VPC を 1 対 1 でつなぎ、プライベート IP アドレスで通信させる接続で、別のアカウントや別のリージョンの VPC ともつなげる（CIDR が重なる VPC どうしはつなげない）。推移的でないので、A–B・B–C があっても A から C へは行けず、相手の VPC の VPN 接続や NAT ゲートウェイも使えない。VPC が少なく増えないなら手軽で安いが、多いときは Transit Gateway を使う。"
     },

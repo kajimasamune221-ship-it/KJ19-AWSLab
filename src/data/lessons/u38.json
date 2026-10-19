@@ -316,7 +316,7 @@
     },
     {
       "type": "term",
-      "term": "Aurora Serverless",
+      "term": "Amazon Aurora Serverless",
       "en": "Amazon Aurora Serverless v2",
       "desc": "負荷に合わせて、処理能力（ACU）を細かく自動で増減する Aurora の使い方。使った ACU の分だけ払うので、不規則で予測できない負荷や、開発・検証用のデータベースの費用を下げられる。一定で高い負荷では、同じ能力をプロビジョンドの DB インスタンスで買うより割高になりやすく、リザーブドインスタンスの割引も効かない。",
       "service": true
