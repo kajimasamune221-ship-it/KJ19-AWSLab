@@ -15,6 +15,7 @@ import { join } from 'node:path'
 import type { Block, Lesson, Question, StageTest } from '../src/lib/types'
 import { DOMAINS, EXAM_GUIDES, STAGES, UNITS, getUnit } from '../src/data/units'
 import { FIGURE_SPECS, isFigureName } from '../src/figures/specs'
+import { FIGURE_TITLES } from '../src/figures/titles'
 
 const DATA = join(__dirname, '../src/data')
 const FIG_DIR = join(__dirname, '../src/figures')
@@ -264,6 +265,9 @@ describe('問題', () => {
 })
 
 describe('図', () => {
+  it('specs.ts の全部の図に日本語の名前がある（titles.ts）', () => {
+    expect(Object.keys(FIGURE_SPECS).filter((n) => !FIGURE_TITLES[n])).toEqual([])
+  })
   it('データが参照する図はすべて src/figures/<名前>.tsx に実装されている', () => {
     const used = new Set<string>()
     for (const l of lessons) for (const b of l.blocks) if (b.type === 'figure' || b.type === 'animation') used.add(b.component)
