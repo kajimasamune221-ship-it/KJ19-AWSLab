@@ -18,15 +18,18 @@ export interface Domain {
   weight: number
 }
 
-/** 試験ガイドの出題分野（ドメイン）と割合 */
+/**
+ * 試験ガイドの出題分野（ドメイン）と割合。名前は docs.aws.amazon.com/ja_jp の日本語版試験ガイドの表記
+ * （SAA の分野2・3 は旧訳「弾力性に優れた」「高性能な」とも書かれる）
+ */
 export const DOMAINS: Domain[] = [
-  { id: 'CLF-1', level: 'CLF', title: 'クラウドの概念', short: 'クラウドの概念', weight: 24 },
+  { id: 'CLF-1', level: 'CLF', title: 'クラウドのコンセプト', short: 'クラウドのコンセプト', weight: 24 },
   { id: 'CLF-2', level: 'CLF', title: 'セキュリティとコンプライアンス', short: 'セキュリティ・コンプライアンス', weight: 30 },
   { id: 'CLF-3', level: 'CLF', title: 'クラウドテクノロジーとサービス', short: 'テクノロジー・サービス', weight: 34 },
-  { id: 'CLF-4', level: 'CLF', title: '請求、料金、サポート', short: '請求・料金・サポート', weight: 12 },
+  { id: 'CLF-4', level: 'CLF', title: '請求、料金、およびサポート', short: '請求・料金・サポート', weight: 12 },
   { id: 'SAA-1', level: 'SAA', title: 'セキュアなアーキテクチャの設計', short: 'セキュア', weight: 30 },
-  { id: 'SAA-2', level: 'SAA', title: '弾力性に優れたアーキテクチャの設計', short: '弾力性', weight: 26 },
-  { id: 'SAA-3', level: 'SAA', title: '高性能なアーキテクチャの設計', short: '高性能', weight: 24 },
+  { id: 'SAA-2', level: 'SAA', title: 'レジリエントなアーキテクチャの設計', short: 'レジリエント', weight: 26 },
+  { id: 'SAA-3', level: 'SAA', title: '高パフォーマンスなアーキテクチャの設計', short: '高パフォーマンス', weight: 24 },
   { id: 'SAA-4', level: 'SAA', title: 'コストを最適化したアーキテクチャの設計', short: 'コスト最適化', weight: 20 },
 ]
 

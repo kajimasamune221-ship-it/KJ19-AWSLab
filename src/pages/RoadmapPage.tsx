@@ -226,8 +226,9 @@ function Goal({ level }: { level: Level }) {
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2 rounded-2xl border-2 border-dashed border-emerald-500 bg-emerald-50 px-3 py-2.5 text-sm sm:px-4 sm:text-base dark:border-emerald-700 dark:bg-emerald-950">
       <Flag className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden />
-      <span className="min-w-0 flex-1 font-bold text-emerald-900 dark:text-emerald-100">
-        {saa ? 'ゴール：SAA（ソリューションアーキテクト）の範囲はここまで' : 'ゴール：CLF（クラウドプラクティショナー）の範囲はここまで'}
+      <span className="min-w-0 flex-1 text-emerald-900 dark:text-emerald-100">
+        <span className="font-bold">ゴール：{LEVEL_SHORT[level]} の範囲はここまで</span>
+        <span className="block text-xs sm:text-sm">{LEVEL_LABEL[level]}{saa ? ' – アソシエイト' : ''}</span>
       </span>
       <Link
         to="/mock"
