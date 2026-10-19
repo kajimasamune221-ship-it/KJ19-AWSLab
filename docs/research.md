@@ -769,3 +769,11 @@ SAA（594 問）
 - **Aurora のフェイルオーバーの優先順位**：tier-0〜tier-15 で、数字が小さいほど先に昇格する。同じ優先順位どうしなら大きいインスタンスが選ばれる（作成者の知識・high）
 - **Amazon EFS**：One Zone は 1 つの AZ にだけ保存し、ほかの AZ からもマウントできるが、その AZ が止まると使えない。リージョン別は複数の AZ に保存し、AZ ごとにマウントターゲットを置ける。EBS のマルチアタッチは同じ AZ のインスタンスだけ（作成者の知識・high）
 - **Route 53**：フェイルオーバーのプライマリにヘルスチェックを関連付けず、エイリアスの「ターゲットのヘルスを評価」も「いいえ」だと、プライマリはいつも正常とみなされる。CloudWatch アラームにもとづくヘルスチェックには「データが不足しているときの状態」の設定があり、アラームには欠落データの扱い（breaching など）の設定がある（作成者の知識・high）
+
+## 補足（ステージ 3 確認テストの指摘の修正で確かめたこと・2026-10-19）
+
+- **AWS Lambda の再帰ループ検出と Amazon S3**：2024-10-09 から、S3 → Lambda → 同じバケットの連鎖も検出して止める。既定で有効（`Terminate`）で、検出すると呼び出しを止めて AWS Health Dashboard に通知する。意図して再帰させる設計のときだけ `PutFunctionRecursionConfig` で `Allow` に変える。2026-08 にすべての商用リージョンへ広がった。https://aws.amazon.com/about-aws/whats-new/2024/10/aws-lambda-detects-stops-recursive-loops-lambda-s3/ ・ https://docs.aws.amazon.com/lambda/latest/api/API_PutFunctionRecursionConfig.html ・ https://aws.amazon.com/about-aws/whats-new/2026/08/lambda-recursion-regions （high。WebSearch で確認）。「止まるまでの呼び出しには料金がかかる」ので、問題では検出に頼らず入力と出力を分ける設計を正答にする。連鎖が止まるまでの回数は公式の文言を取得していないので書かない
+- **AWS Fargate のエフェメラルストレージ**：プラットフォーム 1.4.0 以降で既定 20 GiB、タスク定義の `ephemeralStorage` で最大 200 GiB まで。https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-task-storage.html （high。WebSearch で確認）。Fargate のタスクには Amazon EBS ボリュームも付けられるが、ネットワーク越しのブロックストレージで、ホスト直付けのインスタンスストアではない（作成者の知識・high）
+- **Amazon EC2 Auto Scaling のヘルスチェックと停止したインスタンス**：インスタンスの状態が running 以外（stopping・stopped・shutting-down・terminated）になると、猶予期間を待たずにすぐ異常と判定して置き換える。ステータスチェックの impaired には待ち時間があり、insufficient-data では異常にしない。https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-checks-overview.html （high。WebSearch で確認）。EC2 の終了保護（DisableApiTermination）は Auto Scaling による終了を防がず、スケールイン保護もヘルスチェックによる置き換えは防がない（作成者の知識・high）
+- **インスタンスタイプの vCPU・メモリ**：t3.large＝2 vCPU・8 GiB、m7i.large＝2 vCPU・8 GiB、c7i.large＝2 vCPU・4 GiB、r7i.large＝2 vCPU・16 GiB（作成者の知識・high。EC2 のインスタンスタイプのページ）
+- **AWS Backup と S3**：S3 のバケットも対象にできるが、バケットのバージョニングを有効にしておくことが前提（作成者の知識・high）
