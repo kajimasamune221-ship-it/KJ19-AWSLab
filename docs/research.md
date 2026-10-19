@@ -705,3 +705,17 @@ SAA（594 問）
 - https://note.com/ren_webstep/n/ne77c73c243d4 ：「SAA-C03 は 2026-09 の改定の対象外」（medium）
 - https://www.citadelcloudmanagement.com/blog/saa-c04-vs-saa-c03-what-changed-and-how-to-prepare ：SAA-C04 を現行とする誤情報（low。記録だけ）
 - https://tutorsbot.com/blog/aws-certification-2026-changes-september-30-deadline ：「2026-09-30 で旧版終了」とする誤情報（low。記録だけ）
+
+## 補足（図の仕様の検査で確かめたこと・2026-10-19）
+
+図の仕様（`src/figures/specs.ts`）を書くときに、検査役が WebSearch で確かめた点。問題・レッスンでもこの内容に合わせる。
+
+- **サポートプラン（新プラン）の初回応答の目標**：重大なケースで Business Support+ は 30 分、Enterprise Support は 15 分、Unified Operations は 5 分（AWS News Blog「New and enhanced AWS Support plans」）。Unified Operations の 5 分は、AWS Incident Detection and Response を通した重大なケースに限る（公式の脚注）。どのプランも「目標」で、保証ではない
+- **Trusted Advisor でベーシック（無料）のプランが使えるチェック**：サービスの制限（クォータ）のすべてと、セキュリティ・耐障害性の一部（耐障害性は AWS STS のグローバルエンドポイントの利用のチェック）。すべてのチェックを使えるのは Business Support+ 以上（公式の check reference）
+- **Amazon AppStream 2.0 は 2025-11-06 に Amazon WorkSpaces Applications へ改名**（製品ページは「formerly AppStream 2.0」）。表記は「Amazon WorkSpaces Applications（旧称 Amazon AppStream 2.0）」
+- **permission set の日本語**：公式の日本語版でも「アクセス許可セット」「アクセス権限セット」「権限セット」が混在する。アプリでは「アクセス許可セット」に統一し、英語名 permission set を添える
+- **AWS SCT**：提供終了の公式告知は見つからなかった。AWS は管理型の DMS Schema Conversion も案内しているが、試験ガイド（CLF 3.4）が SCT を挙げているので SCT で教え、「DMS Schema Conversion でも変換できる」と添える
+- **S3 のバケット名**：2026-03 に「アカウントリージョナル名前空間」が出たが、通常のバケット名が全体で一意である決まりは変わらない
+- **S3 Glacier Flexible Retrieval**：大量取り出し（Bulk）は 2021-12 から無料。取り出しの料金は取り出し方で変わる
+- **NAT ゲートウェイ**：ゾーン単位のほかに、リージョン単位の NAT ゲートウェイ（自動でマルチ AZ に広がる）がある（公式文書「Regional NAT gateways for automatic multi-AZ expansion」）。料金と発表日は未確認
+- **検査役の知識で書いた数値（公式の出典は未取得。問題の正答には使わない）**：S3 レプリケーションタイムコントロール（RTC）は新しいオブジェクトの 99.99% を 15 分以内（SLA つき）、Aurora のストレージは 6 つのコピーのうち 2 つを失っても書け 3 つを失っても読める、分散プレイスメントグループは 1 つの AZ で 1 グループあたり動いているインスタンス 7 台まで、マルチパートアップロードの目安は 100 MB 以上、S3 Standard-IA・Glacier Flexible Retrieval・Deep Archive の最低保存期間は 30・90・180 日
