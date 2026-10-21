@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * キャッシュを置く場所（静的な図）。上から下へ：
@@ -52,13 +52,20 @@ interface Rect {
   h: number
 }
 
-/** 「キャッシュ」の札（右上） */
+/**
+ * 「キャッシュ」の札（右上）。丸い端でも字の角と縁のあいだが 4 以上残るよう、幅は文字の幅（textWidth）＋左右 10。
+ * 下の辺（r.y + 30）は、説明の 1 行目（字の上端 r.y + 34.7）から 4 以上離す
+ */
+const TAG_SIZE = 13
+const TAG_W = Math.ceil(textWidth('キャッシュ', TAG_SIZE, true)) + 20
+const TAG_H = 22
 function CacheTag({ r }: { r: Rect }) {
-  const w = 78
+  const x = r.x + r.w - TAG_W - 10
+  const y = r.y + 8
   return (
     <g>
-      <rect x={r.x + r.w - w - 10} y={r.y + 9} width={w} height={23} rx={11.5} fill={C.accent} />
-      <Label x={r.x + r.w - w / 2 - 10} y={r.y + 25.5} size={13.5} weight={700} color={C.bg}>
+      <rect x={x} y={y} width={TAG_W} height={TAG_H} rx={TAG_H / 2} fill={C.accent} />
+      <Label x={x + TAG_W / 2} y={y + TAG_H / 2 + TAG_SIZE * 0.38} size={TAG_SIZE} weight={700} color={C.bg}>
         キャッシュ
       </Label>
     </g>

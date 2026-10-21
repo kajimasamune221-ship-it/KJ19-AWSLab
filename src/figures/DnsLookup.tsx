@@ -42,15 +42,15 @@ const BAR_W = W - 8 - BAR_X
 const QX = 70
 const AX = 100
 const ROOT = { y: 304, h: 44 }
-const COM = { y: 388, h: 44 }
-const R53 = { y: 472, h: 104 }
+const COM = { y: 390, h: 44 }
+const R53 = { y: 476, h: 108 }
 /** 問い合わせの枝が入る高さ（バーの上端から） */
 const BRANCH_DY = 22
-/** 答えの吹き出しの中心（バーの下端から） */
-const ANS_DY = 14
+/** 答えの吹き出しの中心（バーの下端から。吹き出しの上の辺をバーの下の辺から 6 ほど離し、線が二重に見えないようにする） */
+const ANS_DY = 20
 
 // ---- TTL の説明（いちばん下） ----
-const TTL = { x: 40, y: 616, w: W - 48, h: 50 }
+const TTL = { x: 40, y: 626, w: W - 48, h: 64 }
 const H = TTL.y + TTL.h + 8
 
 type Tone = 'accent' | 'info' | 'ok' | 'amber'
@@ -190,11 +190,16 @@ export default function DnsLookup({ step }: FigureProps) {
   ]
 
   const tx = BAR_X + 14
-  // 名前の列は、3 コマ目で強調する行の四角（左端 BAR_X + 12）から 10 ほど内側に置く
-  const col = { name: tx + 8, type: tx + 180, value: tx + 226, ttl: tx + 338 }
+  // 名前の列は、3 コマ目で強調する行の四角（左端 HL.x）から 8 ほど内側に置く
+  const col = { name: tx + 10, type: tx + 180, value: tx + 226, ttl: tx + 338 }
   const headY = R53.y + 50
   const rowY = R53.y + 62
-  const rowH = 28
+  const rowH = 36
+  /** レコードの表の枠 */
+  const TABLE = { x: BAR_X + 10, y: R53.y + 36, w: BAR_W - 20, h: rowH + 26 }
+  /** 強調の四角（行・TTL のマス）は、表の枠の線から 6 内側（線が二重に見えないように）。高さ 24 の中に字を上下 5 ずつあけて置く */
+  const HL = { x: TABLE.x + 6, y: rowY + 6, w: TABLE.w - 12, h: 24 }
+  const rowBase = HL.y + 17
 
   return (
     // 横にスクロールしない大きさなので、kit の「横にスクロールできます」の案内は隠す
@@ -233,7 +238,7 @@ export default function DnsLookup({ step }: FigureProps) {
         {/* ---------- ブラウザー ⇄ リゾルバー ---------- */}
         <Fade show={s >= 1} k={k}>
           <VArrow x={Q0_X} y1={ROW1_BOTTOM} y2={RES.y - 3} on={s === 1 || s === 4} />
-          <Label x={Q0_X - 6} y={RES.y - 22} size={11} anchor="end" color={C.muted}>
+          <Label x={Q0_X - 6} y={RES.y - 22} size={12} anchor="end" color={C.muted}>
             問い合わせ
           </Label>
         </Fade>
@@ -255,7 +260,7 @@ export default function DnsLookup({ step }: FigureProps) {
           <Label x={RES.x + 14} y={RES.y + 41} size={12.5} anchor="start">
             名前解決（名前 → IP アドレス）を代わりに行う係
           </Label>
-          <Label x={RES.x + 14} y={RES.y + 58} size={11.5} anchor="start" color={C.muted}>
+          <Label x={RES.x + 14} y={RES.y + 58} size={12} anchor="start" color={C.muted}>
             例：プロバイダーの DNS サーバー
           </Label>
           {/* キャッシュの引き出し */}
@@ -287,10 +292,10 @@ export default function DnsLookup({ step }: FigureProps) {
           {/* 問い合わせの幹と枝（実線・下向き） */}
           {/* 通り道の名前：幹の左に「問い合わせ」、答えの通り道の右に「答え」 */}
           <Fade show={s >= 2} k={k}>
-            <Label x={QX - 7} y={RES_B + 24} size={11} anchor="end" color={C.muted}>
+            <Label x={QX - 7} y={RES_B + 24} size={12} anchor="end" color={C.muted}>
               問い合わせ
             </Label>
-            <Label x={AX + 8} y={RES_B + 24} size={11} anchor="start" color={C.muted}>
+            <Label x={AX + 8} y={RES_B + 24} size={12} anchor="start" color={C.muted}>
               答え
             </Label>
           </Fade>
@@ -343,24 +348,24 @@ export default function DnsLookup({ step }: FigureProps) {
               </tspan>
             </text>
             {/* レコードの表：見出しと 1 行 */}
-            <rect x={BAR_X + 10} y={R53.y + 36} width={BAR_W - 20} height={rowH + 26} rx={6} fill={C.bg} stroke={C.line} strokeWidth={1} />
-            <line x1={BAR_X + 10} y1={rowY} x2={BAR_X + BAR_W - 10} y2={rowY} stroke={C.line} strokeWidth={1} />
+            <rect x={TABLE.x} y={TABLE.y} width={TABLE.w} height={TABLE.h} rx={6} fill={C.bg} stroke={C.line} strokeWidth={1} />
+            <line x1={TABLE.x} y1={rowY} x2={TABLE.x + TABLE.w} y2={rowY} stroke={C.line} strokeWidth={1} />
             {[
               { x: col.name, t: '名前' },
               { x: col.type, t: '種類' },
               { x: col.value, t: '値' },
               { x: col.ttl, t: 'TTL' },
             ].map((c) => (
-              <Label key={c.t} x={c.x} y={headY + 4} size={11.5} anchor="start" color={C.muted}>
+              <Label key={c.t} x={c.x} y={headY + 4} size={12} anchor="start" color={C.muted}>
                 {c.t}
               </Label>
             ))}
             {/* レコードの行（3 コマ目で強調。TTL のマスは 5 コマ目から） */}
             <motion.rect
-              x={BAR_X + 12}
-              y={rowY + 2}
-              width={BAR_W - 24}
-              height={rowH - 4}
+              x={HL.x}
+              y={HL.y}
+              width={HL.w}
+              height={HL.h}
               rx={4}
               initial={false}
               animate={{ opacity: r53On ? 1 : 0 }}
@@ -369,17 +374,17 @@ export default function DnsLookup({ step }: FigureProps) {
               stroke={C.accent}
               strokeWidth={1.5}
             />
-            {cached && <rect x={col.ttl - 8} y={rowY + 2} width={44} height={rowH - 4} rx={4} fill={C.amberSoft} stroke={C.amber} strokeWidth={1.5} />}
-            <Label x={col.name} y={rowY + 19} size={12.5} anchor="start" mono weight={700}>
+            {cached && <rect x={col.ttl - 8} y={HL.y} width={HL.x + HL.w - (col.ttl - 8)} height={HL.h} rx={4} fill={C.amberSoft} stroke={C.amber} strokeWidth={1.5} />}
+            <Label x={col.name} y={rowBase} size={12.5} anchor="start" mono weight={700}>
               www.example.com
             </Label>
-            <Label x={col.type} y={rowY + 19} size={12.5} anchor="start" weight={700}>
+            <Label x={col.type} y={rowBase} size={12.5} anchor="start" weight={700}>
               A
             </Label>
-            <Label x={col.value} y={rowY + 19} size={12.5} anchor="start" mono weight={700}>
+            <Label x={col.value} y={rowBase} size={12.5} anchor="start" mono weight={700}>
               192.0.2.10
             </Label>
-            <Label x={col.ttl} y={rowY + 19} size={12.5} anchor="start" weight={700}>
+            <Label x={col.ttl} y={rowBase} size={12.5} anchor="start" weight={700}>
               300
             </Label>
           </NsBar>
@@ -396,11 +401,12 @@ export default function DnsLookup({ step }: FigureProps) {
           </Label>
           {s === 5 ? (
             <Fade show k={k} delay={0.4}>
-              <Bubble x={TTL.x + 14} cy={TTL.y + 37} w={200} text="短い＝変更が早く伝わる" tone="amber" />
-              <Bubble x={TTL.x + 226} cy={TTL.y + 37} w={200} text="長い＝問い合わせが減る" tone="amber" />
+              {/* 札は 1 行目の字の下から 6、外の箱の下の線から 6 ほど離す（線が二重に見えないように） */}
+              <Bubble x={TTL.x + 14} cy={TTL.y + 43} w={200} text="短い＝変更が早く伝わる" tone="amber" />
+              <Bubble x={TTL.x + 226} cy={TTL.y + 43} w={200} text="長い＝問い合わせが減る" tone="amber" />
             </Fade>
           ) : (
-            <Label x={TTL.x + 14} y={TTL.y + 40} size={12.5} anchor="start" color={C.muted}>
+            <Label x={TTL.x + 14} y={TTL.y + 44} size={12.5} anchor="start" color={C.muted}>
               その間はルートや Route 53 に尋ねない（下のネームサーバーには行かない）
             </Label>
           )}

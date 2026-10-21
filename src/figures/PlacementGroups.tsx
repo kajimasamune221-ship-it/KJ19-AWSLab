@@ -20,11 +20,13 @@ const TOP = 8
 const LEGEND_H = 48
 /** 区画の見出し（名前＋一言）の高さ */
 const HEAD_H = 54
-/** ラック（縦長の箱）の幅と高さ */
+/** ラック（縦長の箱）の幅と高さ（中のインスタンス 4 台が、見出し帯の線・下の辺と 5 ほどあく高さ） */
 const RACK_W = 66
-const RACK_H = 108
-/** ラックの見出し帯の高さ */
-const RACK_HEAD = 18
+const RACK_H = 114
+/** ラックの見出し帯の高さ（見出し〈11.5〉の字の上下と、箱の上の辺・帯の下の線のあいだが 5 ほどあく高さ） */
+const RACK_HEAD = 23
+/** 見出し帯の上端から、見出しの文字の基準線まで */
+const RACK_HEAD_BASE = 16
 /** ラックの上の札（パーティションの番号）の高さと、札とラックのすき間 */
 const TAG_H = 22
 const TAG_GAP = 6
@@ -147,7 +149,7 @@ function RackBox({ x, y, rack, tone }: { x: number; y: number; rack: Rack; tone:
       <rect x={x} y={y} width={w} height={RACK_H} rx={6} fill={C.bg} stroke={C[tone]} strokeWidth={1.8} />
       <path d={`M${x} ${y + RACK_HEAD}V${y + 6}a6 6 0 0 1 6 -6h${w - 12}a6 6 0 0 1 6 6v${RACK_HEAD - 6}z`} fill={C[`${tone}Soft` as const]} />
       <line x1={x} y1={y + RACK_HEAD} x2={x + w} y2={y + RACK_HEAD} stroke={C[tone]} strokeWidth={1} />
-      <Label x={x + w / 2} y={y + 13} size={11.5} weight={700}>
+      <Label x={x + w / 2} y={y + RACK_HEAD_BASE} size={11.5} weight={700}>
         {rack.title}
       </Label>
       {Array.from({ length: rack.rows }, (_, r) => (

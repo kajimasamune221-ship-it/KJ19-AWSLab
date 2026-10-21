@@ -21,8 +21,11 @@ const W = 560
 // ---- 利用者 ----
 const USER_Y = 10
 const USER1_X = 110
-const USER2_X = 330
-const USER_ARROW_Y1 = USER_Y + 62
+/** 2 人目の人。1 人目の吹き出し（右端 約 312）と、胴の左の線のあいだを 10 ほどあける */
+const USER2_X = 336
+/** 人の名前（ベースライン USER_Y + 57）の字の下から 6 ほど下で矢印を始める */
+const USER_NAME_Y = USER_Y + 57
+const USER_ARROW_Y1 = USER_Y + 66
 /** 吹き出しと補足文の左端（人の x から右へ。名前「利用者」と補足文がつながって読めないよう間をあける） */
 const BUBBLE_DX = 30
 
@@ -51,7 +54,7 @@ const BAR_TR = BAR_X + BAR_W - 14
 
 // ---- 札（問い合わせ）----
 const CARD_W = 22
-const CARD_H = 20
+const CARD_H = 22
 const CARD_STEP = 26
 const CARDS = Array.from({ length: 10 }, (_, i) => i)
 
@@ -84,7 +87,7 @@ function Person({ x, y, label, on }: { x: number; y: number; label: string; on: 
     <g>
       <circle cx={x} cy={y + 9} r={8} fill={C.bg} stroke={color} strokeWidth={2} />
       <path d={`M${x - 12} ${y + 40}v-9q0 -12 12 -12q12 0 12 12v9z`} fill={C.bg} stroke={color} strokeWidth={2} strokeLinejoin="round" />
-      <Label x={x} y={y + 56} size={13} weight={700} color={on ? C.accent : C.fg}>
+      <Label x={x} y={USER_NAME_Y - USER_Y + y} size={13} weight={700} color={on ? C.accent : C.fg}>
         {label}
       </Label>
     </g>
@@ -122,7 +125,8 @@ function Chip({ x, y, text, active, tone = 'accent', right = false, muted = fals
     </g>
   )
 }
-const chipW = (text: string) => Math.ceil(textWidth(text, 13, true)) + 18
+/** チップの幅：文字の見積もり＋左右 12 ずつ（丸い端でも字と枠のあいだが 4 以上残る） */
+const chipW = (text: string) => Math.ceil(textWidth(text, 13, true)) + 24
 
 /** ✓ か × の印 */
 function Mark({ cx, cy, ok }: { cx: number; cy: number; ok: boolean }) {
@@ -189,7 +193,7 @@ function Branch({ y, state }: { y: number; state: 'answer' | 'no' | 'wait' }) {
 
 /** ヘルスチェックの行（バーの 2 行目） */
 /** ヘルスチェックの行の部品の x（文字の幅を見積もって、それぞれ 8 以上あける） */
-const HEALTH_MARK_X = BAR_TX + textWidth('ヘルスチェック：', 13) + 8 + 8
+const HEALTH_MARK_X = BAR_TX + textWidth('ヘルスチェック：', 13) + 8 + 10
 const HEALTH_STATE_X = HEALTH_MARK_X + 8 + 6
 
 /**
@@ -291,7 +295,7 @@ export default function Route53Routing({ step }: FigureProps) {
           </Fade>
         )}
         {s !== 2 && (
-          <Label x={USER1_X + BUBBLE_DX} y={USER_Y + 56} size={12.5} anchor="start" color={C.muted}>
+          <Label x={USER1_X + BUBBLE_DX} y={USER_NAME_Y} size={12.5} anchor="start" color={C.muted}>
             {s === 1 ? '同じ名前を 10 回問い合わせる' : '名前（ドメイン名）を問い合わせる'}
           </Label>
         )}
@@ -321,7 +325,8 @@ export default function Route53Routing({ step }: FigureProps) {
 
         {/* ---------- 通り道（左の縦の線） ---------- */}
         <motion.path d={trunk} fill="none" stroke={C.line} strokeWidth={1.8} strokeLinejoin="round" initial={false} animate={{ d: trunk }} transition={{ duration: 0.3 * k }} />
-        <Label x={LANE_X + 8} y={LANE_TOP + 13} size={11} anchor="start" color={C.muted}>
+        {/* 通り道の横の線（LANE_TOP）の下に、字の上を 4 以上あけて置く */}
+        <Label x={LANE_X + 8} y={LANE_TOP + 15} size={11} anchor="start" color={C.muted}>
           答え
         </Label>
 

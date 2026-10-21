@@ -1,4 +1,4 @@
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * 運用の道具の使い分け（静的な図）。
@@ -136,11 +136,14 @@ function MarkIcon({ x, y, mark, tone }: { x: number; y: number; mark: Mark; tone
   }
 }
 
-/** 1本のバー */
+/**
+ * 1本のバー。上から：名前（17）→ 何を扱うか（14）→ 吹き出し。右上に見る対象の札（y+12〜36）。
+ * 「何を扱うか」の行は札の下を通ることがあるので、札の下の辺から 4 以上下げ（y+54）、吹き出しのしっぽの先（y+62）とも 4 以上あける
+ */
 function ToolBar({ tool, y }: { tool: Tool; y: number }) {
   const tone = tool.tone
-  const tagW = tool.target.length * 13 + 24
-  const bubbleY = y + 66
+  const tagW = Math.ceil(textWidth(tool.target, 13, true)) + 24
+  const bubbleY = y + 70
   const bubbleH = 34
   return (
     <g>
@@ -152,7 +155,7 @@ function ToolBar({ tool, y }: { tool: Tool; y: number }) {
       <Label x={TEXT_X} y={y + 30} size={17} weight={700} anchor="start">
         {tool.name}
       </Label>
-      <Label x={TEXT_X} y={y + 51} size={14} anchor="start">
+      <Label x={TEXT_X} y={y + 54} size={14} anchor="start">
         {tool.desc}
       </Label>
 

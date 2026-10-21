@@ -23,7 +23,7 @@ const TR = BAR_R - 12
 const LINE = 18
 /** 1 行目（名前）と 2 行目（流れ）の高さ */
 const HEAD_H = 34
-const FLOW_H = 52
+const FLOW_H = 54
 const BAR_GAP = 14
 const TOP = 34
 
@@ -132,7 +132,8 @@ function LockIcon({ x, y, color }: { x: number; y: number; color: string }) {
 /** 鍵の持ち主の札（右上） */
 function OwnerTag({ y, owner }: { y: number; owner: Method['owner'] }) {
   const text = `鍵の持ち主：${owner}`
-  const w = Math.ceil(textWidth(text, 12.5, true)) + 44
+  // 左 36（鍵の絵の分）＋右の余白 12
+  const w = Math.ceil(textWidth(text, 12.5, true)) + 48
   const x = TR - w
   return (
     <g>
@@ -164,39 +165,62 @@ function RArrow({ x1, x2, y }: { x1: number; x2: number; y: number }) {
   return <line x1={x1} y1={y} x2={x2 - 2} y2={y} stroke={C.fg} strokeWidth={1.8} markerEnd="url(#arrow)" />
 }
 
-/** 2 行目の流れ：データ → 錠 → S3。枠で「どこで錠が掛かるか」を示す */
+/**
+ * 枠の見出し：枠の上の線に載せるタブ形の札（バーと同じ色の下地で線を隠す。fieldset の legend と同じ描き方）。
+ * 字の中心を枠の線の高さ（y）にそろえる
+ */
+const LEGEND_SIZE = 12
+const LEGEND_PAD = 10
+const legendW = (text: string) => Math.ceil(textWidth(text, LEGEND_SIZE, true)) + LEGEND_PAD * 2
+/** 枠の幅：中身の幅と「見出しの札（枠の左端から 8）＋右の角の丸みまで 14」の大きい方 */
+const frameW = (content: number, legend: string) => Math.max(content, 8 + legendW(legend) + 14)
+
+function FrameLegend({ x, y, text }: { x: number; y: number; text: string }) {
+  const size = LEGEND_SIZE
+  const pad = LEGEND_PAD
+  const w = legendW(text)
+  return (
+    <g>
+      <rect x={x} y={y - 10} width={w} height={20} fill={C.panel} />
+      <Label x={x + pad} y={y + 4.5} size={size} anchor="start" weight={700} color={C.accent}>
+        {text}
+      </Label>
+    </g>
+  )
+}
+
+/** 2 行目の流れ：データ → 錠 → S3。枠で「どこで錠が掛かるか」を示す（枠の見出しは上の線に載せる） */
 function FlowRow({ y, where }: { y: number; where: Method['where'] }) {
-  const by = y + 20
-  const cy = by + 13
   const frameY = y + 4
-  const frameH = 46
+  const frameH = 45
+  /** 小さな箱の上端（見出しの字の下から 6 ほどあける）。箱の下から枠の下の線までは 4.5 */
+  const by = frameY + 13
+  const cy = by + 13
   if (where === 's3') {
-    // データ → ［S3 の中：錠 暗号化 → 保存］
+    // データ → ［S3 の中：錠 暗号化 → 保存］。「S3 に保存」は枠の右の縁から 10 内側にそろえる
+    const legend = 'S3 の中で暗号化（サーバー側）'
     const fx = 140
-    const fw = 212
+    const fw = frameW(212, legend)
     return (
       <g>
         <Mini x={TX} y={by} w={56} text="データ" />
         <RArrow x1={TX + 56} x2={fx} y={cy} />
         <rect x={fx} y={frameY} width={fw} height={frameH} rx={8} fill="none" stroke={C.accent} strokeWidth={1.5} strokeDasharray="5 4" />
-        <Label x={fx + 10} y={frameY + 12.5} size={12} anchor="start" weight={700} color={C.accent}>
-          S3 の中で暗号化（サーバー側）
-        </Label>
+        <FrameLegend x={fx + 8} y={frameY} text={legend} />
         <Mini x={fx + 10} y={by} w={78} text="暗号化" lock tone="accent" />
-        <RArrow x1={fx + 88} x2={fx + 112} y={cy} />
-        <Mini x={fx + 112} y={by} w={90} text="S3 に保存" />
+        <RArrow x1={fx + 88} x2={fx + fw - 100} y={cy} />
+        <Mini x={fx + fw - 100} y={by} w={90} text="S3 に保存" />
       </g>
     )
   }
-  // ［アプリの中：データ → 錠 暗号化］ → S3：暗号文を保存（枠の幅は、上の見出しと「→ 暗号文」が右の縁と 8 以上離れる幅）
+  // ［アプリの中：データ → 錠 暗号化］ → S3：暗号文を保存（枠の幅は、上の見出しの札と「→ 暗号文」が右の縁と 8 以上離れる幅）
+  const legend = 'アプリの中で暗号化（クライアント側）'
   const fx = TX
-  const fw = 246
+  const fw = frameW(246, legend)
   return (
     <g>
       <rect x={fx} y={frameY} width={fw} height={frameH} rx={8} fill="none" stroke={C.accent} strokeWidth={1.5} strokeDasharray="5 4" />
-      <Label x={fx + 10} y={frameY + 12.5} size={12} anchor="start" weight={700} color={C.accent}>
-        アプリの中で暗号化（クライアント側）
-      </Label>
+      <FrameLegend x={fx + 8} y={frameY} text={legend} />
       <Mini x={fx + 10} y={by} w={56} text="データ" />
       <RArrow x1={fx + 66} x2={fx + 90} y={cy} />
       <Mini x={fx + 90} y={by} w={78} text="暗号化" lock tone="accent" />
@@ -213,7 +237,8 @@ function Bar({ m, y }: { m: Method; y: number }) {
   const h = barH(m)
   const nameW = Math.ceil(textWidth(m.name, 15, true))
   const lines: ReactNode[] = []
-  let ly = y + HEAD_H + FLOW_H + 16
+  // 1 行目の字の上端を、上の点線（区切り）から 6 ほど離す
+  let ly = y + HEAD_H + FLOW_H + 20
   for (const r of m.rows) {
     r.lines.forEach((t, i) => {
       lines.push(

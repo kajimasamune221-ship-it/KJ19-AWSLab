@@ -1,6 +1,6 @@
 import { motion, useReducedMotionConfig } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * ストリーミングデータの分析の流れ（5コマ）。上から下への流れ図：
@@ -40,6 +40,16 @@ const GLUE = row(452, 58)
 const ATH = row(544, 58)
 const QS = row(636, 58)
 const H = QS.y + QS.h + 12
+
+/**
+ * 発生源の段の小さな札（14 の文字）。幅は kit の textWidth ＋左右 10、札のあいだ 8。
+ * 角の丸みは小さめ（両端を半円にすると、字の端の上下が丸みの線に近づく）
+ */
+const SRC_CHIPS = ['センサー', 'スマホのアプリ', 'ログ'].reduce<{ t: string; x: number; w: number }[]>((out, t) => {
+  const prev = out[out.length - 1]
+  out.push({ t, x: prev ? prev.x + prev.w + 8 : 14, w: Math.ceil(textWidth(t, 14)) + 20 })
+  return out
+}, [])
 
 /** 段の状態：今のコマ／もう通った／まだ */
 type Phase = 'now' | 'past' | 'future'
@@ -175,14 +185,10 @@ export default function KinesisPipeline({ step }: FigureProps) {
         <Label x={SRC.x + 14} y={SRC.y + 23} size={15} weight={700} anchor="start">
           データの発生源
         </Label>
-        {[
-          { t: 'センサー', x: 14, w: 72 },
-          { t: 'スマホのアプリ', x: 94, w: 114 },
-          { t: 'ログ', x: 216, w: 48 },
-        ].map((c) => (
+        {SRC_CHIPS.map((c) => (
           <g key={c.t}>
-            <rect x={SRC.x + c.x} y={SRC.y + 34} width={c.w} height={22} rx={11} fill={C.bg} stroke={s === 0 ? C.accent : C.line} strokeWidth={1.4} />
-            <Label x={SRC.x + c.x + c.w / 2} y={SRC.y + 50} size={14}>
+            <rect x={SRC.x + c.x} y={SRC.y + 33} width={c.w} height={24} rx={8} fill={C.bg} stroke={s === 0 ? C.accent : C.line} strokeWidth={1.4} />
+            <Label x={SRC.x + c.x + c.w / 2} y={SRC.y + 50.3} size={14}>
               {c.t}
             </Label>
           </g>

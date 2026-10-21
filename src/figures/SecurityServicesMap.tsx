@@ -33,8 +33,13 @@ const EDGE = { x: PATH_X, y: 86, w: PATH_W, h: 138 }
 const SHIELD = { x: 22, y: 120, w: 208, h: 44 }
 const WAF = { x: 22, y: 172, w: 208, h: 44 }
 const VPC = { x: PATH_X, y: 252, w: PATH_W, h: 236 }
-const SUBNET = { x: 20, y: 284, w: 212, h: 196 }
+/**
+ * ネットワーク ACL は「サブネットの門番」なので、サブネットの点線の枠の上の辺にまたがる門として描く
+ * （枠の上の辺は ACL の箱の後ろに隠れる。枠は ACL の箱より左右 4 ずつ内側。枠の線と箱の線が二重に見えないように。
+ * ACL の箱の右の辺は、GuardDuty の点線の端の点〈VPC の枠の上〉から 5 あける）
+ */
 const NACL = { x: 20, y: 284, w: 212, h: 42 }
+const SUBNET = { x: NACL.x + 4, y: NACL.y + NACL.h / 2, w: NACL.w - 8, h: 480 - (NACL.y + NACL.h / 2) }
 const SG = { x: 36, y: 338, w: 180, h: 118 }
 const EC2 = { x: 66, y: 384, w: 120, h: 48 }
 const S3 = { x: 62, y: 524, w: 128, h: 62 }
@@ -185,7 +190,8 @@ export default function SecurityServicesMap(_: FigureProps) {
           VPC
         </FrameTitle>
         <rect x={SUBNET.x} y={SUBNET.y} width={SUBNET.w} height={SUBNET.h} rx={8} fill="none" stroke={C.line} strokeWidth={1.5} strokeDasharray="6 4" />
-        <Label x={SUBNET.x + 8} y={SUBNET.y + SUBNET.h - 8} size={12} anchor="start" color={C.muted}>
+        {/* 枠の名前は右下に置く（左下は EC2 → S3 の線が通る） */}
+        <Label x={SUBNET.x + SUBNET.w - 8} y={SUBNET.y + SUBNET.h - 8} size={12} anchor="end" color={C.muted}>
           サブネット
         </Label>
         <Guard {...NACL} name="ネットワーク ACL" desc="サブネットの門番" />

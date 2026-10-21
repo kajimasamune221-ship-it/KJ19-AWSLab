@@ -82,8 +82,8 @@ const LEGEND_X = 12
 /** 凡例の文字の左端（見本の線の右） */
 const LEGEND_TEXT_X = LEGEND_X + 52
 const SUMMARY_TEXT = '＝境目は右の列ほど上がる（AWS の担当が広い）'
-/** まとめの右向きの矢印の始まり（まとめの文字の幅の見積もり＋すき間 10 の右） */
-const SUMMARY_ARROW_X = LEGEND_TEXT_X + textWidth(SUMMARY_TEXT, 14, true) + 10
+/** まとめの右向きの矢印の始まり（まとめの文字の幅の見積もり＋すき間 18 の右。ヒラギノの英字の広さを見込んで広めに） */
+const SUMMARY_ARROW_X = LEGEND_TEXT_X + textWidth(SUMMARY_TEXT, 14, true) + 18
 /** 1コマ目の「ここはサービスによって変わる」の 2 行 */
 const VARY_TITLE = 'ここはサービスによって変わる'
 const VARY_SUB = '（次のコマから EC2・RDS・Lambda の順に見る）'
@@ -104,6 +104,7 @@ function Cell({
   active,
   sub,
   unknown,
+  covered,
   delay,
   k,
 }: {
@@ -114,12 +115,15 @@ function Cell({
   active: boolean
   sub?: string
   unknown: boolean
+  /** 2コマ目の「ここはサービスによって変わる」の枠の下になるマス（下書きの点線の枠を描かない。枠の線と二重にならないように） */
+  covered: boolean
   delay: number
   k: number
 }) {
   const tone = owner === 'aws' ? 'info' : 'amber'
   const fill = owner === 'none' ? C.panel : C[`${tone}Soft` as const]
   const stroke = owner === 'none' ? C.line : C[tone]
+  if (covered && !shown) return null
   return (
     <g>
       <rect x={x} y={y} width={COL_W} height={ROW_H} rx={6} fill={C.panel} stroke={C.line} strokeWidth={1.2} strokeDasharray="4 4" />
@@ -269,6 +273,7 @@ export default function SharedResponsibility({ step }: FigureProps) {
                 active={active}
                 sub={current ? s.subs[li] : undefined}
                 unknown={step >= 2}
+                covered={step === 1 && !base && !top}
                 delay={delay}
                 k={k}
               />
@@ -279,26 +284,23 @@ export default function SharedResponsibility({ step }: FigureProps) {
         {/* 1コマ目：真ん中の層はサービスによって変わる */}
         {step === 1 && (
           <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 * k, delay: 0.3 * k }}>
+            {/* 真ん中の層のマスとちょうど同じ範囲に置く（下のマスの点線の枠は描かないので、線が二重にならない。上下の層のマスとは層のすき間 4 だけあく） */}
             <rect
-              x={colX(0) - 2}
-              y={rowY(ALWAYS_CUST_FROM - 1) - 2}
-              width={colX(2) + COL_W - colX(0) + 4}
-              height={rowY(BASE_AWS) + ROW_H - rowY(ALWAYS_CUST_FROM - 1) + 4}
+              x={colX(0)}
+              y={rowY(ALWAYS_CUST_FROM - 1)}
+              width={colX(2) + COL_W - colX(0)}
+              height={rowY(BASE_AWS) + ROW_H - rowY(ALWAYS_CUST_FROM - 1)}
               rx={10}
               fill={C.bg}
-              fillOpacity={0.85}
               stroke={C.accent}
               strokeWidth={2}
               strokeDasharray="7 4"
             />
-            {/* 文字の下に不透明な下地（半透明の枠ごしに、後ろのマスの点線が文字に透けないように） */}
             {(() => {
               const cx = colX(0) + (colX(2) + COL_W - colX(0)) / 2
               const cy = (rowY(ALWAYS_CUST_FROM - 1) + rowY(BASE_AWS) + ROW_H) / 2
-              const w = Math.max(textWidth(VARY_TITLE, 17, true), textWidth(VARY_SUB, 13)) + 20
               return (
                 <>
-                  <rect x={cx - w / 2} y={cy - 24} width={w} height={54} rx={8} fill={C.bg} />
                   <Label x={cx} y={cy - 4} size={17} weight={700}>
                     {VARY_TITLE}
                   </Label>

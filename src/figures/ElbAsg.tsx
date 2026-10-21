@@ -35,7 +35,8 @@ const ROW_Y = [AZ_Y + 32, AZ_Y + 94, AZ_Y + 156]
 const M_LABEL_Y = AZ_Y + AZ_H + 28
 const BAR = { x: 22, y: M_LABEL_Y + 10, w: 430, h: 20 }
 const TARGET = 0.5
-const M_NOTE_Y = BAR.y + BAR.h + 20
+/** メーターの下の文字（目標の点線の下の端から 5 以上、グループの点線の枠から 6 以上あける） */
+const M_NOTE_Y = BAR.y + BAR.h + 21
 
 const H = ASG.y + ASG.h + 8
 
@@ -218,7 +219,8 @@ function Meter({ value, status, over, on, k }: { value: number; status: string; 
       <rect x={BAR.x} y={BAR.y} width={BAR.w} height={BAR.h} rx={4} fill={C.panel} stroke={C.line} strokeWidth={1.5} />
       <motion.rect x={BAR.x} y={BAR.y} height={BAR.h} rx={4} fill={C.info} initial={false} animate={{ width: base }} transition={t} />
       <motion.rect x={tx} y={BAR.y} height={BAR.h} fill={C.warn} initial={false} animate={{ width: extra }} transition={t} />
-      <line x1={tx} y1={BAR.y - 6} x2={tx} y2={BAR.y + BAR.h + 6} stroke={C.fg} strokeWidth={2} strokeDasharray="4 3" />
+      {/* 目標の点線：長さ 32（点線の 4・3 のくり返しで、上下の端に 4 の線が来る）。下の端は「目標 50%」の字から 5 ほど離す */}
+      <line x1={tx} y1={BAR.y - 8} x2={tx} y2={BAR.y + BAR.h + 4} stroke={C.fg} strokeWidth={2} strokeDasharray="4 3" />
       <Label x={tx} y={M_NOTE_Y} size={13} weight={700}>
         目標 {Math.round(TARGET * 100)}%
       </Label>
@@ -336,7 +338,8 @@ export default function ElbAsg({ step }: FigureProps) {
                 stroke={down ? C.warn : C.line}
                 strokeWidth={down ? 2.5 : 1.5}
               />
-              <Label x={AZS[az].x + 10} y={AZ_Y + 20} size={13} weight={700} anchor="start" color={down ? C.warn : C.muted}>
+              {/* 「AZ-a（障害）」の右端は左上の EC2 の × の丸に近いので、少し上に置く */}
+              <Label x={AZS[az].x + 10} y={AZ_Y + 18} size={13} weight={700} anchor="start" color={down ? C.warn : C.muted}>
                 {down ? 'AZ-a（障害）' : `AZ-${az}`}
               </Label>
             </g>

@@ -14,7 +14,9 @@ type Tone = 'accent' | 'info' | 'warn' | 'ok' | 'amber'
 
 const W = 560
 const TOP = 8
-const PANEL_H = 156
+/** 段の高さ。要点の 1 行目は、上の小さな図（箱・雲の下の辺〈段の上から 114〉）と字の上が 6 ほどあく位置（POINT_Y）に置く */
+const PANEL_H = 160
+const POINT_Y = 133
 const GAP = 10
 const H = TOP + PANEL_H * 4 + GAP * 3 + 8
 
@@ -41,7 +43,7 @@ function Panel({ i, title, tag, tagW, tone, points, children }: { i: number; tit
       </Label>
       {children}
       {points.map((p, k) => (
-        <Label key={k} x={24} y={y + 128 + k * 18} size={13} anchor="start">
+        <Label key={k} x={24} y={y + POINT_Y + k * 18} size={13} anchor="start">
           {`・${p}`}
         </Label>
       ))}
@@ -100,8 +102,9 @@ function Peering() {
     <g>
       {/* 行けない道（A の下から C の下へ。真ん中に札を載せる） */}
       <path d={`M${A.x + A.w / 2} ${by + bh}V${ny}H${Cc.x + Cc.w / 2}V${by + bh + 3}`} fill="none" stroke={C.warn} strokeWidth={2} strokeDasharray="6 4" markerEnd="url(#arrow-warn)" />
-      <rect x={132} y={ny - 11} width={296} height={22} rx={11} fill={C.bg} stroke={C.warn} strokeWidth={1.5} />
-      <Label x={280} y={ny + 4.5} size={13} weight={700} color={C.warn}>
+      {/* 札の高さは 24（13 の太字の上下と枠の線が 4 以上あく）。字は上下の真ん中に置く */}
+      <rect x={132} y={ny - 12} width={296} height={24} rx={12} fill={C.bg} stroke={C.warn} strokeWidth={1.5} />
+      <Label x={280} y={ny + 5} size={13} weight={700} color={C.warn}>
         ✕ A から C へは行けない（推移的ではない）
       </Label>
 
@@ -172,11 +175,12 @@ function SiteToSiteVpn() {
   return (
     <g>
       <rect x={cloud.x} y={cloud.y} width={cloud.w} height={cloud.h} rx={28} fill="none" stroke={C.line} strokeWidth={1.6} strokeDasharray="5 4" />
-      <Label x={cloud.x + cloud.w / 2} y={d + 17} size={12} color={C.muted}>
+      {/* 「インターネット」は雲の上の線と上の管のあいだ、「暗号化トンネル」は下の管と雲の下の線のあいだに、字の上下が 4 以上あく位置で置く */}
+      <Label x={cloud.x + cloud.w / 2} y={d + 15.5} size={12} color={C.muted}>
         インターネット
       </Label>
       {/* トンネル（管）。冗長化のため2本 */}
-      {[ty - 12, ty + 2].map((y) => (
+      {[ty - 13, ty + 1].map((y) => (
         <rect key={y} x={left.x + left.w} y={y} width={right.x - left.x - left.w} height={10} rx={5} fill={C.amberSoft} stroke={C.amber} strokeWidth={2} />
       ))}
       <Label x={cloud.x + cloud.w / 2} y={d + 62} size={12} weight={700}>

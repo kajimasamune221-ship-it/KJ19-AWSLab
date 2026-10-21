@@ -7,7 +7,8 @@ import { C, Label, Svg, textWidth, type FigureProps } from './kit'
  * ④ 同じ AZ の EC2 どうし（プライベート IP）無料／⑤ AZ-a ⇄ AZ-c 有料／⑥ EC2 → NAT ゲートウェイ → S3 有料（NAT の処理料金）／
  * ⑦ EC2 → ゲートウェイエンドポイント → S3 無料／⑧ 東京 → 大阪 有料。
  * 有料＝太い実線＋「有料」、無料＝細い点線＋「無料」（色は補助）。VPC の右に線の通り道を取り、線どうしが交差しないようにする。
- * ①② の EC2 はパブリック IP も持つ（箱に「パブリック IP あり」）。NAT の料金のチップは EC2 と重ならないよう AZ-c の帯の右に置く。
+ * ①② の EC2 はパブリックサブネットにあり、パブリック IP も持つ（箱に「パブリック IP あり」、箱の下に「パブリックサブネット」）。NAT の料金のチップは EC2 と重ならないよう AZ-c の帯の右に置く。
+ * ④ の札は、EC2-1 と EC2-2 のあいだ（④ の矢印）の真上に置く（下は「パブリックサブネット」の文字と ⑤ の線で埋まっているため）。
  * 図の下に番号順の凡例 8 行とまとめ。料金の額は書かない。スマホでも横にスクロールしない幅（560）。PC では高さで縮むので、縦は 1000 を超えないように詰める
  */
 
@@ -41,16 +42,19 @@ const AZC = { x: 32, y: 340, w: 393, h: 96 }
 /** EC2（幅・高さ）。幅は IP アドレス（等幅 12）の幅＋左右の余白＋枠の線 */
 const EW = Math.ceil(monoW('10.0.1.20', 12) + 2 * PAD + 2)
 const EH = 46
-/** EC2-1 はパブリック IP も持つので 3 行の箱。幅はいちばん長い「パブリック IP あり」（12.5・太字）で決める */
+/**
+ * EC2-1 はパブリック IP も持つので 3 行の箱。幅はいちばん長い「パブリック IP あり」（12.5・太字）で決める。
+ * 上の辺は EC2-2 とそろえ（上に ④ の札を置く空きを作る）、高さは 3 行の上下に 5 以上の余白が残る 58
+ */
 const EC2_1_SUB = 'パブリック IP あり'
-const EC2_1 = { x: AZA.x + 8, y: 238, w: Math.ceil(textWidth(EC2_1_SUB, 12.5, true) + 2 * PAD + 2), h: 54 }
+const EC2_1 = { x: AZA.x + 8, y: 244, w: Math.ceil(textWidth(EC2_1_SUB, 12.5, true) + 2 * PAD + 2), h: 58 }
 /** EC2-1 と EC2-2 のあいだ（④ の両向きの矢印が入る） */
-const EC2_2 = { x: EC2_1.x + EC2_1.w + 32, y: 242 }
+const EC2_2 = { x: EC2_1.x + EC2_1.w + 32, y: 244 }
 const EC2_3 = { x: 160, y: 354 }
 /** パブリックサブネットと NAT ゲートウェイ（名前は枠のすぐ上）。NAT の幅は「ゲートウェイ」（13・太字）＋余白 */
 const NAT_W = Math.ceil(textWidth('ゲートウェイ', 13, true) + 2 * PAD + 2)
-const PUB = { x: EC2_2.x + EW + 12, y: 233, w: NAT_W + 20, h: 64 }
-const NAT = { x: PUB.x + 10, y: 243, w: NAT_W, h: 44 }
+const PUB = { x: EC2_2.x + EW + 12, y: 235, w: NAT_W + 20, h: 64 }
+const NAT = { x: PUB.x + 10, y: 245, w: NAT_W, h: 44 }
 /** NAT の料金のチップ（AZ-c の帯の右の空き。EC2-3 より右）。幅はいちばん長い行＋余白 */
 const NOTE_LINES = ['NAT ゲートウェイ', '時間とデータ量で有料', '付けたパブリック IPv4', 'アドレスも時間で有料']
 const NOTE_W = Math.ceil(Math.max(...NOTE_LINES.map((t, i) => textWidth(t, 13, i === 0))) + 2 * PAD + 2)
@@ -75,6 +79,14 @@ const L5_X = 226
 const L8_X = 120
 /** ④⑤⑥ の札の y（AZ-a の帯の下の辺の少し上） */
 const PILL_Y = 309
+/**
+ * EC2-1 の置き場所の名前「パブリックサブネット」（12）。AZ-a の帯の点線と EC2-1 のあいだ・①② の線の通り道に、
+ * 枠で囲むすき間がないので、EC2-1 の箱のすぐ下（左端をそろえる）に添える。
+ * ④ の札は、④ の矢印（EC2-1 と EC2-2 のあいだ）の真上、AZ-a の帯の上の点線と箱の上の辺のまん中に置く
+ */
+const EC2_1_SUBNET = 'パブリックサブネット'
+const PILL4_X = (EC2_1.x + EC2_1.w + EC2_2.x) / 2
+const PILL4_Y = (AZA.y + EC2_2.y) / 2
 
 const mid = (b: { y: number; h: number }) => b.y + b.h / 2
 const cx = (b: { x: number; w: number }) => b.x + b.w / 2
@@ -85,7 +97,8 @@ const ec2mid = (b: { y: number }) => b.y + EH / 2
 const BARS_TOP = OSAKA.y + OSAKA.h + 18
 const BAR_X = 12
 const BAR_R = W - 12
-const BAR_H = 28
+/** 凡例の行の高さ。右端のチップ（高さ 22）の上下に 4 ずつあけて、チップの枠と行の枠が二重に見えないようにする */
+const BAR_H = 30
 const BAR_GAP = 4
 
 interface Row {
@@ -135,11 +148,14 @@ function PaidLine({ d, both = false }: { d: string; both?: boolean }) {
   )
 }
 
-/** 線に添える札（「① 無料」「② 有料」）。線の上に置けるよう下地つき */
+/**
+ * 線に添える札（「① 無料」「② 有料」）。線の上に置けるよう下地つき。
+ * 文字と枠のあいだを上下左右とも 4 以上あける（左右は丸い端の分まで見込んで 10 ずつ、高さは 24）
+ */
 function Pill({ x, y, num, paid, size = 13 }: { x: number; y: number; num: string; paid: boolean; size?: number }) {
   const text = `${num} ${paid ? '有料' : '無料'}`
-  const w = Math.ceil(tw(text, size, true)) + 14
-  const h = size + 9
+  const w = Math.ceil(tw(text, size, true)) + 20
+  const h = size + 11
   return (
     <g>
       <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h / 2} fill={paid ? C.amberSoft : C.okSoft} stroke={paid ? C.amber : C.ok} strokeWidth={1.5} />
@@ -150,13 +166,13 @@ function Pill({ x, y, num, paid, size = 13 }: { x: number; y: number; num: strin
   )
 }
 
-/** 凡例の右端のチップ */
+/** 凡例の右端のチップ（高さ 22。文字 12.5 の上下左右に 4 以上の余白） */
 function Chip({ right, y, paid, text }: { right: number; y: number; paid: boolean; text: string }) {
-  const w = Math.ceil(tw(text, 13, true)) + 20
+  const w = Math.ceil(tw(text, 12.5, true)) + 22
   return (
     <g>
       <rect x={right - w} y={y} width={w} height={22} rx={11} fill={paid ? C.amberSoft : C.okSoft} stroke={paid ? C.amber : C.ok} strokeWidth={1.5} />
-      <Label x={right - w / 2} y={y + 15.5} size={13} weight={700}>
+      <Label x={right - w / 2} y={y + 15.5} size={12.5} weight={700}>
         {text}
       </Label>
     </g>
@@ -222,7 +238,8 @@ export default function DataTransferCosts(_: FigureProps) {
         <Node b={CF} label="Amazon CloudFront" size={14} />
         {/* CloudFront → 利用者（CloudFront の料金） */}
         <line x1={CF_UP_X} y1={CF.y} x2={CF_UP_X} y2={USER.y + USER.h + 2} stroke={C.line} strokeWidth={1.8} markerEnd="url(#arrow)" />
-        <Label x={CF_UP_X + 10} y={CF.y - 6} size={12.5} anchor="start" color={C.muted}>
+        {/* 利用者の枠（下の辺 82）と CloudFront の箱（上の辺 104）のまん中に置き、上下とも 4 以上あける */}
+        <Label x={CF_UP_X + 10} y={CF.y - 6.5} size={12} anchor="start" color={C.muted}>
           利用者への送信は CloudFront の料金
         </Label>
 
@@ -245,7 +262,7 @@ export default function DataTransferCosts(_: FigureProps) {
         </Label>
         {/* パブリックサブネット（名前は枠のすぐ上に置く） */}
         <rect x={PUB.x} y={PUB.y} width={PUB.w} height={PUB.h} rx={8} fill="none" stroke={C.line} strokeWidth={1.2} strokeDasharray="3 3" />
-        <Label x={PUB.x + PUB.w} y={PUB.y - 6} size={12.5} anchor="end" color={C.muted}>
+        <Label x={PUB.x + PUB.w} y={PUB.y - 7} size={12.5} anchor="end" color={C.muted}>
           パブリックサブネット
         </Label>
 
@@ -263,7 +280,7 @@ export default function DataTransferCosts(_: FigureProps) {
 
         {/* ④ 同じ AZ の中（EC2-1 ⇄ EC2-2） */}
         <FreeLine d={`M${EC2_1.x + EC2_1.w + 1} ${ec2mid(EC2_2)}H${EC2_2.x - 1}`} both />
-        <Pill x={(EC2_1.x + EC2_1.w + EC2_2.x) / 2} y={PILL_Y} num="④" paid={false} />
+        <Pill x={PILL4_X} y={PILL4_Y} num="④" paid={false} />
 
         {/* ⑤ AZ をまたぐ（EC2-2 ⇄ EC2-3） */}
         <PaidLine d={`M${L5_X} ${EC2_2.y + EH + 1}V${EC2_3.y - 1}`} both />
@@ -285,14 +302,18 @@ export default function DataTransferCosts(_: FigureProps) {
         {/* ---------- 箱 ---------- */}
         {/* EC2-1：プライベート IP に加えてパブリック IP も持つ（①② でインターネットと直接やりとりする） */}
         <rect x={EC2_1.x} y={EC2_1.y} width={EC2_1.w} height={EC2_1.h} rx={8} fill={C.panel} stroke={C.accent} strokeWidth={2} />
-        <Label x={cx(EC2_1)} y={EC2_1.y + 17} size={14} weight={700}>
+        <Label x={cx(EC2_1)} y={EC2_1.y + 19} size={14} weight={700}>
           EC2
         </Label>
-        <Label x={cx(EC2_1)} y={EC2_1.y + 32} size={12} color={C.muted} mono>
+        <Label x={cx(EC2_1)} y={EC2_1.y + 34} size={12} color={C.muted} mono>
           10.0.0.10
         </Label>
-        <Label x={cx(EC2_1)} y={EC2_1.y + 48} size={12.5} weight={700}>
+        <Label x={cx(EC2_1)} y={EC2_1.y + 50} size={12.5} weight={700}>
           {EC2_1_SUB}
+        </Label>
+        {/* EC2-1 はパブリックサブネットにある（下のまとめの「①② の EC2 はパブリックサブネットに置き」と合わせる） */}
+        <Label x={EC2_1.x} y={EC2_1.y + EC2_1.h + 17} size={12} anchor="start" color={C.muted}>
+          {EC2_1_SUBNET}
         </Label>
         <Ec2 b={EC2_2} ip="10.0.1.20" />
         <Ec2 b={EC2_3} ip="10.0.2.10" />
@@ -341,7 +362,7 @@ export default function DataTransferCosts(_: FigureProps) {
           return (
             <g key={r.num}>
               <rect x={BAR_X} y={y} width={BAR_R - BAR_X} height={BAR_H} rx={8} fill={C.panel} stroke={C.line} strokeWidth={1.3} />
-              <text x={BAR_X + 12} y={y + 19} fontSize={13} fill={C.fg}>
+              <text x={BAR_X + 12} y={y + 20} fontSize={13} fill={C.fg}>
                 <tspan fontWeight={700} fontSize={15}>
                   {r.num}
                 </tspan>
@@ -352,7 +373,7 @@ export default function DataTransferCosts(_: FigureProps) {
                   </tspan>
                 )}
               </text>
-              <Chip right={BAR_R - 8} y={y + 3} paid={r.paid} text={r.chip ?? (r.paid ? '有料' : '無料')} />
+              <Chip right={BAR_R - 8} y={y + 4} paid={r.paid} text={r.chip ?? (r.paid ? '有料' : '無料')} />
             </g>
           )
         })}

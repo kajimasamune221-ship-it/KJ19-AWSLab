@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { motion, useReducedMotionConfig } from 'framer-motion'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * 垂直スケーリングと水平スケーリング（6コマ）。
@@ -136,9 +136,12 @@ function Clock({ x, y, r = 8, color }: { x: number; y: number; r?: number; color
   )
 }
 
-/** 「！」の注意の印つきの一言 */
+/**
+ * 「！」の注意の印つきの一言。右の端は半円（半径 13）なので、文字の右端は半円の中心から 5 以内にとどめる
+ * （文字の幅の見積もり＋右に 18。ヒラギノの字の広さを見込んでも、半円の線から 4 以上あく）
+ */
 function Alert({ x, y, text }: { x: number; y: number; text: string }) {
-  const w = text.length * 13 + 40
+  const w = 32 + textWidth(text, 13, true) + 18
   return (
     <g>
       <rect x={x} y={y} width={w} height={26} rx={13} fill={C.warnSoft} stroke={C.warn} strokeWidth={1.5} />

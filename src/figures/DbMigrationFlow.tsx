@@ -21,7 +21,7 @@ const W = 560
 const LEGEND_Y = 20
 const BAND_X = 8
 const BAND_W = W - BAND_X * 2
-const BAND_H = 206
+const BAND_H = 216
 const A_Y = LEGEND_Y + 16
 const B_Y = A_Y + BAND_H + 10
 const H = B_Y + BAND_H + 8
@@ -32,10 +32,13 @@ const TOOL = { x: 166, w: 176 }
 const TOOL_CX = TOOL.x + TOOL.w / 2
 const DST = { cx: 481, w: 126 }
 const CYL_H = 76
-/** 帯の上端から道具の領域（高さ 88）の上端まで */
+/** 道具の箱の高さ（16 の名前と 13 の補足が、箱の線から上下 4 以上あく高さ） */
+const BOX_H = 46
+/** 下段の 2 つの箱（SCT・DMS）のあいだ */
+const BOX_GAP = 6
+/** 帯の上端から道具の領域（下段の箱 2 つが入る高さ）の上端まで */
 const AREA_DY = 70
-const AREA_H = 88
-const BOX_H = 40
+const AREA_H = BOX_H * 2 + BOX_GAP
 
 /** データベース（円柱）。中身は children で描く */
 function Cyl({ cx, y, w, on, children }: { cx: number; y: number; w: number; on: boolean; children?: ReactNode }) {
@@ -162,10 +165,10 @@ function Unknown({ y }: { y: number }) {
   return (
     <g>
       <rect x={TOOL.x} y={y} width={TOOL.w} height={AREA_H} rx={10} fill="none" stroke={C.line} strokeWidth={1.5} strokeDasharray="6 5" />
-      <Label x={TOOL_CX} y={y + 46} size={30} weight={700} color={C.muted}>
+      <Label x={TOOL_CX} y={y + AREA_H / 2 + 2} size={30} weight={700} color={C.muted}>
         ？
       </Label>
-      <Label x={TOOL_CX} y={y + 72} size={13} color={C.fg}>
+      <Label x={TOOL_CX} y={y + AREA_H / 2 + 28} size={13} color={C.fg}>
         どの道具を使う？
       </Label>
     </g>
@@ -242,7 +245,7 @@ export default function DbMigrationFlow({ step }: FigureProps) {
   // ---- 上段（同じエンジン）----
   const aArea = A_Y + AREA_DY
   const aCylY = A_Y + AREA_DY + (AREA_H - CYL_H) / 2
-  const aBoxY = aArea + (AREA_H - 44) / 2
+  const aBoxY = aArea + (AREA_H - BOX_H) / 2
   const aMid = aArea + AREA_H / 2
   const aShowDms = s >= 1
   const aDmsActive = s === 1 || s === 4
@@ -252,7 +255,7 @@ export default function DbMigrationFlow({ step }: FigureProps) {
   const bArea = B_Y + AREA_DY
   const bCylY = B_Y + AREA_DY + (AREA_H - CYL_H) / 2
   const bSctY = bArea
-  const bDmsY = bArea + BOX_H + 8
+  const bDmsY = bArea + BOX_H + BOX_GAP
   const bSchemaY = bSctY + BOX_H / 2
   const bDataY = bDmsY + BOX_H / 2
   const bShowSct = s >= 2
@@ -309,7 +312,7 @@ export default function DbMigrationFlow({ step }: FigureProps) {
           {!aShowDms && <Unknown y={aArea} />}
           {aShowDms && (
             <motion.g initial={k && s === 1 ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.4 * k }}>
-              <Box x={TOOL.x} y={aBoxY} w={TOOL.w} h={44} label="AWS DMS" sub="データを移す" fontSize={16} active={aDmsActive} />
+              <Box x={TOOL.x} y={aBoxY} w={TOOL.w} h={BOX_H} label="AWS DMS" sub="データを移す" fontSize={16} active={aDmsActive} />
               <ThickArrow x1={srcR} x2={toolL} y={aMid} on={aDmsActive} />
               <ThickArrow x1={toolR} x2={dstL} y={aMid} on={aDmsActive} label="データ" />
             </motion.g>
@@ -317,7 +320,7 @@ export default function DbMigrationFlow({ step }: FigureProps) {
           {running && (
             <>
               <FlowArrow x1={srcR} x2={toolL} y={aMid - 12} k={k} />
-              <ReplicateNote cx={TOOL_CX} boxBottom={aBoxY + 44} k={k} />
+              <ReplicateNote cx={TOOL_CX} boxBottom={aBoxY + BOX_H} k={k} />
             </>
           )}
         </motion.g>

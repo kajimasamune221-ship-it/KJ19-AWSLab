@@ -48,10 +48,15 @@ const LEGEND_Y = 24
 const HEAD_Y = 46
 const HEAD_H = 40
 const TOP = HEAD_Y + HEAD_H + 10
-/** 1つの層：名前の行（LABEL_H）＋積み木のマス（CELL_H）＋次の層とのすき間（ROW_GAP） */
-const LABEL_H = 20
+/**
+ * 1つの層：名前の行（LABEL_H）＋積み木のマス（CELL_H）＋次の層とのすき間（ROW_GAP）。
+ * 名前（16）の字の上下と、上の層のマス・下のマスの枠の線のあいだが 6 ほどあく高さにする
+ */
+const LABEL_H = 26
 const CELL_H = 30
-const ROW_GAP = 7
+const ROW_GAP = 5
+/** 名前の行の上端から、名前の文字の基準線まで（字の上下のすき間がほぼ同じになる位置） */
+const LABEL_BASE = 16.5
 const PITCH = LABEL_H + CELL_H + ROW_GAP
 const GRID_BOTTOM = TOP + (LAYERS.length - 1) * PITCH + LABEL_H + CELL_H
 const CAPTION_Y = GRID_BOTTOM + 25
@@ -75,13 +80,14 @@ const labelRight = (li: number) => X0 + 2 + textWidth(LAYERS[li].name, 16, true)
 
 /**
  * いま説明している列の枠（点線）の輪郭。層の名前の行は列をまたいで横に長いので、
- * 名前が枠の縦の線を横切る行では線を切り、文字に線がかからないようにする
+ * 名前が枠の縦の線を横切る行では線を切り、文字に線がかからないようにする。
+ * 切る範囲は名前の行の上下（上の層のマスの下から、下のマスの上の手前まで）。線の端と字の上下は 5 ほどあく
  */
 function framePath(x0: number, x1: number, y0: number, y1: number, r: number) {
   const gaps = (x: number) =>
     LAYERS.map((_, li) => li)
       .filter((li) => X0 + 2 - 4 < x && labelRight(li) + 4 > x)
-      .map((li) => [rowY(li) - 1, rowY(li) + LABEL_H - 1] as const)
+      .map((li) => [rowY(li) - 4, rowY(li) + LABEL_H - 1] as const)
       .sort((a, b) => a[0] - b[0])
   let d = `M${x0} ${y0 + r}A${r} ${r} 0 0 1 ${x0 + r} ${y0}H${x1 - r}A${r} ${r} 0 0 1 ${x1} ${y0 + r}`
   for (const [g0, g1] of gaps(x1)) d += `V${g0}M${x1} ${g1}`
@@ -183,7 +189,7 @@ export default function ServiceModels({ step }: FigureProps) {
             <text
               key={li}
               x={X0 + 2}
-              y={rowY(li) + 15}
+              y={rowY(li) + LABEL_BASE}
               fontSize={16}
               fill={C.fg}
               stroke={C.bg}

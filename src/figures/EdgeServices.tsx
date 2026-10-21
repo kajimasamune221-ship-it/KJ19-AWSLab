@@ -26,6 +26,11 @@ const COL_EDGE = { x: 94, w: 134 }
 const COL_NET = { x: 254, w: 140 }
 const COL_END = { x: 420, w: 124 }
 const NODE_H = 68
+/** 箱の中の札（キャッシュの箱・固定の IP アドレス）：上端・高さ・文字の基準線と、札の下の補足の基準線（札の枠と字の上下・箱の名前・補足は 4 以上あける） */
+const TAG_Y = 24.5
+const TAG_H = 22
+const TAG_BASE = 40
+const TAG_SUB_BASE = 61.5
 
 // ---- 縦の配置 ----
 const SEC_H = 112
@@ -85,7 +90,11 @@ const ITEMS: Item[] = [
   },
 ]
 
-const barH = (item: Item) => 19 + 20 + LINE * (item.rows.length - 1) + 14
+/** バーの中の縦の位置：見出しの基準線・区切りの点線・1 行目の基準線（点線と字の上下は 5 ほどあける） */
+const BAR_TITLE_Y = 19
+const BAR_RULE_Y = 27
+const BAR_ROW_Y = 44
+const barH = (item: Item) => BAR_ROW_Y + LINE * (item.rows.length - 1) + 12
 
 /** バーの上端の y を順に求める */
 const BAR_Y: number[] = []
@@ -137,14 +146,14 @@ function Node({ col, y, title, tag, subs = [], tone = 'accent' }: { col: { x: nu
       </Label>
       {tag && (
         <g>
-          <rect x={col.x + 10} y={y + 25} width={col.w - 20} height={20} rx={5} fill={C[`${tone}Soft` as const]} stroke={C[tone]} strokeWidth={1.4} />
-          <Label x={cx} y={y + 39} size={11.5} weight={700}>
+          <rect x={col.x + 10} y={y + TAG_Y} width={col.w - 20} height={TAG_H} rx={5} fill={C[`${tone}Soft` as const]} stroke={C[tone]} strokeWidth={1.4} />
+          <Label x={cx} y={y + TAG_BASE} size={11.5} weight={700}>
             {tag}
           </Label>
         </g>
       )}
       {subs.map((s, i) => (
-        <Label key={s} x={cx} y={y + (tag ? 60 : 38 + i * 17)} size={11.5} color={C.fg}>
+        <Label key={s} x={cx} y={y + (tag ? TAG_SUB_BASE : 38 + i * 17)} size={11.5} color={C.fg}>
           {s}
         </Label>
       ))}
@@ -226,12 +235,12 @@ export default function EdgeServices(_: FigureProps) {
           return (
             <g key={it.title}>
               <rect x={SX} y={y} width={SW} height={barH(it)} rx={10} fill={C.panel} stroke={C.line} strokeWidth={1.5} />
-              <Label x={TX} y={y + 19} size={13.5} anchor="start" weight={700} color={C.accent}>
+              <Label x={TX} y={y + BAR_TITLE_Y} size={13.5} anchor="start" weight={700} color={C.accent}>
                 {it.title}
               </Label>
-              <line x1={TX} y1={y + 26} x2={TR} y2={y + 26} stroke={C.line} strokeWidth={1} strokeDasharray="3 3" />
+              <line x1={TX} y1={y + BAR_RULE_Y} x2={TR} y2={y + BAR_RULE_Y} stroke={C.line} strokeWidth={1} strokeDasharray="3 3" />
               {it.rows.map((row, ri) => (
-                <TextRow key={ri} x={row[0].bold ? TX : TX + 13} y={y + 39 + LINE * ri} parts={row} />
+                <TextRow key={ri} x={row[0].bold ? TX : TX + 13} y={y + BAR_ROW_Y + LINE * ri} parts={row} />
               ))}
             </g>
           )

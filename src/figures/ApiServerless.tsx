@@ -25,12 +25,14 @@ const CHIP_SIZE = 12.5
 const CHIP_H = 22
 /** チップの行（認証・機能の 2 行）の高さ */
 const CHIP_ROWS_H = (CHIP_H + 6) * 2
+/** チップの行の下から本文の行までを、さらにあける分（2 行目のチップの下の辺と本文の字のあいだを 6 以上） */
+const CHIP_BODY_GAP = 6
 
 // ---------------- 縦の配置 ----------------
 const CLIENT = { y: 12, h: 46 }
 const GAP = 36
 const GAP_SQS = 44
-const APIGW = { y: CLIENT.y + CLIENT.h + GAP, h: HEAD_H + CHIP_ROWS_H + LINE * 3 + 12 }
+const APIGW = { y: CLIENT.y + CLIENT.h + GAP, h: HEAD_H + CHIP_ROWS_H + CHIP_BODY_GAP + LINE * 3 + 8 }
 const LAMBDA = { y: APIGW.y + APIGW.h + GAP_SQS, h: HEAD_H + LINE * 3 + 12 }
 const DDB = { y: LAMBDA.y + LAMBDA.h + GAP, h: HEAD_H + LINE * 3 + 12 }
 const NOTE = { y: DDB.y + DDB.h + 16, h: LINE * 5 + 18 }
@@ -51,8 +53,8 @@ function Gate({ x, y, color }: { x: number; y: number; color: string }) {
 /** スロットリングの札（門の印＋番号＋文字。バーの右上） */
 function ThrottleTag({ y, n }: { y: number; n: string }) {
   const text = `${n} スロットリング`
-  // 丸数字は全角の幅（1em）。左に門の印（36）、右の余白 10
-  const w = 36 + Math.ceil(13 + textWidth(' スロットリング', 13, true)) + 10
+  // 丸数字は全角の幅（1em）。左に門の印（36）、右の余白 14（丸い端でも字と枠のあいだが 4 以上残る）
+  const w = 36 + Math.ceil(13 + textWidth(' スロットリング', 13, true)) + 14
   const x = TR - w
   return (
     <g>
@@ -86,8 +88,8 @@ function Chip({ x, y, text, feature }: { x: number; y: number; text: string; fea
     </g>
   )
 }
-/** チップの幅：太字の文字幅の見積もり＋左右の余白 10 ずつ */
-const chipW = (text: string) => Math.ceil(textWidth(text, CHIP_SIZE, true)) + 20
+/** チップの幅：太字の文字幅の見積もり＋左右の余白 12 ずつ */
+const chipW = (text: string) => Math.ceil(textWidth(text, CHIP_SIZE, true)) + 24
 
 /** 横長のバー（上の段：サービス名と補足、右にスロットリングの札／下の段：子要素） */
 function Bar({ y, h, title, note, throttle, children }: { y: number; h: number; title: string; note?: string; throttle?: string; children?: ReactNode }) {
@@ -159,7 +161,8 @@ export default function ApiServerless(_: FigureProps) {
   const chipY = APIGW.y + HEAD_H + 8
   const chipY2 = chipY + CHIP_H + 6
   const chips = ['Cognito ユーザープール', 'IAM', 'Lambda オーソライザー']
-  const chipX0 = TX + Math.ceil(textWidth('認証：', 13)) + 4
+  // 「認証：」「機能：」の字とチップのあいだを 6 以上（字の幅は広めの見積もり）
+  const chipX0 = TX + Math.ceil(textWidth('認証：', 13)) + 8
   let cx = chipX0
   const chipXs = chips.map((c) => {
     const x = cx
@@ -207,9 +210,9 @@ export default function ApiServerless(_: FigureProps) {
           <Label x={chipX0 + chipW('キャッシュ') + 8} y={chipY2 + 15.5} size={12.5} anchor="start" color={C.muted}>
             応答を一時保存して、Lambda の呼び出しを減らす
           </Label>
-          <Row y={body(APIGW, 0, CHIP_ROWS_H)} text="1 秒あたりのリクエスト数（レート）と、一時的な急増（バースト）に上限がある" />
-          <Row y={body(APIGW, 1, CHIP_ROWS_H)} text="使用量プランで、API キーごとにも絞れる" />
-          <Row y={body(APIGW, 2, CHIP_ROWS_H)} bold="超えると 429 Too Many Requests" text=" を返す（断られたリクエスト）" />
+          <Row y={body(APIGW, 0, CHIP_ROWS_H + CHIP_BODY_GAP)} text="1 秒あたりのリクエスト数（レート）と、一時的な急増（バースト）に上限がある" />
+          <Row y={body(APIGW, 1, CHIP_ROWS_H + CHIP_BODY_GAP)} text="使用量プランで、API キーごとにも絞れる" />
+          <Row y={body(APIGW, 2, CHIP_ROWS_H + CHIP_BODY_GAP)} bold="超えると 429 Too Many Requests" text=" を返す（断られたリクエスト）" />
         </Bar>
 
         {/* ① → ②：イベントとして渡す。右に SQS を挟む案 */}

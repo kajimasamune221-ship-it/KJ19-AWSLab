@@ -170,10 +170,11 @@ function Stack({
   const inner = (b: { x: number; y: number; w: number; h: number }, name: string, sub: string) => (
     <g>
       <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={6} fill={C.bg} stroke={C.line} strokeWidth={1.5} />
-      <Label x={b.x + b.w / 2 + 6} y={b.y + 20} size={14} weight={700}>
+      {/* 文字は番号の丸（左端から 4〜24）を避けて右寄りに置く（丸と文字のあいだを 4 以上） */}
+      <Label x={b.x + b.w / 2 + 9} y={b.y + 20} size={14} weight={700}>
         {name}
       </Label>
-      <Label x={b.x + b.w / 2 + 6} y={b.y + 36} size={11.5} color={C.muted}>
+      <Label x={b.x + b.w / 2 + 9} y={b.y + 36} size={11.5} color={C.muted}>
         {sub}
       </Label>
       <NumChip cx={b.x + 14} cy={b.y + b.h / 2} n="②" />
@@ -237,8 +238,10 @@ export default function IacFlow({ step }: FigureProps) {
     items.push({ t, x: prev ? prev.x + itemW(prev.t) + 18 : memo.x + 12 })
   }
   const itemY = memo.y + 48
-  /** 抜けた手順（②）を囲む点線の枠。文字に線を重ねないよう、文字の外側を左右 8 あけて囲む */
-  const miss = { x: items[1].x - 8, y: itemY - 15, w: itemW(items[1].t) + 16, h: 20 }
+  /** 抜けた手順（②）を囲む点線の枠。文字に線を重ねないよう、文字の外側を左右 8・下 5 あけて囲む（上は見出し「手順のメモ」とのあいだも 4 ほど残す） */
+  const miss = { x: items[1].x - 8, y: itemY - 15.5, w: itemW(items[1].t) + 16, h: 22.5 }
+  /** 「× 抜け」「設定がずれ」の行（点線の枠・下線から 4 以上下げる） */
+  const noteY = itemY + 22.5
 
   return (
     // 横にスクロールしない大きさなので、kit の「横にスクロールできます」の案内は隠す
@@ -258,8 +261,9 @@ export default function IacFlow({ step }: FigureProps) {
           </Label>
           {/* マネジメントコンソールの画面（ボタンの絵） */}
           <rect x={consoleBox.x} y={ROW0.y + 12} width={consoleBox.w} height={60} rx={6} fill={C.bg} stroke={C.line} strokeWidth={1.5} />
-          <rect x={consoleBox.x} y={ROW0.y + 12} width={consoleBox.w} height={18} rx={6} fill={C.fg} />
-          <Label x={consoleBox.x + consoleBox.w / 2} y={ROW0.y + 25} size={11} weight={700} color={C.bg}>
+          {/* 題名の帯（高さ 20。文字 11 の上下に 4 ずつ） */}
+          <rect x={consoleBox.x} y={ROW0.y + 12} width={consoleBox.w} height={20} rx={6} fill={C.fg} />
+          <Label x={consoleBox.x + consoleBox.w / 2} y={ROW0.y + 26.5} size={11} weight={700} color={C.bg}>
             マネジメントコンソール
           </Label>
           {[0, 1, 2].map((i) => (
@@ -271,7 +275,8 @@ export default function IacFlow({ step }: FigureProps) {
             </g>
           ))}
           {/* 手順のメモ */}
-          <rect x={memo.x} y={memo.y + 8} width={memo.w} height={memo.h - 16} rx={6} fill={C.bg} stroke={C.line} strokeWidth={1.5} />
+          {/* メモの紙は外の枠から上下 6 内側（下の「× 抜け」「設定がずれ」の下に 4 以上の余白を取る） */}
+          <rect x={memo.x} y={memo.y + 6} width={memo.w} height={memo.h - 12} rx={6} fill={C.bg} stroke={C.line} strokeWidth={1.5} />
           <Label x={memo.x + 14} y={memo.y + 26} size={12.5} weight={700} anchor="start">
             手順のメモ
           </Label>
@@ -285,11 +290,12 @@ export default function IacFlow({ step }: FigureProps) {
           ))}
           {/* ② は点線の枠で囲み、下に「× 抜け」。④ に「ずれ」 */}
           <rect x={miss.x} y={miss.y} width={miss.w} height={miss.h} rx={4} fill="none" stroke={C.warn} strokeWidth={1.8} strokeDasharray="4 3" />
-          <Label x={miss.x + miss.w / 2} y={itemY + 20} size={12} weight={700} color={C.warn}>
+          <Label x={miss.x + miss.w / 2} y={noteY} size={12} weight={700} color={C.warn}>
             × 抜け
           </Label>
-          <line x1={items[3].x} y1={itemY + 4} x2={items[3].x + itemW(items[3].t)} y2={itemY + 4} stroke={C.warn} strokeWidth={2} strokeDasharray="3 2" />
-          <Label x={items[3].x + itemW(items[3].t) / 2} y={itemY + 20} size={12} weight={700} color={C.warn}>
+          {/* ④ の下の点線（ずれの印）。字の下から 3 ほど離す */}
+          <line x1={items[3].x} y1={itemY + 5.5} x2={items[3].x + itemW(items[3].t)} y2={itemY + 5.5} stroke={C.warn} strokeWidth={2} strokeDasharray="3 2" />
+          <Label x={items[3].x + itemW(items[3].t) / 2} y={noteY} size={12} weight={700} color={C.warn}>
             設定がずれ
           </Label>
         </Dim>
@@ -302,7 +308,8 @@ export default function IacFlow({ step }: FigureProps) {
               {l.text}
             </text>
           ))}
-          <Label x={PAPER.x + PAPER.w - 14} y={PAPER.y + PAPER.h - 10} size={11.5} anchor="end" color={C.muted}>
+          {/* 紙の右下。1 行上の「Type: AWS::RDS::DBInstance」の右端の下に来るので、紙の下の辺に寄せて上下のすき間を取る */}
+          <Label x={PAPER.x + PAPER.w - 14} y={PAPER.y + PAPER.h - 7} size={11.5} anchor="end" color={C.muted}>
             YAML の例
           </Label>
         </Dim>

@@ -81,7 +81,8 @@ function Legend() {
       {head}
     </Label>,
   ]
-  x += Math.ceil(textWidth(head, 13, true)) + 4
+  // 見出しの「：」と最初の丸のあいだは 10 あける（字の間隔が広いフォントでも 4 以上残る）
+  x += Math.ceil(textWidth(head, 13, true)) + 10
   items.forEach((it, i) => {
     nodes.push(<Verdict key={`v${i}`} cx={x + 9} cy={LEGEND_Y - 4.5} mark={it.mark} color={it.color} soft={it.soft} />)
     x += 24
@@ -161,9 +162,9 @@ function CategoryIcon({ icon, cx, cy, color }: { icon: Icon; cx: number; cy: num
   }
 }
 
-/** 右端のチップ（ベーシックで使える範囲） */
+/** 右端のチップ（ベーシックで使える範囲）。幅は文字の幅＋左右 11（丸い端でも字の角と縁のあいだが 4 ほど残る） */
 function Chip({ right, cy, text, color, soft }: { right: number; cy: number; text: string; color: string; soft: string }) {
-  const w = Math.ceil(textWidth(text, 12.5, true)) + 18
+  const w = Math.ceil(textWidth(text, 12.5, true)) + 22
   return (
     <g>
       <rect x={right - w} y={cy - 11} width={w} height={22} rx={11} fill={soft} stroke={color} strokeWidth={1.5} />

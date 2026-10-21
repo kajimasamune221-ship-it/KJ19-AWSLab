@@ -15,10 +15,13 @@ type Tone = 'info' | 'accent' | 'amber' | 'ok'
 const W = 560
 const CX = W / 2
 
-/** 大きな文字（1 字ずつ等間隔に置く） */
+/**
+ * 大きな文字（1 字ずつ等間隔に置く）。等幅 44 の字の幅は 0.6em＝26.4 なので、字の間隔を 38 にして、
+ * 区切りの縦線（字と字のまん中）と字のあいだを左右とも 4 以上あける（文字の間隔が少し広いフォントでも 3 以上残る）
+ */
 const NAME = 'm7g.large'
 const FS = 44
-const ADV = 30
+const ADV = 38
 const CHAR_X0 = CX - ((NAME.length - 1) * ADV) / 2
 const charX = (i: number) => CHAR_X0 + i * ADV
 const TEXT_BASE = 60
@@ -57,13 +60,13 @@ const BAR_YS = BAR_H.reduce<number[]>((ys, _h, i) => [...ys, i === 0 ? BARS_Y : 
 const TEXT_X = BAR_X + 80
 
 /**
- * ④ サイズの箱の列（右へ行くほど大きい）。いちばん小さい箱でも、等幅 13 の文字（nano・micro）の左右に 7 以上の余白を取る。
- * 最後の箱の右の「…」まで含めて、バーの右の枠（550）より 10 内側に収まる
+ * ④ サイズの箱の列（右へ行くほど大きい）。いちばん小さい箱でも、等幅 13 の文字（nano・micro）の左右に 7 以上、上下に 4 以上の余白を取る。
+ * 箱の列の右端は約 507、右の「…」（16）の右端は約 525 で、バーの右の枠（550）まで 25 ほどあく（左の余白 14 より広い）
  */
 const SIZES = ['nano', 'micro', 'small', 'medium', 'large', 'xlarge', '2xlarge']
 const SIZE_W0 = 48
-const SIZE_H0 = 18
-const SIZE_STEP_W = 6
+const SIZE_H0 = 20
+const SIZE_STEP_W = 5
 const SIZE_STEP_H = 4
 const SIZE_GAP = 6
 
@@ -81,10 +84,15 @@ const FAMILY_ROWS: { letter: string; text: string; on?: boolean }[][] = [
   [{ letter: 'p・g', text: '高速コンピューティング（GPU など）' }],
 ]
 /**
- * チップの幅：左右の余白 12 ＋ 頭文字（太字）＋ 3 ＋「＝」＋ 3 ＋ 説明。文字の幅は textWidth の見積もり（実機の字幅より広め）
+ * 頭文字（等幅・太字 13）の幅。等幅の英字は i も含めて 1 字 0.6em なので、少し広めに 0.62em で数える（textWidth は i を細く数える）。
+ * 「・」などの全角の字は 1em
+ */
+const letterW = (s: string) => [...s].reduce((w, ch) => w + ((ch.codePointAt(0) ?? 0) >= 0x2e80 ? 13 : 0.62 * 13), 0)
+/**
+ * チップの幅：左右の余白 12 ＋ 頭文字（等幅・太字）＋ 3 ＋「＝」＋ 3 ＋ 説明。文字の幅は広めの見積もり（実機の字幅より広め）
  * いちばん長い 1 行目（m・t・c）でも右端は約 506 で、早見表の枠（右の内側 536）に収まる
  */
-const chipW = (c: { letter: string; text: string }) => Math.ceil(12 + textWidth(c.letter, 13, true) + 3 + textWidth('＝', 13) + 3 + textWidth(c.text, 13) + 12)
+const chipW = (c: { letter: string; text: string }) => Math.ceil(12 + Math.max(letterW(c.letter), textWidth(c.letter, 13, true)) + 3 + textWidth('＝', 13) + 3 + textWidth(c.text, 13) + 12)
 const CHIP_H = 26
 const CHIP_PITCH = 32
 const FAM_Y = BAR_YS[3] + BAR_H[3] + 12

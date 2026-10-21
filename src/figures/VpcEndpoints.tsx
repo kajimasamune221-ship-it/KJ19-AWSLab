@@ -34,8 +34,12 @@ const L2 = 456
 const VPC: Rect = { x: 8, y: 8, w: 544, h: 496 }
 const VPC_B = VPC.y + VPC.h // 504
 const PS: Rect = { x: 20, y: 42, w: 520, h: 320 } // 〜362
-const RT: Rect = { x: 32, y: 74, w: 496, h: 120 } // 〜194
-const RT_ROW = (i: number) => RT.y + 43 + i * 22 // 行の文字の基準線
+const RT: Rect = { x: 32, y: 74, w: 496, h: 125 } // 〜199（4 行目の背景の下と枠のあいだを 6 ほどあける）
+/** 行の文字（13）の基準線。行の間隔は、行の背景の枠と字の上下が 4 以上あく高さ */
+const RT_PITCH = 23
+const RT_ROW = (i: number) => RT.y + 43 + i * RT_PITCH
+/** 行の背景：基準線の上 RT_BG_UP から、高さ RT_PITCH（隣の行の背景とぴったり接する） */
+const RT_BG_UP = 16.25
 const RT_C1 = 46
 /** 矢印・ターゲットの列は、いちばん長い宛先（太字）の幅から決める（実機のかな・記号は 1 文字＝1em） */
 const RT_DEST_MAX = textWidth('DynamoDB のプレフィックスリスト', 13, true) // 約 217
@@ -54,7 +58,8 @@ const IGW: Rect = { x: 40, y: VPC_B - 22, w: 128, h: 44 } // 482〜526
 const GEP: Rect = { x: 200, y: VPC_B - 30, w: 160, h: 60 } // 474〜534
 
 const PL_Y = 428 // 「AWS PrivateLink」の札（③の線の上）
-const CLOUD: Rect = { x: 40, y: 548, w: 128, h: 48 } // 〜596
+// 両端が丸い形なので、文字（コマ3は上に寄せる）の角が丸みに近づかないよう、文字の幅より左右 20 ほど広くする
+const CLOUD: Rect = { x: 28, y: 548, w: 152, h: 48 } // 〜596
 const BANNER: Rect = { x: 196, y: 540, w: 344, h: 44 } // コマ3だけ（料金の札の上に出す。札は消さない）
 const COST_Y = 602 // 料金の札の中心（②追加料金なし・③時間と通信量で料金。全コマで出す）
 const FORK_Y = 630 // ②が S3 と DynamoDB に分かれる高さ
@@ -168,11 +173,14 @@ function Flow({ pts, tone, delay = 0 }: { pts: [number, number][]; tone: Tone; d
 }
 
 /** ルートテーブルの1行。強調するときは背景に色を敷く */
-function RtRow({ i, dest, target, tone, on, mono = false }: { i: number; dest: string; target: string; tone: Tone; on: boolean; mono?: boolean }) {
+function RtRow({ i, dest, target, tone, on, mono = false, rows = 1 }: { i: number; dest: string; target: string; tone: Tone; on: boolean; mono?: boolean; rows?: number }) {
   const y = RT_ROW(i)
   return (
     <g>
-      <rect x={RT.x + 6} y={y - 15} width={RT.w - 12} height={21} rx={5} fill={on ? C[`${tone}Soft` as const] : 'none'} stroke={on ? C[tone] : 'none'} strokeWidth={1.5} />
+      {/* rows：背景がまたぐ行の数（いっしょに強調する行は 1 つの背景にまとめ、枠の線が二重に見えないようにする。0 は上の行の背景に入る） */}
+      {rows > 0 && (
+        <rect x={RT.x + 6} y={y - RT_BG_UP} width={RT.w - 12} height={RT_PITCH * rows} rx={5} fill={on ? C[`${tone}Soft` as const] : 'none'} stroke={on ? C[tone] : 'none'} strokeWidth={1.5} />
+      )}
       <Label x={RT_C1} y={y} size={13} anchor="start" mono={mono} weight={on ? 700 : 400}>
         {dest}
       </Label>
@@ -275,17 +283,17 @@ export default function VpcEndpoints({ step }: FigureProps) {
 
         {/* ---------- ルートテーブル ---------- */}
         <rect x={RT.x} y={RT.y} width={RT.w} height={RT.h} rx={8} fill={C.bg} stroke={C.line} strokeWidth={1.5} />
-        <Label x={RT_C1} y={RT.y + 21} size={14} weight={700} anchor="start">
+        <Label x={RT_C1} y={RT.y + 20} size={14} weight={700} anchor="start">
           ルートテーブル
         </Label>
-        <Label x={152} y={RT.y + 21} size={12} anchor="start" color={C.muted}>
+        <Label x={152} y={RT.y + 20} size={12} anchor="start" color={C.muted}>
           （宛先 → ターゲット）
         </Label>
         <RtRow i={0} dest="10.0.0.0/16" target="local（VPC の中）" tone="info" on={step === 2 || step === 3} mono />
         <RtRow i={1} dest="0.0.0.0/0（そのほか）" target="NAT ゲートウェイ" tone="warn" on={step === 0} mono />
         <motion.g initial={false} animate={{ opacity: gwRoutes ? 1 : 0 }} transition={{ duration: 0.35 * k }}>
-          <RtRow i={2} dest="S3 のプレフィックスリスト" target="ゲートウェイエンドポイント" tone="accent" on={step === 1 || step === 3} />
-          <RtRow i={3} dest="DynamoDB のプレフィックスリスト" target="ゲートウェイエンドポイント" tone="accent" on={step === 1 || step === 3} />
+          <RtRow i={2} dest="S3 のプレフィックスリスト" target="ゲートウェイエンドポイント" tone="accent" on={step === 1 || step === 3} rows={2} />
+          <RtRow i={3} dest="DynamoDB のプレフィックスリスト" target="ゲートウェイエンドポイント" tone="accent" on={step === 1 || step === 3} rows={0} />
         </motion.g>
         {/* コマ0：まだエンドポイントが無いので、経路の行は空き */}
         <motion.g initial={false} animate={{ opacity: gwRoutes ? 0 : 1 }} transition={{ duration: 0.35 * k }}>
@@ -293,8 +301,9 @@ export default function VpcEndpoints({ step }: FigureProps) {
             （ゲートウェイエンドポイントを作ると、ここに経路が入る）
           </Label>
         </motion.g>
-        {step === 1 && <RtTag y1={RT_ROW(2) - 14} y2={RT_ROW(3) + 5} text="追加" tone="accent" />}
-        {step === 2 && <RtTag y1={RT_ROW(0) - 14} y2={RT_ROW(0) + 5} text="ENI 宛て" tone="info" />}
+        {/* 札は行の背景の枠の 1 内側（字の上下は 4 以上あく） */}
+        {step === 1 && <RtTag y1={RT_ROW(2) - RT_BG_UP + 1} y2={RT_ROW(3) - RT_BG_UP + RT_PITCH - 1} text="追加" tone="accent" />}
+        {step === 2 && <RtTag y1={RT_ROW(0) - RT_BG_UP + 1} y2={RT_ROW(0) - RT_BG_UP + RT_PITCH - 1} text="ENI 宛て" tone="info" />}
 
         {/* ---------- 線（箱より先に描いて、箱の後ろを通す） ---------- */}
         <Lane state={s0} k={k}>

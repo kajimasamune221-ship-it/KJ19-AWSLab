@@ -93,28 +93,33 @@ const Q_Y: number[] = []
 }
 const Q4_END = Q_Y[3] + QH + GAP_A + answerHeight(QUESTIONS[3])
 
-/** 追加の質問（点線の枠）。Q4 の答えから「どれを選んでも ↓」の矢印でつなぐ */
+/**
+ * 追加の質問（点線の枠）。Q4 の答えから「どれを選んでも ↓」の矢印でつなぐ。
+ * 枠の中の Q5 のバーと答えの箱は、枠の左右の線から INSET 内側に置く（線が二重に見えないように）
+ */
 const FRAME_Y = Q4_END + 40
 const FRAME_PAD = 10
+const INSET = 12
 const Q5_Y = FRAME_Y + FRAME_PAD + 12
 const Q5_ANS_H = 70
+const Q5_ANS_W = W - X - INSET - ANS_X
 const FRAME_H = FRAME_PAD + 12 + QH + GAP_A + Q5_ANS_H + FRAME_PAD
 const NOTE_Y = FRAME_Y + FRAME_H + 22
 const H = NOTE_Y + 20
 
-/** 質問のバー（左に番号のチップ） */
-function QBar({ y, q, dashed = false }: { y: number; q: Pick<Q, 'no' | 'text' | 'example'>; dashed?: boolean }) {
+/** 質問のバー（左に番号のチップ）。x・w を渡すと枠の中に小さく置ける */
+function QBar({ y, q, dashed = false, x = X, w = BW }: { y: number; q: Pick<Q, 'no' | 'text' | 'example'>; dashed?: boolean; x?: number; w?: number }) {
   return (
     <g>
-      <rect x={X} y={y} width={BW} height={QH} rx={QH / 2} fill={C.panel} stroke={C.line} strokeWidth={1.5} strokeDasharray={dashed ? '6 4' : undefined} />
-      <rect x={X + 12} y={y + QH / 2 - 13} width={36} height={26} rx={13} fill={C.fg} />
-      <Label x={X + 30} y={y + QH / 2 + 4.5} size={13} weight={700} color={C.bg}>
+      <rect x={x} y={y} width={w} height={QH} rx={QH / 2} fill={C.panel} stroke={C.line} strokeWidth={1.5} strokeDasharray={dashed ? '6 4' : undefined} />
+      <rect x={x + 12} y={y + QH / 2 - 13} width={36} height={26} rx={13} fill={C.fg} />
+      <Label x={x + 30} y={y + QH / 2 + 4.5} size={13} weight={700} color={C.bg}>
         {q.no}
       </Label>
-      <Label x={X + 60} y={y + 24} size={15} weight={700} anchor="start">
+      <Label x={x + 60} y={y + 24} size={15} weight={700} anchor="start">
         {q.text}
       </Label>
-      <Label x={X + 60} y={y + 44} size={12.5} anchor="start" color={C.muted}>
+      <Label x={x + 60} y={y + 44} size={12.5} anchor="start" color={C.muted}>
         {q.example}
       </Label>
     </g>
@@ -128,7 +133,8 @@ function Yes({ y }: { y: number }) {
       <Label x={YES_CX} y={y + 4.5} size={13} weight={700} color={C.accent}>
         はい
       </Label>
-      <line x1={YES_CX + 18} y1={y} x2={ANS_X - 3} y2={y} stroke={C.accent} strokeWidth={2.2} markerEnd="url(#arrow-accent)" />
+      {/* 線は「はい」の字の右端（約 YES_CX + 13）から 6 ほど離して始める */}
+      <line x1={YES_CX + 20} y1={y} x2={ANS_X - 3} y2={y} stroke={C.accent} strokeWidth={2.2} markerEnd="url(#arrow-accent)" />
     </g>
   )
 }
@@ -224,14 +230,15 @@ export default function DbDecisionTree(_: FigureProps) {
         {/* 追加の質問（点線の枠） */}
         <rect x={X} y={FRAME_Y} width={BW} height={FRAME_H} rx={14} fill="none" stroke={C.info} strokeWidth={1.8} strokeDasharray="7 5" />
         {/* 枠の名札は右上に置く（左上は「どれを選んでも」の矢印が通る） */}
-        <rect x={X + BW - 16 - 96} y={FRAME_Y - 11} width={96} height={22} rx={11} fill={C.infoSoft} stroke={C.info} strokeWidth={1.5} />
+        {/* 名札は枠の上の線に載せたタブ（下地で線を隠す）。高さ 24 で、文字の上下に 4 以上 */}
+        <rect x={X + BW - 16 - 96} y={FRAME_Y - 12} width={96} height={24} rx={12} fill={C.infoSoft} stroke={C.info} strokeWidth={1.5} />
         <Label x={X + BW - 16 - 48} y={FRAME_Y + 4.5} size={12.5} weight={700}>
           追加の質問
         </Label>
-        <QBar y={Q5_Y} q={{ no: 'Q5', text: '同じデータを何度も読む。もっと速く返したい？', example: '（人気の商品の一覧・ランキング など）' }} dashed />
+        <QBar y={Q5_Y} x={X + INSET} w={BW - INSET * 2} q={{ no: 'Q5', text: '同じデータを何度も読む。もっと速く返したい？', example: '（人気の商品の一覧・ランキング など）' }} dashed />
         <Yes y={Q5_Y + QH + GAP_A + ENTRY_H / 2} />
         <g>
-          <rect x={ANS_X} y={Q5_Y + QH + GAP_A} width={ANS_W} height={Q5_ANS_H} rx={10} fill={C.bg} stroke={C.info} strokeWidth={2.6} />
+          <rect x={ANS_X} y={Q5_Y + QH + GAP_A} width={Q5_ANS_W} height={Q5_ANS_H} rx={10} fill={C.bg} stroke={C.info} strokeWidth={2.6} />
           <Label x={ANS_X + 14} y={Q5_Y + QH + GAP_A + 19} size={15} weight={700} anchor="start">
             Amazon ElastiCache
           </Label>

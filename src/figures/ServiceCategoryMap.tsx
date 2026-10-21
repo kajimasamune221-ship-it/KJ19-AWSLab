@@ -105,6 +105,8 @@ const CHIP_W = 42
 const CHIP_H = 20
 /** サービス名とチップのあいだ */
 const CHIP_GAP = 8
+/** チップと、後ろの「：何をするか」のあいだ（全角の「：」の字の箱とチップの枠の線を 4 以上離す） */
+const CHIP_AFTER = 6
 
 function barHeight(c: Category): number {
   const notes = c.services.filter((s) => s.note).length
@@ -169,7 +171,7 @@ function ServiceRow({ s, y }: { s: Service; y: number }) {
             {s.name}
           </text>
           <SaaChip x={chipX} cy={y - 5} />
-          <text x={chipX + CHIP_W + 2} y={y} fontSize={14} fill={C.fg}>
+          <text x={chipX + CHIP_W + CHIP_AFTER} y={y} fontSize={14} fill={C.fg}>
             {`：${s.desc}`}
           </text>
         </>

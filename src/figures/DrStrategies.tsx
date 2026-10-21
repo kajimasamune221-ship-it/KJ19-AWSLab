@@ -133,10 +133,10 @@ function Server({ x, y, on, hot }: { x: number; y: number; on: boolean; hot: boo
   )
 }
 
-/** DB の円柱 */
+/** DB の円柱。ふたの楕円は浅め（ry 4）にして、「DB」の字と ふたの手前の線・底の線のあいだを 4 以上あける */
 function Db({ x, y, on, hot }: { x: number; y: number; on: boolean; hot: boolean }) {
   const stroke = on ? (hot ? C.accent : C.fg) : C.line
-  const ry = 5
+  const ry = 4
   const h = SRV_H + 2
   const dash = on ? undefined : '4 3'
   return (
@@ -149,7 +149,7 @@ function Db({ x, y, on, hot }: { x: number; y: number; on: boolean; hot: boolean
         strokeDasharray={dash}
       />
       <path d={`M${x} ${y + ry}a${DB_W / 2} ${ry} 0 0 0 ${DB_W} 0`} fill="none" stroke={stroke} strokeWidth={on ? 2 : 1.4} strokeDasharray={dash} />
-      <Label x={x + DB_W / 2} y={y + h / 2 + 8} size={13} weight={on ? 700 : 400} color={on ? C.fg : C.muted}>
+      <Label x={x + DB_W / 2} y={y + ry * 2 + (h - ry * 2) / 2 + 4.5} size={13} weight={on ? 700 : 400} color={on ? C.fg : C.muted}>
         DB
       </Label>
     </g>

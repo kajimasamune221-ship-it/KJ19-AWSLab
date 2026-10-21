@@ -257,8 +257,9 @@ export default function IamBasics(_: FigureProps) {
           <Label x={IN_R - 72} y={ROLE.y + 48} size={13}>
             などのサービス
           </Label>
-          <line x1={IN_R - 136} y1={ROLE.y + 34} x2={IN_R - 186} y2={ROLE.y + 34} stroke={C.ok} strokeWidth={2.5} markerEnd="url(#arrow-ok)" />
-          <Label x={IN_R - 168} y={ROLE.y + 24} size={13} color={C.fg}>
+          {/* 「引き受ける」の右端と EC2 の箱の左の辺のあいだを 6 以上あける（矢印の真ん中より少し左に置く） */}
+          <line x1={IN_R - 138} y1={ROLE.y + 34} x2={IN_R - 194} y2={ROLE.y + 34} stroke={C.ok} strokeWidth={2.5} markerEnd="url(#arrow-ok)" />
+          <Label x={IN_R - 172} y={ROLE.y + 24} size={13} color={C.fg}>
             引き受ける
           </Label>
         </Bar>

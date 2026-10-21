@@ -36,6 +36,8 @@ const CHIP_H = 23
 const CHIP_PAD = 8
 const CHIP_GAP = 7
 const CHIP_ROW_GAP = 5
+/** チップの文字のベースライン（チップの上端から。字の上下の余白がそろう高さ） */
+const CHIP_BASE = 16.5
 /** 保存の料金の目盛り（■）の 1 つの大きさとすき間 */
 const CELL = 10
 const CELL_GAP = 3
@@ -244,10 +246,11 @@ function ChipView({ c, x, y }: { c: Chip; x: number; y: number }) {
   const fill = tone === 'warn' ? C.warnSoft : tone === 'info' ? C.infoSoft : C.bg
   return (
     <g>
-      <rect x={x} y={y} width={w} height={CHIP_H} rx={CHIP_H / 2} fill={fill} stroke={stroke} strokeWidth={1.3} />
+      {/* 角の丸みは小さめ（両端を半円にすると、字の端の上下が丸みの線に近づく） */}
+      <rect x={x} y={y} width={w} height={CHIP_H} rx={6} fill={fill} stroke={stroke} strokeWidth={1.3} />
       {c.squares ? (
         <g>
-          <Label x={x + CHIP_PAD} y={y + 16} size={CHIP_SIZE} anchor="start">
+          <Label x={x + CHIP_PAD} y={y + CHIP_BASE} size={CHIP_SIZE} anchor="start">
             {COST_PREFIX}
           </Label>
           {Array.from({ length: c.squares }, (_, i) => (
@@ -262,13 +265,13 @@ function ChipView({ c, x, y }: { c: Chip; x: number; y: number }) {
             />
           ))}
           {c.text && (
-            <Label x={x + cellsX + c.squares * CELL + (c.squares - 1) * CELL_GAP + 5} y={y + 16} size={CHIP_SIZE} anchor="start" weight={700}>
+            <Label x={x + cellsX + c.squares * CELL + (c.squares - 1) * CELL_GAP + 5} y={y + CHIP_BASE} size={CHIP_SIZE} anchor="start" weight={700}>
               {c.text}
             </Label>
           )}
         </g>
       ) : (
-        <Label x={x + w / 2} y={y + 16} size={CHIP_SIZE} weight={tone === 'plain' ? 400 : 700}>
+        <Label x={x + w / 2} y={y + CHIP_BASE} size={CHIP_SIZE} weight={tone === 'plain' ? 400 : 700}>
           {c.text}
         </Label>
       )}

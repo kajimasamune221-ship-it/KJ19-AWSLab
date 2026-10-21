@@ -243,7 +243,7 @@ function Folder({ x, y, w, h, name, state }: { x: number; y: number; w: number; 
       {state === 'closed' && (
         <g>
           <LockIcon cx={x + 14} cy={y + 39} color={C.muted} />
-          <Label x={x + 26} y={y + 43} size={11.5} anchor="start" color={C.muted}>
+          <Label x={x + 26} y={y + 43} size={12} anchor="start" color={C.muted}>
             閉じている
           </Label>
         </g>

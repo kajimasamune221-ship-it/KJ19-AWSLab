@@ -85,7 +85,8 @@ const CARD_H = 34 + PARTS.length * ROW_PITCH + 4
 // ---------------- バージョンの重なり ----------------
 const STACK_TOP = CARD_Y + CARD_H + 30
 const V_OFF_X = 16
-const V_OFF_Y = 18
+/** 後ろの版のカードが見える帯の高さ（13 の文字の上下に 4 以上のすき間を残す） */
+const V_OFF_Y = 24
 const V_W = 440
 const V_H = 34
 /** いちばん手前（版 3）のカードの上端 */
@@ -215,8 +216,8 @@ function FlatList() {
         return (
           <g key={k.prefix + k.name}>
             <rect x={BAR_X0} y={y} width={BAR_X1 - BAR_X0} height={BAR_H} rx={7} fill={C.panel} stroke={zoom ? C.accent : C.line} strokeWidth={zoom ? 2.5 : 1.5} />
-            {/* プレフィックスの下線 */}
-            <rect x={KEY_X} y={y + 23} width={pw} height={2.5} rx={1} fill={C.accent} />
+            {/* プレフィックスの下線（強調の印。字の下から 2 以上離す） */}
+            <rect x={KEY_X} y={y + 24} width={pw} height={2.5} rx={1} fill={C.accent} />
             <Mono x={KEY_X} y={y + 20} text={k.prefix + k.name} size={KEY_SIZE} />
             <FileIcon x={BAR_X1 - 18} y={y + BAR_H / 2} stroke={zoom ? C.accent : C.line} />
           </g>
@@ -288,7 +289,7 @@ function VersionStack() {
         return (
           <g key={name}>
             <rect x={x} y={y} width={V_W} height={V_H} rx={7} fill={front ? C.accentSoft : C.panel} stroke={front ? C.accent : C.line} strokeWidth={front ? 2 : 1.5} />
-            <Label x={x + V_W - 10} y={front ? y + 22 : y + 14} size={13} weight={700} anchor="end" color={front ? C.fg : C.muted}>
+            <Label x={x + V_W - 10} y={front ? y + 22 : y + 17} size={13} weight={700} anchor="end" color={front ? C.fg : C.muted}>
               {name}
             </Label>
             {front && (

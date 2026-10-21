@@ -18,27 +18,27 @@ type Tone = 'accent' | 'info' | 'warn' | 'ok' | 'amber'
 
 const W = 560
 /** 幹（判断のひし形の中心の x） */
-const DX = 189
-const DW = 360
+const DX = 196
+const DW = 372
 
-const PILL = { x: 44, y: 8, w: 290, h: 34 }
+const PILL = { x: DX - 145, y: 8, w: 290, h: 34 }
 const PANEL = { x: 8, y: 58, w: 544, h: 110 }
 /** 4枚の紙。「アイデンティティ」（太字 13・約 104）が折った角にかからない幅にする */
 const PAPER = { y: 92, w: 124, h: 66 }
 const PAPER_X = [20, 152, 284, 416]
 
-/** 判断のひし形（上端・高さ） */
+/** 判断のひし形（上端・高さ）。3行の判断は高くして、1行目・3行目の字の角がひし形の斜めの辺から 4 以上離れるようにする */
 const DIA = [
   { top: 188, h: 96 },
   { top: 320, h: 96 },
-  { top: 452, h: 104 },
+  { top: 452, h: 116 },
 ] as const
 const cyOf = (i: number) => DIA[i].top + DIA[i].h / 2
 const bottomOf = (i: number) => DIA[i].top + DIA[i].h
 
 /** 右の列の結論の箱 */
-const RES_X = 422
-const RES_W = 130
+const RES_X = 432
+const RES_W = 120
 const RES_H = 56
 /** 最後の拒否（幹の下） */
 const LAST = { x: DX - 100, y: bottomOf(2) + 26, w: 200, h: 54 }
@@ -67,8 +67,8 @@ function paperTone(i: number, step: number): Tone | null {
 /** ポリシーの紙（右上の角を折った形） */
 function Paper({ x, spec, tone }: { x: number; spec: PaperSpec; tone: Tone | null }) {
   const { y, w, h } = PAPER
-  /** 折った角の大きさ。1行目の文字の上端（y+12 あたり）より上で終わるようにする */
-  const f = 10
+  /** 折った角の大きさ。1行目の文字の上端（y+14.6）より 6 上で終わるようにする（右寄りの字と折り目の線が近づかないように） */
+  const f = 8
   const stroke = tone ? C[tone] : C.line
   return (
     <g>
@@ -80,13 +80,13 @@ function Paper({ x, spec, tone }: { x: number; spec: PaperSpec; tone: Tone | nul
         strokeLinejoin="round"
       />
       <path d={`M${x + w - f} ${y}V${y + f}H${x + w}`} fill="none" stroke={stroke} strokeWidth={tone ? 2 : 1.3} strokeLinejoin="round" />
-      <Label x={x + w / 2} y={y + 23} size={13} weight={700}>
+      <Label x={x + w / 2} y={y + 26} size={13} weight={700}>
         {spec.lines[0]}
       </Label>
-      <Label x={x + w / 2} y={y + 40} size={13} weight={700}>
+      <Label x={x + w / 2} y={y + 42} size={13} weight={700}>
         {spec.lines[1]}
       </Label>
-      <Label x={x + w / 2} y={y + 57} size={11} color={tone ? C.fg : C.muted}>
+      <Label x={x + w / 2} y={y + 58} size={11} color={tone ? C.fg : C.muted}>
         {spec.sub}
       </Label>
     </g>
@@ -209,7 +209,8 @@ export default function PolicyEvaluation({ step }: FigureProps) {
         ].map((b) => (
           <Fade key={b.d} opacity={resOpacity(b.d)} k={k}>
             <Edge x1={DX + DW / 2} y1={b.cy} x2={RES_X - 2} y2={b.cy} state={step === b.d ? 'now' : 'idle'} tone={b.tone} />
-            <Label x={(DX + DW / 2 + RES_X) / 2} y={b.cy - 8} size={13} weight={700}>
+            {/* 枝の真ん中より少し左（「いいえ」の右端と結論の箱の線のあいだを 6 ほどあける。左はひし形の斜めの辺から十分離れている） */}
+            <Label x={(DX + DW / 2 + RES_X) / 2 - 3} y={b.cy - 8} size={13} weight={700}>
               {b.label}
             </Label>
           </Fade>

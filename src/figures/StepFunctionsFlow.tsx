@@ -32,10 +32,10 @@ const END = { y: 420, h: 30 }
 /** 名前と補足の 2 行が詰まりすぎないよう、取り消しの箱と同じ高さ（48）にする */
 const WAIT = { x: RX, y: 196, w: RW, h: 48 }
 /**
- * 状態の札（右上）と補足（下）が重ならない高さ（補足が長く、札の下まで伸びるため）。
+ * 状態の札（右上）と補足（下）が近づかない高さ（補足が長く、札の下まで伸びるため。札の下の辺から補足の字の上端まで 6 ほど）。
  * 上の端は、コマ 4 の時計の見方の行と「Catch」の文字のあいだが 12 ほどあく高さ（発送の箱とほぼ同じ高さ）
  */
-const CANCEL = { x: RX, y: 344, w: RW, h: 48 }
+const CANCEL = { x: RX, y: 344, w: RW, h: 52 }
 /** Retry の輪（支払いの箱の右上） */
 const LOOP = { outX: 300, topY: 238, inX: 240 }
 /** 「いいえ」の枝が下へ折れる x（輪の右の辺より左。縦の区間は輪より上で終わる） */
@@ -47,7 +47,7 @@ const CLOCK2 = { x: LOOP.inX + 16, y: LOOP.topY, r: 9 }
  *  （箱の下から出すと、すぐ下の「発送」の箱の中を通ってしまうため） */
 const CATCH = { fromY: PAY.y + 40, x: 292, y: CANCEL.y + 24 }
 /** 実行の履歴（取り消しの箱の 10 下）。図の下のまとめの 1 行は、履歴の下の辺から字の上の端まで 12 ほどあける */
-const HIST = { x: RX, y: CANCEL.y + CANCEL.h + 10, w: W - RX - 10, h: 82 }
+const HIST = { x: RX, y: CANCEL.y + CANCEL.h + 10, w: W - RX - 10, h: 84 }
 const CAPTION_Y = HIST.y + HIST.h + 24
 const H = CAPTION_Y + 12
 
@@ -105,15 +105,17 @@ const LEGEND = (() => {
 
 const statusTone = (s: Status): 'ok' | 'warn' | 'amber' | 'accent' => (s === '成功' ? 'ok' : s === '失敗' ? 'warn' : s === '再試行中' ? 'amber' : 'accent')
 
-/** 状態の札（箱の右上） */
+/** 状態の札の高さ。字（12）の上下に 4 以上の余白が残る */
+const CHIP_H = 22
+/** 状態の札（箱の右上）。幅は文字の幅（textWidth）＋左右 10（丸い端でも字の角と縁のあいだが 4 ほど残る） */
 function StatusChip({ x, y, status, k }: { x: number; y: number; status: Status; k: number }) {
   if (!status) return null
   const tone = statusTone(status)
-  const w = Math.ceil(textWidth(status, 12, true)) + 14
+  const w = Math.ceil(textWidth(status, 12, true)) + 20
   return (
     <motion.g key={status} initial={{ opacity: k ? 0 : 1 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 * k, delay: 0.5 * k }}>
-      <rect x={x - w} y={y} width={w} height={20} rx={10} fill={C[`${tone}Soft` as const]} stroke={C[tone]} strokeWidth={1.4} />
-      <Label x={x - w / 2} y={y + 14.5} size={12} weight={700}>
+      <rect x={x - w} y={y} width={w} height={CHIP_H} rx={CHIP_H / 2} fill={C[`${tone}Soft` as const]} stroke={C[tone]} strokeWidth={1.4} />
+      <Label x={x - w / 2} y={y + CHIP_H / 2 + 4.56} size={12} weight={700}>
         {status}
       </Label>
     </motion.g>
@@ -161,10 +163,11 @@ function Step({
       <Label x={x + 12} y={y + 21} size={14} weight={700} anchor="start">
         {title}
       </Label>
-      <Label x={x + 12} y={y + h - 10} size={12} anchor="start" weight={note ? 700 : 400} color={note ? C.warn : C.muted}>
+      {/* 補足は、札（y+5〜y+27）の下の辺から字の上端まで 4 以上、箱の下の辺まで 4 以上あける（補足が札の下まで伸びることがある） */}
+      <Label x={x + 12} y={y + h - 7} size={12} anchor="start" weight={note ? 700 : 400} color={note ? C.warn : C.muted}>
         {note ?? sub}
       </Label>
-      <StatusChip x={x + w - 8} y={y + 7} status={status} k={k} />
+      <StatusChip x={x + w - 8} y={y + 5} status={status} k={k} />
     </g>
   )
 }
@@ -223,9 +226,9 @@ function OrderTag({ x, y, label, note, dim, k, from }: { x: number; y: number; l
   )
 }
 
-/** まとめのコマの小さなチップ（順番・分岐…） */
+/** まとめのコマの小さなチップ（順番・分岐…）。幅は文字の幅＋左右 11（丸い端でも字の角と縁のあいだが 4 ほど残る） */
 function KeyChip({ x, y, text, k }: { x: number; y: number; text: string; k: number }) {
-  const w = Math.ceil(textWidth(text, 12.5, true)) + 16
+  const w = Math.ceil(textWidth(text, 12.5, true)) + 22
   return (
     <motion.g initial={{ opacity: k ? 0 : 1 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 * k, delay: 0.8 * k }}>
       <rect x={x - w / 2} y={y - 11} width={w} height={22} rx={11} fill={C.infoSoft} stroke={C.info} strokeWidth={1.5} />
@@ -252,7 +255,7 @@ function History({ k }: { k: number }) {
       <Label x={HIST.x + HIST.w - 10} y={HIST.y + 17} size={11.5} anchor="end" color={C.muted}>
         ステップ名・結果
       </Label>
-      <line x1={HIST.x + 8} y1={HIST.y + 23} x2={HIST.x + HIST.w - 8} y2={HIST.y + 23} stroke={C.line} strokeWidth={1} />
+      <line x1={HIST.x + 8} y1={HIST.y + 24} x2={HIST.x + HIST.w - 8} y2={HIST.y + 24} stroke={C.line} strokeWidth={1} />
       {rows.map(([name, result, tone], i) => {
         const y = HIST.y + 40 + i * 18
         return (

@@ -87,7 +87,8 @@ const HEAD = '入力 → 出力：サービス'
 const HEAD_SIZE = 14
 const HEAD_NOTE_X = TEXT_X + textWidth(HEAD, HEAD_SIZE, true) + 10
 
-const chipWidth = (c: Chip) => 8 + ICON + 6 + estimateWidth(c.text, CHIP_TEXT) + 10
+/** チップの幅：左 8 ＋しるし 18 ＋ 6 ＋文字＋右 13（右端は半円なので、字の端の上下が丸みの線に近づかないよう広めにあける） */
+const chipWidth = (c: Chip) => 8 + ICON + 6 + estimateWidth(c.text, CHIP_TEXT) + 13
 
 /** 番号の丸数字（タグの文字に使う） */
 const circled = (n: number) => String.fromCodePoint(0x245f + n)

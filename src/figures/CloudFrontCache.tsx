@@ -465,8 +465,8 @@ function TimeBars({ step, k }: { step: number; k: number }) {
               transition={{ duration: current ? total * k : 0, ease: 'linear' }}
             />
             <motion.g key={`v-${step}`} initial={{ opacity: current && k ? 0 : 1 }} animate={{ opacity: 1 }} transition={{ duration: FADE * k, delay: current ? total * k : 0 }}>
-              {/* 長い棒の判定は溝の右の外にそろえる（溝の端に文字がくっつかないように） */}
-              <Label x={BAR_X + (r.len > BAR_MAX * 0.9 ? BAR_MAX : r.len) + 8} y={y + 13} size={14} weight={700} anchor="start" color={current ? C[r.tone] : C.muted}>
+              {/* 判定はどの行も溝の右の外にそろえる（溝の上下の縁・端に文字がくっつかないように。速さは棒の長さで比べる） */}
+              <Label x={BAR_X + BAR_MAX + 8} y={y + 13} size={14} weight={700} anchor="start" color={current ? C[r.tone] : C.muted}>
                 {r.verdict}
               </Label>
             </motion.g>

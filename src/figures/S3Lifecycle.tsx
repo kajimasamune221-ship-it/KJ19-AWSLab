@@ -205,10 +205,11 @@ function DayColumn({ step, k }: { step: number; k: number }) {
         const passed = i < step
         return (
           <g key={t.day}>
+            {/* 「180日」（15・太字）の左右が丸みの線から 4 以上離れる幅 */}
             <rect
-              x={DAY_X - 28}
+              x={DAY_X - 31}
               y={cy - 15}
-              width={56}
+              width={62}
               height={30}
               rx={15}
               fill={now ? C.accent : passed ? C.accentSoft : C.bg}
@@ -260,7 +261,8 @@ function MovingFile({ step, k }: { step: number; k: number }) {
       </motion.g>
       {deleted && (
         <motion.g key="deleted" initial={{ opacity: k ? 0 : 1 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 * k, delay: dur }}>
-          <line x1={SLOT_X - 66} y1={55} x2={SLOT_X + 66} y2={55} stroke={C.warn} strokeWidth={2.4} />
+          {/* 取り消し線（削除の意味で、わざと文字に重ねる）。字の幅が広い端末でも両端が字の外に出る長さ */}
+          <line x1={SLOT_X - 70} y1={55} x2={SLOT_X + 70} y2={55} stroke={C.warn} strokeWidth={2.4} />
           <circle cx={SLOT_X + 22} cy={16} r={11} fill={C.warnSoft} stroke={C.warn} strokeWidth={2} />
           <path d={`M${SLOT_X + 17} 11l10 10M${SLOT_X + 27} 11l-10 10`} stroke={C.warn} strokeWidth={2.4} strokeLinecap="round" />
         </motion.g>

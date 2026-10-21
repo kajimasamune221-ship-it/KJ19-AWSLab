@@ -109,13 +109,18 @@ function Band({ y, h, tone, children }: { y: number; h: number; tone: Tone; chil
   )
 }
 
-/** 帯の見出し（下地付きの札。後ろを通る点線を隠す）。札の幅は文字の幅の見積もりから */
+/**
+ * 帯の見出し（下地付きの札。後ろを通る点線を隠す）。札の幅は文字の幅の見積もりから。
+ * 札の高さは 23 で、13 の字の黒い部分（ベースラインの 0.88em 上〜0.12em 下）を上下のまん中に置く（札の線から上下 4 以上あく）
+ */
+const TITLE_PILL_H = 23
 function BandTitle({ x, y, tone, anchor = 'middle', children }: { x: number; y: number; tone: Tone; anchor?: 'start' | 'middle'; children: string }) {
   const w = textWidth(children, 13, true)
   const left = anchor === 'start' ? x - 8 : x - w / 2 - 11
+  const inkMid = y - 13 * 0.38
   return (
     <g>
-      <rect x={left} y={y - 14} width={w + 22} height={20} rx={10} fill={C.bg} stroke={C[tone]} strokeWidth={1.2} />
+      <rect x={left} y={inkMid - TITLE_PILL_H / 2} width={w + 22} height={TITLE_PILL_H} rx={TITLE_PILL_H / 2} fill={C.bg} stroke={C[tone]} strokeWidth={1.2} />
       <Label x={x} y={y} size={13} weight={700} anchor={anchor}>
         {children}
       </Label>
@@ -264,13 +269,13 @@ export default function ThreeTierVpc(_props: FigureProps) {
         <Label x={(CX + BAND_X + BAND_W) / 2} y={AZ_HEAD_Y} size={13} weight={700}>
           AZ-c
         </Label>
-        <BandTitle x={BAND_X + 16} y={PUB.y + 21} tone="accent" anchor="start">
+        <BandTitle x={BAND_X + 16} y={PUB.y + 22} tone="accent" anchor="start">
           パブリックサブネット（Web 層）
         </BandTitle>
-        <BandTitle x={CX} y={APP.y + 21} tone="info">
+        <BandTitle x={CX} y={APP.y + 22} tone="info">
           プライベートサブネット（アプリ層）
         </BandTitle>
-        <BandTitle x={CX} y={DATA.y + 21} tone="amber">
+        <BandTitle x={CX} y={DATA.y + 22} tone="amber">
           プライベートサブネット（データ層）
         </BandTitle>
 

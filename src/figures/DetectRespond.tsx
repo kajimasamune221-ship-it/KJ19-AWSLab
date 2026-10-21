@@ -52,8 +52,8 @@ const EXT = { x: RR - EXT_W, y: EC2_Y, w: EXT_W, h: BOX_H }
 const HIJACK_W = textWidth('！乗っ取られた', 12.5, true) + 18
 /** Amazon SNS の箱の幅（名前の幅＋左右 10） */
 const SNS_W = Math.ceil(textWidth('Amazon SNS', 13, true)) + 20
-/** 通知の吹き出しの幅（文字の幅＋左右 10） */
-const BUBBLE_W = textWidth('通知が届いた', 12.5, true) + 20
+/** 通知の吹き出しの幅（文字の幅＋左右 12。丸い端でも字の角と縁のあいだが 4 ほど残る） */
+const BUBBLE_W = textWidth('通知が届いた', 12.5, true) + 24
 /** ログの種類のチップの幅（文字の幅＋左右 10） */
 const chipW = (t: string) => textWidth(t, 12.5) + 20
 
@@ -275,7 +275,7 @@ export default function DetectRespond({ step }: FigureProps) {
             markerEnd={`url(#${isolated ? 'arrow-accent' : 'arrow'})`}
           />
           <text
-            x={RET_X - 14}
+            x={RET_X - 16}
             y={(rowCy(0) + rowCy(4)) / 2}
             textAnchor="middle"
             fontSize={13}
@@ -296,8 +296,9 @@ export default function DetectRespond({ step }: FigureProps) {
 
         {/* 乗っ取られた印（EC2 の上） */}
         <Show on={!isolated} k={k}>
-          <rect x={MR - 8 - HIJACK_W} y={EC2_Y - 12} width={HIJACK_W} height={22} rx={11} fill={C.warn} />
-          <Label x={MR - 8 - HIJACK_W / 2} y={EC2_Y + 3.5} size={12.5} weight={700} color={C.bg}>
+          {/* 札の下の辺（EC2_Y + 8）は、箱の名前の字の上端（EC2_Y + 12.7）から 4 以上離す */}
+          <rect x={MR - 8 - HIJACK_W} y={EC2_Y - 14} width={HIJACK_W} height={22} rx={11} fill={C.warn} />
+          <Label x={MR - 8 - HIJACK_W / 2} y={EC2_Y + 1.5} size={12.5} weight={700} color={C.bg}>
             ！乗っ取られた
           </Label>
         </Show>
@@ -305,8 +306,9 @@ export default function DetectRespond({ step }: FigureProps) {
         {/* 隔離の枠（コマ 5〜） */}
         <Show on={isolated} k={k}>
           <rect x={MX - 8} y={EC2_Y - 8} width={MW + 16} height={BOX_H + 16} rx={14} fill="none" stroke={C.accent} strokeWidth={2.5} strokeDasharray="8 5" />
-          <LockIcon x={MX} y={EC2_Y - 22} color={C.accent} />
-          <Label x={MX + 14} y={EC2_Y - 13} size={13} anchor="start" weight={700} color={C.accent}>
+          {/* 鍵と文字は隔離の枠（上の辺 EC2_Y - 8）の上に、線から 4 以上離して置く */}
+          <LockIcon x={MX} y={EC2_Y - 24} color={C.accent} />
+          <Label x={MX + 14} y={EC2_Y - 15} size={13} anchor="start" weight={700} color={C.accent}>
             隔離：通信を許可しないセキュリティグループに付け替え
           </Label>
         </Show>
@@ -340,10 +342,10 @@ export default function DetectRespond({ step }: FigureProps) {
             ！怪しい通信
           </Label>
         </Show>
-        {/* 隔離の枠（右端 MR + 8）と外部のサーバーのあいだの中央に、× の印と「通信できない」 */}
+        {/* 隔離の枠（右端 MR + 8）と外部のサーバーのあいだの中央に、× の印と「通信できない」（文字は × の丸から 5 以上上に） */}
         <Show on={isolated} k={k}>
           <Cross x={(MR + 8 + EXT.x) / 2} y={rowCy(0)} r={9} />
-          <Label x={(MR + 8 + EXT.x) / 2} y={rowCy(0) - 13} size={13} weight={700} color={C.warn}>
+          <Label x={(MR + 8 + EXT.x) / 2} y={rowCy(0) - 17} size={13} weight={700} color={C.warn}>
             通信できない
           </Label>
         </Show>
@@ -365,18 +367,19 @@ export default function DetectRespond({ step }: FigureProps) {
         {/* ---------- 右：Inspector・Macie の結果も Security Hub へ（コマ 3〜） ---------- */}
         <Show on={s >= 2} k={k}>
           {[
-            { name: 'Amazon Inspector', sub: '脆弱性の検査の結果', y: HUB_Y - 12 },
+            { name: 'Amazon Inspector', sub: '脆弱性の検査の結果', y: HUB_Y - 13 },
             { name: 'Amazon Macie', sub: '機密データの発見の結果', y: HUB_Y + 32 },
           ].map((t) => (
             <g key={t.name}>
-              <rect x={RX + 78} y={t.y} width={RR - RX - 78} height={38} rx={8} fill={C.panel} stroke={C.line} strokeWidth={1.5} />
-              <Label x={RX + 78 + (RR - RX - 78) / 2} y={t.y + 16} size={13} weight={700}>
+              {/* 2 行の字の上下に 4 以上の余白が残る高さ（40） */}
+              <rect x={RX + 78} y={t.y} width={RR - RX - 78} height={40} rx={8} fill={C.panel} stroke={C.line} strokeWidth={1.5} />
+              <Label x={RX + 78 + (RR - RX - 78) / 2} y={t.y + 17} size={13} weight={700}>
                 {t.name}
               </Label>
-              <Label x={RX + 78 + (RR - RX - 78) / 2} y={t.y + 31} size={11.5} color={C.muted}>
+              <Label x={RX + 78 + (RR - RX - 78) / 2} y={t.y + 33} size={11.5} color={C.muted}>
                 {t.sub}
               </Label>
-              <line x1={RX + 76} y1={t.y + 19} x2={MR + 4} y2={t.y + 19} stroke={s === 2 ? C.accent : C.line} strokeWidth={s === 2 ? 2.4 : 1.8} markerEnd={`url(#${s === 2 ? 'arrow-accent' : 'arrow'})`} />
+              <line x1={RX + 76} y1={t.y + 20} x2={MR + 4} y2={t.y + 20} stroke={s === 2 ? C.accent : C.line} strokeWidth={s === 2 ? 2.4 : 1.8} markerEnd={`url(#${s === 2 ? 'arrow-accent' : 'arrow'})`} />
             </g>
           ))}
           <Label x={RX + 40} y={HUB_Y + 23} size={12} color={C.muted}>
@@ -400,11 +403,12 @@ export default function DetectRespond({ step }: FigureProps) {
         {/* ---------- 右：SNS → スマホ（コマ 5〜） ---------- */}
         <Show on={isolated} k={k}>
           <line x1={MR + 2} y1={rowCy(4)} x2={RX - 3} y2={rowCy(4)} stroke={C.accent} strokeWidth={2.4} markerEnd="url(#arrow-accent)" />
-          <rect x={RX} y={LAM_Y + 10} width={SNS_W} height={38} rx={8} fill={C.panel} stroke={C.accent} strokeWidth={2} />
+          {/* 2 行の字の上下に 4 以上の余白が残る高さ（40） */}
+          <rect x={RX} y={LAM_Y + 9} width={SNS_W} height={40} rx={8} fill={C.panel} stroke={C.accent} strokeWidth={2} />
           <Label x={RX + SNS_W / 2} y={LAM_Y + 26} size={13} weight={700}>
             Amazon SNS
           </Label>
-          <Label x={RX + SNS_W / 2} y={LAM_Y + 41} size={11.5} color={C.muted}>
+          <Label x={RX + SNS_W / 2} y={LAM_Y + 41.5} size={11.5} color={C.muted}>
             メール・SMS
           </Label>
           <line x1={RX + SNS_W + 2} y1={rowCy(4)} x2={RX + SNS_W + 24} y2={rowCy(4)} stroke={C.accent} strokeWidth={2.4} markerEnd="url(#arrow-accent)" />
@@ -415,7 +419,7 @@ export default function DetectRespond({ step }: FigureProps) {
           {/* 通知の吹き出し（スマホの右上。しっぽはスマホの上を指す） */}
           <rect x={RX + SNS_W + 56 - BUBBLE_W / 2} y={LAM_Y - 22} width={BUBBLE_W} height={22} rx={11} fill={C.okSoft} stroke={C.ok} strokeWidth={1.5} />
           <path d={`M${RX + SNS_W + 44} ${LAM_Y}l4 6l4 -6z`} fill={C.ok} />
-          <Label x={RX + SNS_W + 56} y={LAM_Y - 6.5} size={12.5} weight={700}>
+          <Label x={RX + SNS_W + 56} y={LAM_Y - 6.25} size={12.5} weight={700}>
             通知が届いた
           </Label>
         </Show>

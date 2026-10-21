@@ -297,7 +297,8 @@ function S3Band({ step, k }: { step: number; k: number }) {
   const t = BAND_Y[2]
   const on = step === 2 || step === 3
   const now = step === 2 && k > 0
-  const net = { x: L, y: t + 80, w: 112, h: 74 }
+  // 「インターネット」（14・太字）の左右に 8 以上あける幅。角の丸みは字の高さにかからない大きさ
+  const net = { x: L, y: t + 80, w: 122, h: 74, rx: 18 }
   const b = { x: 244, y: t + 70, w: R - 244, h: 120 }
   const putY = net.y + 22
   const getY = net.y + net.h - 22
@@ -312,7 +313,7 @@ function S3Band({ step, k }: { step: number; k: number }) {
   return (
     <g>
       {/* インターネット（利用者・アプリ） */}
-      <rect x={net.x} y={net.y} width={net.w} height={net.h} rx={net.h / 2} fill={on ? C.bg : C.panel} stroke={tone} strokeWidth={2} />
+      <rect x={net.x} y={net.y} width={net.w} height={net.h} rx={net.rx} fill={on ? C.bg : C.panel} stroke={tone} strokeWidth={2} />
       <Label x={net.x + net.w / 2} y={net.y + 33} size={14} weight={700}>
         インターネット
       </Label>

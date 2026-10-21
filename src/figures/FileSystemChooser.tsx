@@ -153,17 +153,20 @@ function No({ y1, y2, lines = ['いいえ'], textY }: { y1: number; y2: number; 
   )
 }
 
+/** チップの高さ（11.5 の字の上下に 4 以上あく） */
+const CHIP_H = 22
 /** プロトコル・OS のチップ（文字つき）。左から順に並べる */
 function Chips({ x, y, items }: { x: number; y: number; items: string[] }) {
   let cx = x
   return (
     <g>
       {items.map((t) => {
-        const w = Math.ceil(textWidth(t, 11.5, true)) + 16
+        // 両端が丸いので、文字の左右は 10 ずつあける（実機で字の間隔が少し広くても丸みにかからないよう、1 文字 0.35 の余裕も足す）
+        const w = Math.ceil(textWidth(t, 11.5, true) + [...t].length * 0.35) + 20
         const node = (
           <g key={t}>
-            <rect x={cx} y={y} width={w} height={20} rx={10} fill={C.bg} stroke={C.line} strokeWidth={1.2} />
-            <Label x={cx + w / 2} y={y + 14} size={11.5} weight={700}>
+            <rect x={cx} y={y} width={w} height={CHIP_H} rx={CHIP_H / 2} fill={C.bg} stroke={C.line} strokeWidth={1.2} />
+            <Label x={cx + w / 2} y={y + CHIP_H / 2 + 4.6} size={11.5} weight={700}>
               {t}
             </Label>
           </g>
@@ -191,7 +194,7 @@ function AnswerBox({ x, y, w, h, a, tone = 'accent', extra }: { x: number; y: nu
           {extra}
         </Label>
       )}
-      <Chips x={x + 14} y={y + h - 28} items={a.chips} />
+      <Chips x={x + 14} y={y + h - CHIP_H - 7} items={a.chips} />
     </g>
   )
 }

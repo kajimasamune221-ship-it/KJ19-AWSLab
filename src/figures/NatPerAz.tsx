@@ -49,7 +49,8 @@ const NAT = { x: PUB.x + (PUB.w - NAT_W) / 2, w: NAT_W, h: 34 }
 const NAT_CX = NAT.x + NAT.w / 2
 /** 帯の上端からの位置（サブネットの枠・名前・EC2 と NAT の中心・札） */
 const SUB_TOP = 7
-const SUB_NAME_DY = 16
+/** サブネットの名前（12）のベースライン。上の点線と字の上、字の下と EC2・NAT の箱の上の辺を、どちらも 4 以上あける */
+const SUB_NAME_DY = 15.5
 const MID = 46
 const TAG_Y = 68
 const TAG_H = 20
@@ -60,8 +61,8 @@ const BAND_GAP = 26
 /** VPC の名前の行の高さ（その下に帯。名前と帯の上の線のあいだを 6 以上あける） */
 const VPC_PAD_TOP = 26
 const VPC_H = VPC_PAD_TOP + BAND_H * 2 + BAND_GAP + 8
-/** B の「AZ 間の転送：有料」のチップの幅 */
-const XFER_W = Math.ceil(textWidth('AZ 間の転送：有料', 12.5, true)) + 18
+/** B の「AZ 間の転送：有料」のチップの幅（丸い端でも字と枠のあいだが 4 以上残るよう、左右 12 ずつ） */
+const XFER_W = Math.ceil(textWidth('AZ 間の転送：有料', 12.5, true)) + 24
 
 /** 比べる行 */
 const ROW_GAP = 6
@@ -194,7 +195,8 @@ function Band({ y, name, nat, route, down = false }: { y: number; name: string; 
           />
           {/* NAT → インターネット（停止中はうすく） */}
           <g opacity={down ? 0.35 : 1}>
-            <line x1={NAT.x + NAT.w + 1} y1={ec2cy} x2={VPC_R + 10} y2={ec2cy} stroke={C.line} strokeWidth={2} markerEnd="url(#arrow)" />
+            {/* 矢印の先と「インターネット」の字のあいだを 4 以上あける */}
+            <line x1={NAT.x + NAT.w + 1} y1={ec2cy} x2={VPC_R + 8} y2={ec2cy} stroke={C.line} strokeWidth={2} markerEnd="url(#arrow)" />
             <Label x={VPC_R + 14} y={ec2cy + 4.5} size={12.5} anchor="start" color={C.muted}>
               インターネット
             </Label>
@@ -204,8 +206,9 @@ function Band({ y, name, nat, route, down = false }: { y: number; name: string; 
       {down && (
         // 停止の札（AZ の名前の下。色に加えて文字で示す）
         <g>
-          <rect x={BAND_X + 8} y={y + 28} width={DOWN_W} height={22} rx={11} fill={C.warnSoft} stroke={C.warn} strokeWidth={1.6} />
-          <Label x={BAND_X + 8 + DOWN_W / 2} y={y + 43.5} size={13} weight={700} color={C.warn}>
+          {/* 高さ 24・角の丸み 8（文字の上下左右に 4 以上） */}
+          <rect x={BAND_X + 8} y={y + 27} width={DOWN_W} height={24} rx={8} fill={C.warnSoft} stroke={C.warn} strokeWidth={1.6} />
+          <Label x={BAND_X + 8 + DOWN_W / 2} y={y + 43.7} size={13} weight={700} color={C.warn}>
             停止
           </Label>
         </g>
@@ -283,7 +286,7 @@ function ConfigView({ y, c }: { y: number; c: Config }) {
       {shared && (
         <g>
           {/* AZ 間の転送のチップ（長い矢印の縦の部分に重ねる） */}
-          <rect x={NAT_CX - XFER_W / 2} y={bandC + 8} width={XFER_W} height={22} rx={11} fill={C.amberSoft} stroke={C.amber} strokeWidth={1.5} />
+          <rect x={NAT_CX - XFER_W / 2} y={bandC + 7} width={XFER_W} height={24} rx={12} fill={C.amberSoft} stroke={C.amber} strokeWidth={1.5} />
           <Label x={NAT_CX} y={bandC + 23.5} size={12.5} weight={700}>
             AZ 間の転送：有料
           </Label>

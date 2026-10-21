@@ -33,14 +33,15 @@ const ATK_X = 410
 
 // ---------------- サブネットとネットワーク ACL の門 ----------------
 const SUB = { x: 12, y: 116, w: W - 24, h: 220 }
-const GATE = { x: 60, y: 96, w: 460, h: 40 }
+/** 門の箱（2 行の字の上下に 5 ほどの余白が残る高さ） */
+const GATE = { x: 60, y: 94, w: 460, h: 44 }
 const GATE_LABEL_X = (RES_X + ATK_X) / 2 + 2
 /** 門のすぐ下・囲いのすぐ上の文字の高さ */
 const NACL_NOTE_Y = 156
 const SG_NOTE_Y = 177
-/** 線の横の文字の端（札の幅 44 より外に置き、通りすぎる札と重ならないように） */
+/** 線の横の文字の端（札の幅 44 より外に置き、通りすぎる札と重ならないように。右の注記はサブネットの右の辺から 4 以上離れるよう 26） */
 const NOTE_L = REQ_X - 28
-const NOTE_R = RES_X + 28
+const NOTE_R = RES_X + 26
 
 // ---------------- EC2 とセキュリティグループの囲い ----------------
 const EC2_W = 124
@@ -62,8 +63,9 @@ const NACL_TITLE_Y = SG_TBL_Y + ROW_H * 3 + 24
 const NACL_TBL_Y = NACL_TITLE_Y + 8
 const H = NACL_TBL_Y + ROW_H * 6 + 8
 
-const SG_COLS = [104, 172, 152, 108]
-const NACL_COLS = [104, 52, 120, 152, 108]
+/** 1 列目は「アウトバウンド」（13・7 文字）と右の区切り線のあいだを 6 以上あける幅 */
+const SG_COLS = [108, 168, 152, 108]
+const NACL_COLS = [108, 52, 116, 152, 108]
 /** 表の見出し（太字 14）と、その右に続ける補足の x（見出しの幅を見積もって 10 あける） */
 const SG_TITLE = 'セキュリティグループの規則'
 const NACL_TITLE = 'ネットワーク ACL の規則'
@@ -97,6 +99,7 @@ const PATH_RES: Pt[] = [
   { x: RES_X, y: EC2_Y + EC2_H / 2 },
   { x: RES_X, y: CLIENT.y + CLIENT.h / 2 },
 ]
+/** 攻撃の札が止まる高さ（門の直前。札が線の矢印の先の根元を隠し、先だけが札の下から門を指す） */
 const ATK_STOP_Y = GATE.y - 16
 const PATH_ATK: Pt[] = [
   { x: ATK_X, y: ATTACKER.y + ATTACKER.h / 2 },
@@ -104,7 +107,7 @@ const PATH_ATK: Pt[] = [
 ]
 
 const SPEED = 200 // px/秒（門・囲いを通る瞬間が見えるよう、ゆっくり）
-const TOKEN_H = 20
+const TOKEN_H = 22
 
 const lenOf = (p: Pt[]) => Math.hypot(p[1].x - p[0].x, p[1].y - p[0].y)
 const durOf = (p: Pt[]) => lenOf(p) / SPEED
@@ -117,7 +120,7 @@ function Packet({ path, label, tone, delay = 0, k, w = 44, stop = false }: { pat
   const body = (
     <>
       <rect width={w} height={TOKEN_H} rx={5} fill={C[tone]} />
-      <text x={w / 2} y={TOKEN_H / 2 + 4.5} textAnchor="middle" fontSize={12.5} fontWeight={700} fill={C.bg}>
+      <text x={w / 2} y={TOKEN_H / 2 + 4.75} textAnchor="middle" fontSize={12.5} fontWeight={700} fill={C.bg}>
         {label}
       </text>
     </>
@@ -269,7 +272,7 @@ function SgTable({ step, k }: { step: number; k: number }) {
         アウトバウンド
       </Label>
       <Label x={xs[1] + 8} y={r2 + 16} size={13} anchor="start" weight={step === 1 ? 700 : 400} color={step === 1 ? C.ok : C.fg}>
-        返事のための規則はいらない（許可した要求への返事は自動で通る）
+        返事のための規則はいらない（許可した要求の返事は自動で通る）
       </Label>
     </motion.g>
   )
@@ -407,10 +410,10 @@ export default function SgVsNacl({ step }: FigureProps) {
 
         {/* ---------- ネットワーク ACL の門（サブネットの上の壁） ---------- */}
         <rect x={GATE.x} y={GATE.y} width={GATE.w} height={GATE.h} rx={8} fill={gateOn ? C.infoSoft : C.bg} stroke={gateOn ? C.info : C.line} strokeWidth={gateOn ? 3 : 1.6} />
-        <Label x={GATE_LABEL_X} y={GATE.y + 18} size={14} weight={700}>
+        <Label x={GATE_LABEL_X} y={GATE.y + 19} size={14} weight={700}>
           ネットワーク ACL
         </Label>
-        <Label x={GATE_LABEL_X} y={GATE.y + 34} size={12} color={C.fg}>
+        <Label x={GATE_LABEL_X} y={GATE.y + 36} size={12} color={C.fg}>
           サブネットの出入口
         </Label>
 
