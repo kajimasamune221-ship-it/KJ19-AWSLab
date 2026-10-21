@@ -48,6 +48,7 @@ src/
   figures/specs.ts        図解・アニメ・ツールの仕様（名前・コマの説明・描く内容）。実体は figures/<名前>.tsx
   pages/                  ホーム・ロードマップ・レッスン・演習・模試・復習・記録・用語辞典・図解ギャラリー
 tests/validate.test.ts    npm run validate（データ検証）
+scripts/figcheck.mjs      npm run figcheck（図の重なり・すき間を実機の字幅で点検）／scripts/tablecheck.mjs：npm run tablecheck（本文の表）
 docs/research.md          試験の調査記録（出典 URL と確度）
 docs/deploy.md            kajims.com への配信（VPS）の設計と手順
 deploy/                   コンテナ内 Caddy・エッジ Caddy のサイト設定・VPS の自動更新コンテナ
@@ -98,6 +99,11 @@ e2e/                      Playwright の E2E（オフライン・更新）
 - AWS の公式アイコンは使わない（自作の簡単な形＋文字ラベル）。色だけで意味を伝えない
 - アニメは `StepPlayer`（再生・一時停止・コマ送り）。`prefers-reduced-motion` ではコマ送り表示
 - 図を足したら 375px と 1440px で描画を見て、文字の重なり・はみ出しが無いことを確かめる
+- **実機の字幅で作る**：Mac・iPhone のヒラギノ、Android の Noto Sans CJK などは、かな・漢字・全角の記号を 1 文字＝全角の幅で描く（開発用のコンテナの IPA P ゴシックはそれより狭い）。
+  位置や箱の幅は `figures/kit.tsx` の `textWidth`（広めの見積もり）で決め、手書きの幅・独自の見積もりは使わない。文字と隣の部品・枠の線のすき間は 8 以上（箱の中は上下左右 4 以上）。
+  横に詰まる所の `Label` には `maxWidth`（実際の幅を測り、超えたときだけ詰める安全策）を付けてよい
+- 図を足したり直したりしたら `npm run figcheck` と `npm run figcheck:stress` を通す（Noto Sans JP の字幅で全コマを調べる。文字の重なり・線や枠との重なり・はみ出し・枠の中の余白・線との近さ・枠どうしのくっつき。
+  意図した取り消し線などは `scripts/figcheck-allow.json` に理由と一緒に登録する）。本文の表を足したら `npm run tablecheck`
 
 ## 5. 機能
 

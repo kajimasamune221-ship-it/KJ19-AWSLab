@@ -1,0 +1,7 @@
+[
+  { "figure": "SqsDecouple", "type": "線が文字を通る", "text": "注文1", "why": "処理が済んで消したメッセージの取り消し線（意図した描き方）" },
+  { "figure": "S3Lifecycle", "type": "線が文字を通る", "text": "log-2026-04.gz", "why": "期限で自動削除したオブジェクトの取り消し線（意図した描き方）" },
+  { "figure": "SupportPlansOldNew", "type": "線が文字を通る", "text": "Developer", "why": "終了した旧プランの名前の取り消し線（仕様どおり）" },
+  { "figure": "SupportPlansOldNew", "type": "線が文字を通る", "text": "Business", "why": "終了した旧プランの名前の取り消し線（仕様どおり）" },
+  { "figure": "SupportPlansOldNew", "type": "線が文字を通る", "text": "Enterprise On-Ramp", "why": "終了した旧プランの名前の取り消し線（仕様どおり）" }
+]
