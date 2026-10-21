@@ -1,6 +1,6 @@
 import { motion, useReducedMotionConfig } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * Amazon CloudFront のキャッシュ（5コマ）。
@@ -159,12 +159,15 @@ function Arrow({ x1, x2, y, tone, dashed = false, dim = false, head = true }: { 
   )
 }
 
-function Pill({ cx, y, w, tone, children }: { cx: number; y: number; w: number; tone: Tone; children: ReactNode }) {
+/** エッジの上の札。幅は文字の幅（textWidth）＋左右 11（丸い端でも字と線のあいだが 8 ほど残る） */
+const PILL_SIZE = 14
+function Pill({ cx, y, tone, text }: { cx: number; y: number; tone: Tone; text: string }) {
+  const w = textWidth(text, PILL_SIZE, true) + 22
   return (
     <g>
       <rect x={cx - w / 2} y={y} width={w} height={26} rx={13} fill={C[`${tone}Soft` as const]} stroke={C[tone]} strokeWidth={2} />
-      <Label x={cx} y={y + 18} size={15} weight={700}>
-        {children}
+      <Label x={cx} y={y + 18} size={PILL_SIZE} weight={700}>
+        {text}
       </Label>
     </g>
   )
@@ -379,30 +382,22 @@ function Scene({ step, k, reduced }: { step: number; k: number; reduced: boolean
       <g key={`badge-${step}`}>
         {step === 1 && (
           <After at={p.badgeAt} k={k}>
-            <Pill cx={EDGE.x + EDGE.w / 2} y={BADGE_Y} w={136} tone="info">
-              近くに取りに行く
-            </Pill>
+            <Pill cx={EDGE.x + EDGE.w / 2} y={BADGE_Y} tone="info" text="近くに取りに行く" />
           </After>
         )}
         {step === 2 && (
           <After at={p.badgeAt} k={k}>
-            <Pill cx={EDGE.x + EDGE.w / 2} y={BADGE_Y} w={136} tone="warn">
-              × キャッシュミス
-            </Pill>
+            <Pill cx={EDGE.x + EDGE.w / 2} y={BADGE_Y} tone="warn" text="× キャッシュミス" />
           </After>
         )}
         {step === 3 && (
           <After at={p.badgeAt} k={k}>
-            <Pill cx={EDGE.x + EDGE.w / 2} y={BADGE_Y} w={146} tone="ok">
-              ✓ キャッシュヒット
-            </Pill>
+            <Pill cx={EDGE.x + EDGE.w / 2} y={BADGE_Y} tone="ok" text="✓ キャッシュヒット" />
           </After>
         )}
         {step === 4 && (
           <After at={0} k={k}>
-            <Pill cx={EDGE.x + EDGE.w / 2} y={BADGE_Y} w={136} tone="amber">
-              TTL が切れた
-            </Pill>
+            <Pill cx={EDGE.x + EDGE.w / 2} y={BADGE_Y} tone="amber" text="TTL が切れた" />
           </After>
         )}
       </g>

@@ -18,6 +18,8 @@ type Tone = 'accent' | 'info' | 'warn' | 'ok' | 'amber'
 
 const W = 560
 const PAD = 8
+/** 読み取りのアプリの箱の幅：「アプリ（読み取り）」（14・太字）の見積もり＋左右の余白 8＋枠の線 */
+const RAPP_W = Math.ceil(textWidth('アプリ（読み取り）', 14, true) + 2 * 8 + 2)
 
 // ---------------- 上段：マルチ AZ ----------------
 const T = 8
@@ -40,7 +42,7 @@ const TOP_CYL_W = 152
 const PRI_CX = AZ_A.x + AZ_A.w / 2 + 1 - (TOP_CYL_W - CYL_W) / 2 // 135
 const STB_CX = AZ_C.x + AZ_C.w / 2 - 1 + (TOP_CYL_W - CYL_W) / 2 // 425
 const SYNC_Y = CYL_Y + 38
-const READ = { x: 400, y: T + 48, w: 136, h: 38 }
+const READ = { x: W - PAD - 16 - RAPP_W, y: T + 48, w: RAPP_W, h: 38 }
 const READ_X = 448
 const NOTE_Y = AZ_Y + AZ_H + 24
 
@@ -516,7 +518,7 @@ function ReadApp({ cx, label, tone }: { cx: number; label: string; tone?: 'info'
         strokeWidth={tone ? 2.5 : 1.8}
         markerEnd={`url(#${tone ? `arrow-${tone}` : 'arrow'})`}
       />
-      <App x={cx - 66} y={RAPP_Y} w={132} h={RAPP_H} label={label} on={!!tone} />
+      <App x={cx - RAPP_W / 2} y={RAPP_Y} w={RAPP_W} h={RAPP_H} label={label} on={!!tone} />
     </g>
   )
 }

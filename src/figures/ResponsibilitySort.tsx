@@ -1,4 +1,4 @@
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * 責任の仕分けの表（静的な図）。
@@ -73,25 +73,13 @@ const BANDS: Band[] = [
   },
 ]
 
-/** 文字の幅の見積もり（全角＝1em、半角＝0.56em、大文字＝0.68em、空白＝0.3em） */
-function textWidth(s: string, size: number): number {
-  let w = 0
-  for (const ch of s) {
-    const code = ch.codePointAt(0) ?? 0
-    if (code > 0x7f) w += size
-    else if (ch === ' ') w += size * 0.3
-    else if (/[A-Z]/.test(ch)) w += size * 0.68
-    else w += size * 0.56
-  }
-  return w
-}
-
 const W = 560
 const BAND_X = 8
 const BAND_W = W - BAND_X * 2
 const CARD_X0 = BAND_X + 12
 const CARD_AVAIL = BAND_W - 24
-const CARD_PAD = 10
+/** カードの中の文字の左右の余白（カードの幅は kit の文字の幅の見積もり＋この余白） */
+const CARD_PAD = 12
 const CARD_GAP = 8
 const ROW_GAP = 8
 const MAIN_SIZE = 14
@@ -128,7 +116,7 @@ interface BandLayout {
 
 function cardSize(card: Card, split: boolean): { w: number; h: number } {
   const subSize = split ? SPLIT_SUB_SIZE : SUB_SIZE
-  const w = Math.ceil(Math.max(textWidth(card.main, MAIN_SIZE), card.sub ? textWidth(card.sub, subSize) : 0)) + CARD_PAD * 2
+  const w = Math.ceil(Math.max(textWidth(card.main, MAIN_SIZE, split), card.sub ? textWidth(card.sub, subSize) : 0)) + CARD_PAD * 2
   const h = card.sub ? 48 : 30
   return { w, h }
 }

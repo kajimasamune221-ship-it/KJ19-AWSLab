@@ -1,4 +1,4 @@
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * S3 のストレージクラスのはしご（静的な図）。
@@ -61,23 +61,14 @@ const LAD_TOP = 98
 
 const CHIP_SIZE = 12.5
 const CHIP_H = 22
-const CHIP_PAD = 8
+/**
+ * チップの左右の余白。幅は kit の文字の幅の見積もり＋左右の余白で決め、文字はチップの真ん中に置く
+ * （端末のフォントの英数字が見積もりより広くても、余りが左右に分かれて、どちらの端にも寄らないように）
+ */
+const CHIP_PAD = 10
 const CHIP_GAP = 8
 
-/** 文字の幅の見積もり（全角＝1em、半角＝0.56em、大文字＝0.68em、空白＝0.3em） */
-function textWidth(s: string, size: number): number {
-  let w = 0
-  for (const ch of s) {
-    const code = ch.codePointAt(0) ?? 0
-    if (code > 0x7f) w += size
-    else if (ch === ' ') w += size * 0.3
-    else if (/[A-Z]/.test(ch)) w += size * 0.68
-    else w += size * 0.56
-  }
-  return w
-}
-
-const chipW = (text: string) => Math.ceil(textWidth(text, CHIP_SIZE)) + CHIP_PAD * 2
+const chipW = (text: string, bold = false) => Math.ceil(textWidth(text, CHIP_SIZE, bold)) + CHIP_PAD * 2
 
 /** 小さなチップ 2 つが 1 行に収まるか */
 const chipsFit = (t: Tier) => TEXT_X + chipW(`取り出し：${t.retrieve}`) + CHIP_GAP + chipW(`最低保存期間：${t.minDays}`) <= TEXT_R
@@ -92,11 +83,11 @@ const H = IT_Y + IT_H + 8
 
 /** 小さなチップ（「取り出し：…」など）。幅を返すため x を受け取って描く */
 function Chip({ x, y, text, tone = 'plain' }: { x: number; y: number; text: string; tone?: 'plain' | 'warn' }) {
-  const w = Math.ceil(textWidth(text, CHIP_SIZE)) + CHIP_PAD * 2
+  const w = chipW(text, tone === 'warn')
   return (
     <g>
       <rect x={x} y={y} width={w} height={CHIP_H} rx={CHIP_H / 2} fill={tone === 'warn' ? C.warnSoft : C.bg} stroke={tone === 'warn' ? C.warn : C.line} strokeWidth={1.3} />
-      <Label x={x + CHIP_PAD} y={y + 15.5} size={CHIP_SIZE} anchor="start" weight={tone === 'warn' ? 700 : 400} color={tone === 'warn' ? C.warn : C.fg}>
+      <Label x={x + w / 2} y={y + 15.5} size={CHIP_SIZE} weight={tone === 'warn' ? 700 : 400} color={tone === 'warn' ? C.warn : C.fg}>
         {text}
       </Label>
     </g>
@@ -142,7 +133,7 @@ function Rung({ t, i }: { t: Tier; i: number }) {
       {t.note && (
         <g>
           <Chip x={TEXT_X} y={noteY} text="注意" tone="warn" />
-          <Label x={TEXT_X + chipW('注意') + 8} y={noteY + 15.5} size={12.5} anchor="start" weight={700} color={C.warn}>
+          <Label x={TEXT_X + chipW('注意', true) + 8} y={noteY + 15.5} size={12.5} anchor="start" weight={700} color={C.warn}>
             {t.note}
           </Label>
         </g>

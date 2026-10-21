@@ -8,7 +8,7 @@ import { C, Label, Svg, textWidth, type FigureProps } from './kit'
  * ⑦ EC2 → ゲートウェイエンドポイント → S3 無料／⑧ 東京 → 大阪 有料。
  * 有料＝太い実線＋「有料」、無料＝細い点線＋「無料」（色は補助）。VPC の右に線の通り道を取り、線どうしが交差しないようにする。
  * ①② の EC2 はパブリック IP も持つ（箱に「パブリック IP あり」）。NAT の料金のチップは EC2 と重ならないよう AZ-c の帯の右に置く。
- * 図の下に番号順の凡例 8 行とまとめ。料金の額は書かない。スマホでも横にスクロールしない幅（560）。PC では高さで縮むので、縦は 930 前後に詰める
+ * 図の下に番号順の凡例 8 行とまとめ。料金の額は書かない。スマホでも横にスクロールしない幅（560）。PC では高さで縮むので、縦は 1000 を超えないように詰める
  */
 
 const W = 560
@@ -22,41 +22,59 @@ const L2_X = 124
 /** CloudFront → 利用者の線の x */
 const CF_UP_X = 280
 
+/** 文字の幅（kit の広めの見積もり）。丸数字（①〜⑳）は実機では全角の幅なので、全角として数える */
+const tw = (s: string, size: number, bold = false) => textWidth(s.replace(/[\u2460-\u2473]/g, '\u3000'), size, bold)
+/** 等幅の文字（IP アドレス）の幅の見積もり。等幅フォントは 1 文字 0.6em なので、少し広めに 0.62em で数える */
+const monoW = (s: string, size: number) => s.length * 0.62 * size
+/** 箱の中の文字の左右の余白（枠の線の内側から） */
+const PAD = 8
+
 /** 東京リージョンの枠 */
-const REGION = { x: 8, y: 152, w: 544, h: 370 }
-/** VPC・AZ の帯 */
-const VPC = { x: 20, y: 180, w: 394, h: 260 }
-const AZA = { x: 32, y: 208, w: 370, h: 110 }
-const AZC = { x: 32, y: 330, w: 370, h: 96 }
-/** EC2（幅・高さ）。EC2-1 はパブリック IP も持つので 3 行の箱 */
-const EW = 76
+const REGION = { x: 8, y: 152, w: 544, h: 380 }
+/**
+ * VPC・AZ の帯。AZ の帯の中は、帯の点線から箱まで 8 以上あける。
+ * AZ-a の帯：左上に「AZ-a」の文字 → その下に EC2-1・EC2-2・パブリックサブネット（NAT ゲートウェイ）を横に並べ、下に ④⑤ の札
+ */
+const VPC = { x: 20, y: 180, w: 417, h: 270 }
+const AZA = { x: 32, y: 208, w: 393, h: 120 }
+const AZC = { x: 32, y: 340, w: 393, h: 96 }
+/** EC2（幅・高さ）。幅は IP アドレス（等幅 12）の幅＋左右の余白＋枠の線 */
+const EW = Math.ceil(monoW('10.0.1.20', 12) + 2 * PAD + 2)
 const EH = 46
-const EC2_1 = { x: 36, y: 232, w: 118, h: 54 }
-const EC2_2 = { x: 190, y: 232 }
-const EC2_3 = { x: 160, y: 344 }
-/** パブリックサブネットと NAT ゲートウェイ（名前は枠のすぐ上） */
-const PUB = { x: 280, y: 228, w: 118, h: 80 }
-const NAT = { x: 292, y: 233, w: 96, h: 44 }
-/** NAT の料金のチップ（AZ-c の帯の右の空き。EC2-3 より右） */
-const NOTE = { x: 246, y: 338, w: 152, h: 80 }
+/** EC2-1 はパブリック IP も持つので 3 行の箱。幅はいちばん長い「パブリック IP あり」（12.5・太字）で決める */
+const EC2_1_SUB = 'パブリック IP あり'
+const EC2_1 = { x: AZA.x + 8, y: 238, w: Math.ceil(textWidth(EC2_1_SUB, 12.5, true) + 2 * PAD + 2), h: 54 }
+/** EC2-1 と EC2-2 のあいだ（④ の両向きの矢印が入る） */
+const EC2_2 = { x: EC2_1.x + EC2_1.w + 32, y: 242 }
+const EC2_3 = { x: 160, y: 354 }
+/** パブリックサブネットと NAT ゲートウェイ（名前は枠のすぐ上）。NAT の幅は「ゲートウェイ」（13・太字）＋余白 */
+const NAT_W = Math.ceil(textWidth('ゲートウェイ', 13, true) + 2 * PAD + 2)
+const PUB = { x: EC2_2.x + EW + 12, y: 233, w: NAT_W + 20, h: 64 }
+const NAT = { x: PUB.x + 10, y: 243, w: NAT_W, h: 44 }
+/** NAT の料金のチップ（AZ-c の帯の右の空き。EC2-3 より右）。幅はいちばん長い行＋余白 */
+const NOTE_LINES = ['NAT ゲートウェイ', '時間とデータ量で有料', '付けたパブリック IPv4', 'アドレスも時間で有料']
+const NOTE_W = Math.ceil(Math.max(...NOTE_LINES.map((t, i) => textWidth(t, 13, i === 0))) + 2 * PAD + 2)
+const NOTE = { x: AZC.x + AZC.w - 8 - NOTE_W, y: 348, w: NOTE_W, h: 80 }
 /** ゲートウェイエンドポイントの口（VPC の下の辺にまたがる） */
 const GEP = { w: 24, h: 24 }
 /** S3 */
-const S3 = { x: 20, y: 466, w: 390, h: 44 }
-/** 大阪リージョン */
-const OSAKA = { x: 8, y: 552, w: 544, h: 38 }
+const S3 = { x: 20, y: 476, w: 390, h: 44 }
+/** 大阪リージョン（東京リージョンの枠とのあいだに ⑧ の札を置くので、札の上下に 7 ずつあける） */
+const OSAKA = { x: 8, y: 568, w: 544, h: 38 }
 
 /** 線の通り道（VPC の右）：③ と ⑥ の縦の線の x */
-const L3_X = 488
-const L6_X = 446
+const L3_X = 514
+const L6_X = 474
 /** ③ が VPC の上を横に走る y */
 const L3_Y = 194
 /** ⑥ が S3 に入る y／③ が S3 から出る y（どちらも S3 の右の辺） */
 const L6_IN_Y = S3.y + 14
 const L3_OUT_Y = S3.y + 30
-/** ⑤ の縦の線の x（EC2-2 と EC2-3 の両方の幅に入る位置）／⑧ が S3 から出る x */
-const L5_X = 210
+/** ⑤ の縦の線の x（EC2-2 と EC2-3 の両方の幅に入る位置。左の ④ の札と右の ⑤ の札のあいだ）／⑧ が S3 から出る x */
+const L5_X = 226
 const L8_X = 120
+/** ④⑤⑥ の札の y（AZ-a の帯の下の辺の少し上） */
+const PILL_Y = 309
 
 const mid = (b: { y: number; h: number }) => b.y + b.h / 2
 const cx = (b: { x: number; w: number }) => b.x + b.w / 2
@@ -92,9 +110,6 @@ const ROWS: Row[] = [
 const ROW_Y = ROWS.map((_, i) => BARS_TOP + i * (BAR_H + BAR_GAP))
 const SUMMARY_Y = ROW_Y[ROWS.length - 1] + BAR_H + 22
 const H = SUMMARY_Y + 86
-
-/** 文字の幅（kit の広めの見積もり）。丸数字（①〜⑳）は実機では全角の幅なので、全角として数える */
-const tw = (s: string, size: number, bold = false) => textWidth(s.replace(/[\u2460-\u2473]/g, '\u3000'), size, bold)
 
 /** 無料の線：細い点線（緑）。d はパス */
 function FreeLine({ d, both = false }: { d: string; both?: boolean }) {
@@ -244,24 +259,24 @@ export default function DataTransferCosts(_: FigureProps) {
         {/* ③ S3・EC2 → CloudFront（VPC の右の通り道を上がる） */}
         <FreeLine d={`M${S3.x + S3.w} ${L3_OUT_Y}H${L3_X}V${mid(CF)}H${CF.x + CF.w + 2}`} />
         <path d={`M${ec2cx(EC2_2)} ${EC2_2.y}V${L3_Y}H${L3_X}`} fill="none" stroke={C.ok} strokeWidth={1.8} strokeDasharray="2 4" strokeLinecap="round" strokeLinejoin="round" />
-        <Pill x={L3_X} y={400} num="③" paid={false} />
+        <Pill x={L3_X} y={410} num="③" paid={false} />
 
         {/* ④ 同じ AZ の中（EC2-1 ⇄ EC2-2） */}
         <FreeLine d={`M${EC2_1.x + EC2_1.w + 1} ${ec2mid(EC2_2)}H${EC2_2.x - 1}`} both />
-        <Pill x={(EC2_1.x + EC2_1.w + EC2_2.x) / 2} y={300} num="④" paid={false} />
+        <Pill x={(EC2_1.x + EC2_1.w + EC2_2.x) / 2} y={PILL_Y} num="④" paid={false} />
 
         {/* ⑤ AZ をまたぐ（EC2-2 ⇄ EC2-3） */}
         <PaidLine d={`M${L5_X} ${EC2_2.y + EH + 1}V${EC2_3.y - 1}`} both />
-        <Pill x={L5_X + 38} y={300} num="⑤" paid />
+        <Pill x={L5_X + 38} y={PILL_Y} num="⑤" paid />
 
         {/* ⑥ EC2-2 → NAT ゲートウェイ → S3（S3 の右の辺に入る） */}
         <PaidLine d={`M${EC2_2.x + EW + 1} ${ec2mid(EC2_2)}H${NAT.x - 2}`} />
         <PaidLine d={`M${NAT.x + NAT.w} ${mid(NAT)}H${L6_X}V${L6_IN_Y}H${S3.x + S3.w + 2}`} />
-        <Pill x={L6_X} y={300} num="⑥" paid />
+        <Pill x={L6_X} y={PILL_Y} num="⑥" paid />
 
         {/* ⑦ EC2-3 → ゲートウェイエンドポイント → S3 */}
         <FreeLine d={`M${ec2cx(EC2_3)} ${EC2_3.y + EH}V${S3.y - 2}`} />
-        <Pill x={ec2cx(EC2_3) - 44} y={408} num="⑦" paid={false} />
+        <Pill x={ec2cx(EC2_3) - 44} y={418} num="⑦" paid={false} />
 
         {/* ⑧ 東京 → 大阪 */}
         <PaidLine d={`M${L8_X} ${S3.y + S3.h}V${OSAKA.y - 2}`} />
@@ -277,7 +292,7 @@ export default function DataTransferCosts(_: FigureProps) {
           10.0.0.10
         </Label>
         <Label x={cx(EC2_1)} y={EC2_1.y + 48} size={12.5} weight={700}>
-          パブリック IP あり
+          {EC2_1_SUB}
         </Label>
         <Ec2 b={EC2_2} ip="10.0.1.20" />
         <Ec2 b={EC2_3} ip="10.0.2.10" />
@@ -291,8 +306,8 @@ export default function DataTransferCosts(_: FigureProps) {
         </Label>
         {/* NAT の料金のチップ */}
         <rect x={NOTE.x} y={NOTE.y} width={NOTE.w} height={NOTE.h} rx={8} fill={C.amberSoft} stroke={C.amber} strokeWidth={1.3} />
-        {['NAT ゲートウェイ', '時間とデータ量で有料', '付けたパブリック IPv4', 'アドレスも時間で有料'].map((t, i) => (
-          <Label key={t} x={NOTE.x + 8} y={NOTE.y + 19 + i * 17} size={13} anchor="start" weight={i === 0 ? 700 : 400}>
+        {NOTE_LINES.map((t, i) => (
+          <Label key={t} x={NOTE.x + PAD + 1} y={NOTE.y + 19 + i * 17} size={13} anchor="start" weight={i === 0 ? 700 : 400}>
             {t}
           </Label>
         ))}

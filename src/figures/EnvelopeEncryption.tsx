@@ -1,6 +1,6 @@
 import { motion, useReducedMotionConfig } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * KMS のエンベロープ暗号化（5コマ）。
@@ -47,6 +47,10 @@ const ST_X1 = 352
 const ST_X2 = 478
 const IN_KMS: [number, number] = [79, 104]
 const SAVE_X = 415
+/** 丸い札の幅：文字の幅（textWidth）＋左右 10（丸い端でも字と線のあいだが 8 ほど残る） */
+const pillW = (t: string, size: number) => textWidth(t, size, true) + 20
+const ERASE_W = pillW('使ったらすぐ消す', 12)
+const DONE_W = pillW('○ 復号できた', 12)
 
 /* ---------- 絵 ---------- */
 
@@ -267,7 +271,7 @@ export default function EnvelopeEncryption({ step }: FigureProps) {
             <line x1={COL1 - 22} y1={ARROW_Y2 - 14} x2={COL1 + 22} y2={ARROW_Y2 + 14} />
             <line x1={COL1 - 22} y1={ARROW_Y2 + 14} x2={COL1 + 22} y2={ARROW_Y2 - 14} />
           </g>
-          <rect x={COL1 - 62} y={ROW2 + 38} width={124} height={22} rx={11} fill={C.warnSoft} stroke={C.warn} strokeWidth={1.6} />
+          <rect x={COL1 - ERASE_W / 2} y={ROW2 + 38} width={ERASE_W} height={22} rx={11} fill={C.warnSoft} stroke={C.warn} strokeWidth={1.6} />
           <Label x={COL1} y={ROW2 + 53.5} size={12} weight={700}>
             使ったらすぐ消す
           </Label>
@@ -338,7 +342,7 @@ export default function EnvelopeEncryption({ step }: FigureProps) {
 
         {/* コマ4：復号できたデータに印 */}
         <Fade show={step === 4} k={k}>
-          <rect x={COL2 - 42} y={ROW1 - 76} width={84} height={22} rx={11} fill={C.okSoft} stroke={C.ok} strokeWidth={1.6} />
+          <rect x={COL2 - DONE_W / 2} y={ROW1 - 76} width={DONE_W} height={22} rx={11} fill={C.okSoft} stroke={C.ok} strokeWidth={1.6} />
           <Label x={COL2} y={ROW1 - 60.5} size={12} weight={700}>
             ○ 復号できた
           </Label>

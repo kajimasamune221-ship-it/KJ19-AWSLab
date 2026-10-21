@@ -107,7 +107,8 @@ function Column({ model, i, step, k }: { model: Model; i: number; step: number; 
 
       {/* 見出し */}
       <rect x={x} y={HEAD_Y} width={COL_W} height={HEAD_H} rx={8} fill={current ? C.accentSoft : C.panel} stroke={current ? C.accent : C.line} strokeWidth={current ? 2.5 : 1.5} />
-      <Label x={x + COL_W / 2} y={HEAD_Y + HEAD_H / 2 + 6} size={model.name.length > 4 ? 16 : 18} weight={700}>
+      {/* 5 字以上（オンプレミス）は、見出しの枠の左右に 8 ほどあく大きさ（15）にする */}
+      <Label x={x + COL_W / 2} y={HEAD_Y + HEAD_H / 2 + 6} size={model.name.length > 4 ? 15 : 18} weight={700}>
         {model.name}
       </Label>
 

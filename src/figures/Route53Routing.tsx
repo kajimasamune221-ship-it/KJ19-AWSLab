@@ -91,9 +91,13 @@ function Person({ x, y, label, on }: { x: number; y: number; label: string; on: 
   )
 }
 
-/** 吹き出し（角の丸い札）。x は左端、cy は中心 */
+/**
+ * 吹き出し（角の丸い札）。x は左端、cy は中心。
+ * 幅は textWidth ＋左右 15。「www.example.com」の太字の w・m は実機で textWidth の見積もり（0.64em）より広く、
+ * 実測で約 10 はみ出す分を見込んで、左右の余白を多めにとる（実機でも字と線のあいだが 8 以上残る）
+ */
 function Bubble({ x, cy, text, on }: { x: number; cy: number; text: string; on: boolean }) {
-  const w = Math.ceil(textWidth(text, 13, true)) + 20
+  const w = Math.ceil(textWidth(text, 13, true)) + 30
   return (
     <g>
       <path d={`M${x} ${cy - 6}l-7 6l7 6z`} fill={on ? C.accentSoft : C.panel} stroke={on ? C.accent : C.line} strokeWidth={1.4} />
@@ -187,8 +191,11 @@ function Branch({ y, state }: { y: number; state: 'answer' | 'no' | 'wait' }) {
 /** ヘルスチェックの行の部品の x（文字の幅を見積もって、それぞれ 8 以上あける） */
 const HEALTH_MARK_X = BAR_TX + textWidth('ヘルスチェック：', 13) + 8 + 8
 const HEALTH_STATE_X = HEALTH_MARK_X + 8 + 6
-const HEALTH_AFTER_X = HEALTH_STATE_X + textWidth('正常', 13, true) + 10
 
+/**
+ * 「正常／異常」と補足（after）は 1 つの text に続けて書く（言葉がばらけて見えないように）。
+ * 補足が全角の「（」で始まるときは、字の左の空き（約半角）がそのまま間になるので dx を付けない。それ以外（→ など）は 8 あける
+ */
 function Health({ y, ok, after }: { y: number; ok: boolean; after?: string }) {
   const cy = y + 44
   return (
@@ -197,14 +204,14 @@ function Health({ y, ok, after }: { y: number; ok: boolean; after?: string }) {
         ヘルスチェック：
       </Label>
       <Mark cx={HEALTH_MARK_X} cy={cy} ok={ok} />
-      <Label x={HEALTH_STATE_X} y={cy + 4.5} size={13} anchor="start" weight={700} color={ok ? C.ok : C.warn}>
+      <text x={HEALTH_STATE_X} y={cy + 4.5} fontSize={13} fontWeight={700} fill={ok ? C.ok : C.warn}>
         {ok ? '正常' : '異常'}
-      </Label>
-      {after && (
-        <Label x={HEALTH_AFTER_X} y={cy + 4.5} size={13} anchor="start" color={C.fg}>
-          {after}
-        </Label>
-      )}
+        {after && (
+          <tspan dx={after.startsWith('（') ? 0 : 8} fontWeight={400} fill={C.fg}>
+            {after}
+          </tspan>
+        )}
+      </text>
     </g>
   )
 }

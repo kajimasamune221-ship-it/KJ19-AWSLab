@@ -225,17 +225,20 @@ export default function IacFlow({ step }: FigureProps) {
 
   // 手順のメモの項目（× と「抜け」「ずれ」を付けるので位置を決めておく）。
   // 幅は textWidth の見積もり（① などの丸数字は全角＝1em で描かれるので、全角の字に置きかえて測る）
-  const memo = { x: 252, y: ROW0.y, w: W - 8 - 252, h: ROW0.h }
+  // コンソールの画面とメモは、となりの部品・外の枠から 8 ずつ離す（重ねない）
+  const consoleBox = { x: COL.x + 56, w: 166 }
+  const memoX = consoleBox.x + consoleBox.w + 8
+  const memo = { x: memoX, y: ROW0.y, w: W - 8 - 8 - memoX, h: ROW0.h }
   const itemW = (t: string) => textWidth(t.replace(/[①-⑳]/g, '○'), 12.5, true)
-  const items = [
-    { t: '① VPC', x: memo.x + 12 },
-    { t: '② サブネット', x: memo.x + 66 },
-    { t: '③ EC2', x: memo.x + 164 },
-    { t: '④ RDS', x: memo.x + 220 },
-  ]
+  // 項目のあいだは 18（②を囲む点線の枠〈文字の左右に 8〉と、となりの項目のあいだも 10 あく）
+  const items: { t: string; x: number }[] = []
+  for (const t of ['① VPC', '② サブネット', '③ EC2', '④ RDS']) {
+    const prev = items[items.length - 1]
+    items.push({ t, x: prev ? prev.x + itemW(prev.t) + 18 : memo.x + 12 })
+  }
   const itemY = memo.y + 48
-  /** 抜けた手順（②）を囲む点線の枠。文字に線を重ねないよう、文字の外側を囲む */
-  const miss = { x: items[1].x - 5, y: itemY - 14, w: itemW(items[1].t) + 10, h: 18 }
+  /** 抜けた手順（②）を囲む点線の枠。文字に線を重ねないよう、文字の外側を左右 8 あけて囲む */
+  const miss = { x: items[1].x - 8, y: itemY - 15, w: itemW(items[1].t) + 16, h: 20 }
 
   return (
     // 横にスクロールしない大きさなので、kit の「横にスクロールできます」の案内は隠す
@@ -254,15 +257,15 @@ export default function IacFlow({ step }: FigureProps) {
             手作業
           </Label>
           {/* マネジメントコンソールの画面（ボタンの絵） */}
-          <rect x={COL.x + 62} y={ROW0.y + 12} width={172} height={60} rx={6} fill={C.bg} stroke={C.line} strokeWidth={1.5} />
-          <rect x={COL.x + 62} y={ROW0.y + 12} width={172} height={16} rx={6} fill={C.fg} />
-          <Label x={COL.x + 148} y={ROW0.y + 24} size={11} weight={700} color={C.bg}>
+          <rect x={consoleBox.x} y={ROW0.y + 12} width={consoleBox.w} height={60} rx={6} fill={C.bg} stroke={C.line} strokeWidth={1.5} />
+          <rect x={consoleBox.x} y={ROW0.y + 12} width={consoleBox.w} height={18} rx={6} fill={C.fg} />
+          <Label x={consoleBox.x + consoleBox.w / 2} y={ROW0.y + 25} size={11} weight={700} color={C.bg}>
             マネジメントコンソール
           </Label>
           {[0, 1, 2].map((i) => (
             <g key={i}>
-              <rect x={COL.x + 72 + i * 54} y={ROW0.y + 38} width={46} height={22} rx={4} fill={C.panel} stroke={C.line} strokeWidth={1.2} />
-              <Label x={COL.x + 95 + i * 54} y={ROW0.y + 53} size={11.5}>
+              <rect x={consoleBox.x + 10 + i * 52} y={ROW0.y + 38} width={44} height={22} rx={4} fill={C.panel} stroke={C.line} strokeWidth={1.2} />
+              <Label x={consoleBox.x + 32 + i * 52} y={ROW0.y + 53} size={11.5}>
                 作成
               </Label>
             </g>
@@ -285,8 +288,8 @@ export default function IacFlow({ step }: FigureProps) {
           <Label x={miss.x + miss.w / 2} y={itemY + 20} size={12} weight={700} color={C.warn}>
             × 抜け
           </Label>
-          <line x1={items[3].x} y1={itemY + 4} x2={items[3].x + 44} y2={itemY + 4} stroke={C.warn} strokeWidth={2} strokeDasharray="3 2" />
-          <Label x={items[3].x + 22} y={itemY + 20} size={12} weight={700} color={C.warn}>
+          <line x1={items[3].x} y1={itemY + 4} x2={items[3].x + itemW(items[3].t)} y2={itemY + 4} stroke={C.warn} strokeWidth={2} strokeDasharray="3 2" />
+          <Label x={items[3].x + itemW(items[3].t) / 2} y={itemY + 20} size={12} weight={700} color={C.warn}>
             設定がずれ
           </Label>
         </Dim>

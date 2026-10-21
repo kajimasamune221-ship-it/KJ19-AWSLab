@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * サーバーレスの API（静的な図）。上から下へ 4 つの箱を矢印でつなぐ：
@@ -26,19 +26,6 @@ const CHIP_H = 22
 /** チップの行（認証・機能の 2 行）の高さ */
 const CHIP_ROWS_H = (CHIP_H + 6) * 2
 
-/** 文字の幅の見積もり（全角＝1em、半角＝0.56em、大文字＝0.68em、空白＝0.3em） */
-function textWidth(s: string, size: number): number {
-  let w = 0
-  for (const ch of s) {
-    const code = ch.codePointAt(0) ?? 0
-    if (code > 0x7f) w += size
-    else if (ch === ' ') w += size * 0.3
-    else if (/[A-Z]/.test(ch)) w += size * 0.68
-    else w += size * 0.56
-  }
-  return w
-}
-
 // ---------------- 縦の配置 ----------------
 const CLIENT = { y: 12, h: 46 }
 const GAP = 36
@@ -64,7 +51,8 @@ function Gate({ x, y, color }: { x: number; y: number; color: string }) {
 /** スロットリングの札（門の印＋番号＋文字。バーの右上） */
 function ThrottleTag({ y, n }: { y: number; n: string }) {
   const text = `${n} スロットリング`
-  const w = Math.ceil(textWidth(text, 13)) + 44
+  // 丸数字は全角の幅（1em）。左に門の印（36）、右の余白 10
+  const w = 36 + Math.ceil(13 + textWidth(' スロットリング', 13, true)) + 10
   const x = TR - w
   return (
     <g>
@@ -98,7 +86,8 @@ function Chip({ x, y, text, feature }: { x: number; y: number; text: string; fea
     </g>
   )
 }
-const chipW = (text: string) => Math.ceil(textWidth(text, CHIP_SIZE)) + 16
+/** チップの幅：太字の文字幅の見積もり＋左右の余白 10 ずつ */
+const chipW = (text: string) => Math.ceil(textWidth(text, CHIP_SIZE, true)) + 20
 
 /** 横長のバー（上の段：サービス名と補足、右にスロットリングの札／下の段：子要素） */
 function Bar({ y, h, title, note, throttle, children }: { y: number; h: number; title: string; note?: string; throttle?: string; children?: ReactNode }) {

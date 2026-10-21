@@ -57,7 +57,10 @@ interface Az {
   /** 外側の箱（Web サーバー）・内側の箱（NAT ゲートウェイ・DB サーバー）の左端 */
   outer: number
   inner: number
-  /** Web サーバー・NAT ゲートウェイからインターネットゲートウェイへの線の x */
+  /**
+   * Web サーバー・NAT ゲートウェイからインターネットゲートウェイへの線の x。
+   * natX は、この線の上で止まる札「外から」（幅 52）の右端が、パブリックサブネットの右の辺から 10 ほど離れる位置
+   */
   webX: number
   natX: number
   /** Web サーバーの線がインターネットゲートウェイに入る x */
@@ -69,8 +72,8 @@ interface Az {
 }
 
 const AZS: Az[] = [
-  { name: 'AZ-a', x: 20, w: 272, sx: 28, sw: 256, outer: 38, inner: 166, webX: 58, natX: 254, igwX: 196, anchor: 'start', pubCidr: '10.0.1.0/24', privCidr: '10.0.3.0/24' },
-  { name: 'AZ-c', x: 308, w: 272, sx: 316, sw: 256, outer: 454, inner: 326, webX: 542, natX: 346, igwX: 404, anchor: 'end', pubCidr: '10.0.2.0/24', privCidr: '10.0.4.0/24' },
+  { name: 'AZ-a', x: 20, w: 272, sx: 28, sw: 256, outer: 38, inner: 166, webX: 58, natX: 246, igwX: 196, anchor: 'start', pubCidr: '10.0.1.0/24', privCidr: '10.0.3.0/24' },
+  { name: 'AZ-c', x: 308, w: 272, sx: 316, sw: 256, outer: 454, inner: 326, webX: 542, natX: 354, igwX: 404, anchor: 'end', pubCidr: '10.0.2.0/24', privCidr: '10.0.4.0/24' },
 ]
 const AZ_A = AZS[0]
 const AZ_C = AZS[1]
@@ -419,7 +422,8 @@ export default function VpcBasics({ step }: FigureProps) {
         {/* ---------- AZ とサブネット ---------- */}
         <Show on={showSubnets} k={k}>
           {AZS.map((az) => {
-            const ax = az.anchor === 'start' ? az.sx + 8 : az.sx + az.sw - 8
+            // サブネットの名前と CIDR は、サブネットの枠の左右・下の辺から 10・8 ほど離す
+            const ax = az.anchor === 'start' ? az.sx + 10 : az.sx + az.sw - 10
             const onPub = s === 1 || s === 2
             const onPriv = s === 1 || (s === 3 && az === AZ_A)
             return (
@@ -430,18 +434,18 @@ export default function VpcBasics({ step }: FigureProps) {
                 </Label>
                 {/* パブリックサブネット */}
                 <rect x={az.sx} y={PUB_Y} width={az.sw} height={PUB_BOTTOM - PUB_Y} rx={8} fill={C.okSoft} stroke={onPub ? C.ok : C.line} strokeWidth={onPub ? 2.5 : 1.3} />
-                <Label x={ax} y={PUB_BOTTOM - 20} size={13} weight={700} anchor={az.anchor}>
+                <Label x={ax} y={PUB_BOTTOM - 23} size={13} weight={700} anchor={az.anchor}>
                   パブリックサブネット
                 </Label>
-                <Label x={ax} y={PUB_BOTTOM - 5} size={12} anchor={az.anchor} color={C.muted}>
+                <Label x={ax} y={PUB_BOTTOM - 8} size={12} anchor={az.anchor} color={C.muted}>
                   {az.pubCidr}
                 </Label>
                 {/* プライベートサブネット */}
                 <rect x={az.sx} y={PRIV_Y} width={az.sw} height={PRIV_BOTTOM - PRIV_Y} rx={8} fill={C.infoSoft} stroke={onPriv ? C.info : C.line} strokeWidth={onPriv ? 2.5 : 1.3} />
-                <Label x={ax} y={PRIV_BOTTOM - 20} size={13} weight={700} anchor={az.anchor}>
+                <Label x={ax} y={PRIV_BOTTOM - 23} size={13} weight={700} anchor={az.anchor}>
                   プライベートサブネット
                 </Label>
-                <Label x={ax} y={PRIV_BOTTOM - 5} size={12} anchor={az.anchor} color={C.muted}>
+                <Label x={ax} y={PRIV_BOTTOM - 8} size={12} anchor={az.anchor} color={C.muted}>
                   {az.privCidr}
                 </Label>
                 {/* 外側のあき：外から直接は入れない */}

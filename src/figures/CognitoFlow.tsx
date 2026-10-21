@@ -1,6 +1,6 @@
 import { motion, useReducedMotionConfig } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * Amazon Cognito の流れ（6コマ）。
@@ -19,26 +19,27 @@ import { C, Label, Svg, type FigureProps } from './kit'
 type Tone = 'accent' | 'info' | 'warn' | 'ok' | 'amber'
 
 const W = 560
-/** 流れの列（箱の左端・幅・中心） */
-const COL = { x: 90, w: 270 }
+/**
+ * 流れの列（箱の左端・幅・中心）。いちばん長い名前（Amazon Cognito ユーザープール）と、
+ * S3 の 2 つのフォルダ（「○ 開く（保存できる）」が入る幅）が収まる幅にし、S3 の箱もこの列にそろえる（上からの矢印が箱の中央に着く）
+ */
+const COL = { x: 38, w: 310 }
 const CX = COL.x + COL.w / 2
-/** 右側の短いラベルの左端 */
-const RX = 374
+/** 右側の短いラベルの左端・幅 */
+const RX = COL.x + COL.w + 14
 const RW = W - RX - 8
 
 const USER = { y: 8, h: 52 }
 const UP = { y: 94, h: 54 }
-const TOKEN = { y: 182, h: 44, x: 120, w: 210 }
+const TOKEN = { y: 182, h: 44, x: CX - 110, w: 220 }
 const IDP = { y: 260, h: 54 }
-const STS = { y: 346, h: 44, x: 120, w: 210 }
+const STS = { y: 346, h: 44, x: CX - 110, w: 220 }
 const CRED = { y: 424, h: 48 }
-/**
- * S3 バケットの箱は 2 つのフォルダ（「○ 開く（保存できる）」が入る幅）を並べるので、ほかの箱より広くする。
- * 右の短いラベル（RX から）とぶつからないよう、右端は流れの列にそろえ、左へ広げる
- */
-const S3 = { y: 506, h: 92, x: 50, w: COL.x + COL.w - 50 }
+/** S3 バケットの箱（2 つのフォルダを並べる。流れの列と同じ幅・同じ中心） */
+const S3 = { y: 506, h: 92, x: COL.x, w: COL.w }
 const FOLDER_W = (S3.w - 16 - 6) / 2
-const NOTE_Y = S3.y + S3.h + 18
+/** 下の注記（13・太字）のベースライン。字の上端と S3 の箱の下の辺のあいだを 12 ほどあける */
+const NOTE_Y = S3.y + S3.h + 24
 const H = NOTE_Y + 10
 
 const bottom = (b: { y: number; h: number }) => b.y + b.h
@@ -88,8 +89,12 @@ function Flow({ y1, y2, tone, delay = 0 }: { y1: number; y2: number; tone: Tone;
   return <motion.circle r={6} fill={C[tone]} stroke={C.bg} strokeWidth={2} cx={CX} initial={{ cy: y1 }} animate={{ cy: y2 }} transition={{ cy: tr }} />
 }
 
+/** 丸角の札の幅：太字の文字幅の見積もり＋左右の余白 10 ずつ */
+const chipW = (text: string, size = 12) => Math.ceil(textWidth(text, size, true)) + 20
+
 /** 丸角の札（右側の短いラベル） */
-function Chip({ x, y, w, tone, children, size = 12, h = 24 }: { x: number; y: number; w: number; tone: Tone; children: string; size?: number; h?: number }) {
+function Chip({ x, y, tone, children, size = 12, h = 24 }: { x: number; y: number; tone: Tone; children: string; size?: number; h?: number }) {
+  const w = chipW(children, size)
   return (
     <g>
       <rect x={x} y={y} width={w} height={h} rx={h / 2} fill={C[`${tone}Soft` as const]} stroke={C[tone]} strokeWidth={1.6} />
@@ -386,10 +391,10 @@ export default function CognitoFlow({ step }: FigureProps) {
               サインイン（利用者の名簿）
             </Label>
           </Service>
-          <Chip x={RX} y={UP.y + 5} w={76} tone="accent">
+          <Chip x={RX} y={UP.y + 5} tone="accent">
             パスワード
           </Chip>
-          <Chip x={RX + 82} y={UP.y + 5} w={92} tone="accent">
+          <Chip x={RX + chipW('パスワード') + 6} y={UP.y + 5} tone="accent">
             Google など
           </Chip>
         </Fade>
@@ -422,7 +427,7 @@ export default function CognitoFlow({ step }: FigureProps) {
               トークンを認証情報に引き換える窓口
             </Label>
           </Service>
-          <Chip x={RX} y={IDP.y + 5} w={132} tone="info">
+          <Chip x={RX} y={IDP.y + 5} tone="info">
             IAM ロールを選ぶ
           </Chip>
         </Fade>
@@ -482,7 +487,7 @@ export default function CognitoFlow({ step }: FigureProps) {
 
         {/* ---------- まとめ ---------- */}
         <Fade on={final} k={k} delay={0.3}>
-          <Label x={W / 2} y={NOTE_Y} size={14} weight={700}>
+          <Label x={W / 2} y={NOTE_Y} size={13} weight={700}>
             ユーザープールが「だれか」を確かめ、ID プールが AWS を使う一時的な権限を渡す
           </Label>
         </Fade>

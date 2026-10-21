@@ -1,6 +1,6 @@
 import { motion, useReducedMotionConfig } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { Box, C, Label, Svg, type FigureProps } from './kit'
+import { Box, C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * DNS の名前解決（Route 53、6コマ）。
@@ -74,8 +74,9 @@ function Dim({ dim, k, children }: { dim: boolean; k: number; children: ReactNod
   )
 }
 
-/** 吹き出し（角の丸い札）。x は左端、cy は中心 */
-function Bubble({ x, cy, w, text, tone, on = true, size = 12.5 }: { x: number; cy: number; w: number; text: string; tone: Tone; on?: boolean; size?: number }) {
+/** 吹き出し（角の丸い札）。x は左端、cy は中心。幅は w と「太字の文字幅の見積もり＋左右の余白 10 ずつ」の大きい方 */
+function Bubble({ x, cy, w: minW, text, tone, on = true, size = 12.5 }: { x: number; cy: number; w: number; text: string; tone: Tone; on?: boolean; size?: number }) {
+  const w = Math.max(minW, Math.ceil(textWidth(text, size, true)) + 20)
   return (
     <g>
       <rect x={x} y={cy - 13} width={w} height={26} rx={8} fill={on ? C[`${tone}Soft` as const] : C.bg} stroke={on ? C[tone] : C.line} strokeWidth={on ? 1.8 : 1.2} />
@@ -189,7 +190,8 @@ export default function DnsLookup({ step }: FigureProps) {
   ]
 
   const tx = BAR_X + 14
-  const col = { name: tx, type: tx + 180, value: tx + 226, ttl: tx + 338 }
+  // 名前の列は、3 コマ目で強調する行の四角（左端 BAR_X + 12）から 10 ほど内側に置く
+  const col = { name: tx + 8, type: tx + 180, value: tx + 226, ttl: tx + 338 }
   const headY = R53.y + 50
   const rowY = R53.y + 62
   const rowH = 28

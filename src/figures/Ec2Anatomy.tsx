@@ -12,8 +12,11 @@ import { C, Label, Svg, type FigureProps } from './kit'
 const W = 560
 const CX = W / 2
 
-/** ① AMI（重ねた紙） */
-const AMI = { x: CX - 80, y: 16, w: 160, h: 52 }
+/**
+ * ① AMI（重ねた紙）。幅は「Amazon マシンイメージ」（13）の見積もり（約 143）＋左右の余白。
+ * 後ろに重ねた紙（右上へ 5・10 ずらす）の左の辺も文字から 8 以上離れるよう、余白を広めに取る
+ */
+const AMI = { x: CX - 88, y: 16, w: 176, h: 52 }
 /** 起動の矢印 */
 const ARROW = { y1: AMI.y + AMI.h + 6, y2: 120 }
 /** サブネットの点線の大枠 */

@@ -1,4 +1,4 @@
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * NAT ゲートウェイを AZ ごとに置くか、1 台を共有するか（静的な図）。
@@ -8,39 +8,60 @@ import { C, Label, Svg, type FigureProps } from './kit'
  * B：1 台を共有。NAT は AZ-a だけ。AZ-c の EC2 から AZ をまたいで AZ-a の NAT へ長い矢印（「AZ 間の転送：有料」のチップ）。
  *    AZ-a に障害の印（× と「AZ-a 停止」）を重ね、長い矢印が切れて AZ-c の EC2 も外へ出られなくなる様子を示す。
  * ○△× は記号に加えて文字で示す。最後に 4 つの補足。料金の額は書かない。スマホでも横にスクロールしない幅（560）。
- * PC では高さで縮むので、縦は 900 前後に詰める（帯の左の列に AZ の名前、その右にサブネットを並べる）
+ * PC では高さで縮むので、縦は 950 前後に詰める（帯の左の列に AZ の名前、その右にサブネットを並べる）
  */
 
 const W = 560
 const X = 8
 const BW = W - X * 2
 
-/** VPC の枠（右にインターネットへの矢印の分を空ける） */
-const VPC_X = 20
-const VPC_W = 420
-const VPC_R = VPC_X + VPC_W
-/** AZ の帯（左の列に AZ の名前、その右にサブネットを並べる） */
-const BAND_X = 32
-const BAND_W = VPC_W - 24
-const BAND_H = 94
-const BAND_GAP = 26
-/** 帯の中：プライベートサブネット・EC2・ルートテーブルの札・パブリックサブネット・NAT */
-const PRIV = { x: 90, w: 192 }
-const EC2 = { x: 106, w: 90, h: 34 }
-const PUB = { x: 290, w: 134 }
-/** 「NAT ゲートウェイ」（13・太字）が詰めずに入る幅 */
-const NAT = { x: 296, w: 122, h: 36 }
-const NAT_CX = NAT.x + NAT.w / 2
-/** 帯の上端からの位置（サブネットの枠・EC2 と NAT の中心・札） */
-const SUB_TOP = 3
-const SUB_H = 86
-const MID = 42
-const TAG_Y = 65
-const TAG_H = 20
+/** 等幅の文字（0.0.0.0/0）の幅の見積もり。等幅フォントは 1 文字 0.6em なので、少し広めに 0.62em で数える */
+const monoW = (s: string, size: number) => s.length * 0.62 * size
 
-/** VPC の名前の行の高さ（その下に帯） */
-const VPC_PAD_TOP = 22
+/**
+ * VPC の枠（左は見出し・比べる行の左端にそろえる。右にインターネットへの矢印と「インターネット」の文字の分を空ける。
+ * 文字（12.5）の右端が図の右端より 8 以上内側になる位置）
+ */
+const VPC_X = X
+const VPC_R = W - 8 - Math.ceil(textWidth('インターネット', 12.5)) - 14
+const VPC_W = VPC_R - VPC_X
+/** AZ の帯（左の列に AZ の名前、その右にサブネットを並べる） */
+const BAND_X = VPC_X + 12
+const BAND_W = VPC_W - 24
+/** 停止の札（AZ の名前の下） */
+const DOWN_W = Math.ceil(textWidth('停止', 13, true)) + 18
+/** ルートテーブルの札（0.0.0.0/0 は等幅 12、→ のあとは 12）。幅は文字の見積もり＋左右の余白 8 */
+const routeTagW = (target: string) => Math.ceil(monoW('0.0.0.0/0', 12) + 4 + textWidth(`→ ${target}`, 12) + 16)
+const TAG_W = Math.max(routeTagW('同じ AZ の NAT'), routeTagW('AZ-a の NAT'))
+/**
+ * 帯の中：プライベートサブネット・EC2・ルートテーブルの札・パブリックサブネット・NAT。
+ * サブネットの枠は、帯の点線から上下 7・右 8 以上離す（点線が 2 本くっついて見えないように）
+ */
+const PRIV = { x: BAND_X + 8 + DOWN_W + 8, w: TAG_W + 12 }
+const EC2 = { x: PRIV.x + 16, w: 90, h: 34 }
+/** NAT ゲートウェイ（12.5・太字）。幅は文字の見積もり＋左右の余白 8＋枠の線 */
+const NAT_SIZE = 12.5
+const NAT_TEXT_W = textWidth('NAT ゲートウェイ', NAT_SIZE, true)
+const NAT_W = Math.ceil(NAT_TEXT_W + 2 * 8 + 2)
+/** パブリックサブネット：名前（12）と NAT の両方が、左右に余白を取って入る幅 */
+const PUB = { x: PRIV.x + PRIV.w + 8, w: Math.max(Math.ceil(textWidth('パブリックサブネット', 12)) + 16, NAT_W + 12) }
+const NAT = { x: PUB.x + (PUB.w - NAT_W) / 2, w: NAT_W, h: 34 }
+const NAT_CX = NAT.x + NAT.w / 2
+/** 帯の上端からの位置（サブネットの枠・名前・EC2 と NAT の中心・札） */
+const SUB_TOP = 7
+const SUB_NAME_DY = 16
+const MID = 46
+const TAG_Y = 68
+const TAG_H = 20
+const SUB_H = TAG_Y + TAG_H + 6 - SUB_TOP
+const BAND_H = SUB_TOP + SUB_H + 7
+const BAND_GAP = 26
+
+/** VPC の名前の行の高さ（その下に帯。名前と帯の上の線のあいだを 6 以上あける） */
+const VPC_PAD_TOP = 26
 const VPC_H = VPC_PAD_TOP + BAND_H * 2 + BAND_GAP + 8
+/** B の「AZ 間の転送：有料」のチップの幅 */
+const XFER_W = Math.ceil(textWidth('AZ 間の転送：有料', 12.5, true)) + 18
 
 /** 比べる行 */
 const ROW_GAP = 6
@@ -101,7 +122,7 @@ const MARK_SOFT = { '○': C.okSoft, '△': C.amberSoft, '×': C.warnSoft } as c
 
 /** ルートテーブルの札 */
 function RouteTag({ cx, y, target }: { cx: number; y: number; target: string }) {
-  const w = 180
+  const w = TAG_W
   return (
     <g>
       <rect x={cx - w / 2} y={y} width={w} height={TAG_H} rx={5} fill={C.bg} stroke={C.line} strokeWidth={1.2} />
@@ -119,7 +140,7 @@ function Subnet({ x, y, w, name }: { x: number; y: number; w: number; name: stri
     <g>
       <rect x={x} y={y} width={w} height={SUB_H} rx={8} fill="none" stroke={C.line} strokeWidth={1.2} strokeDasharray="4 3" />
       {/* 名前は枠の上の辺から少し離す（濁点・半濁点が点線に付かないように） */}
-      <Label x={x + w / 2} y={y + 13.5} size={12} color={C.muted}>
+      <Label x={x + w / 2} y={y + SUB_NAME_DY} size={12} color={C.muted}>
         {name}
       </Label>
     </g>
@@ -135,7 +156,7 @@ function Band({ y, name, nat, route, down = false }: { y: number; name: string; 
   return (
     <g>
       <rect x={BAND_X} y={y} width={BAND_W} height={BAND_H} rx={10} fill="none" stroke={C.line} strokeWidth={1.4} strokeDasharray="6 4" />
-      <Label x={BAND_X + 12} y={y + 18} size={13} weight={700} anchor="start">
+      <Label x={BAND_X + 10} y={y + 19} size={13} weight={700} anchor="start">
         {name}
       </Label>
       <Subnet x={PRIV.x} y={y + SUB_TOP} w={PRIV.w} name="プライベートサブネット" />
@@ -154,10 +175,10 @@ function Band({ y, name, nat, route, down = false }: { y: number; name: string; 
             <g stroke={C.warn} strokeWidth={4} strokeLinecap="round">
               <line x1={NAT.x + 6} y1={ec2cy - NAT.h / 2 + 4} x2={NAT.x + NAT.w - 6} y2={ec2cy + NAT.h / 2 - 4} />
               <line x1={NAT.x + NAT.w - 6} y1={ec2cy - NAT.h / 2 + 4} x2={NAT.x + 6} y2={ec2cy + NAT.h / 2 - 4} />
-              <rect x={NAT_CX - 58} y={ec2cy - 10} width={116} height={20} rx={5} fill={C.bg} stroke="none" fillOpacity={0.92} />
+              <rect x={NAT_CX - NAT_TEXT_W / 2 - 5} y={ec2cy - 10} width={NAT_TEXT_W + 10} height={20} rx={5} fill={C.bg} stroke="none" fillOpacity={0.92} />
             </g>
           )}
-          <Label x={NAT_CX} y={ec2cy + 5} size={13} weight={700} color={down ? C.warn : C.fg}>
+          <Label x={NAT_CX} y={ec2cy + 4.5} size={NAT_SIZE} weight={700} color={down ? C.warn : C.fg}>
             NAT ゲートウェイ
           </Label>
           {/* EC2 → 同じ AZ の NAT（短い矢印。停止中はうすく） */}
@@ -175,7 +196,7 @@ function Band({ y, name, nat, route, down = false }: { y: number; name: string; 
           <g opacity={down ? 0.35 : 1}>
             <line x1={NAT.x + NAT.w + 1} y1={ec2cy} x2={VPC_R + 10} y2={ec2cy} stroke={C.line} strokeWidth={2} markerEnd="url(#arrow)" />
             <Label x={VPC_R + 14} y={ec2cy + 4.5} size={12.5} anchor="start" color={C.muted}>
-              インターネットへ
+              インターネット
             </Label>
           </g>
         </g>
@@ -183,8 +204,8 @@ function Band({ y, name, nat, route, down = false }: { y: number; name: string; 
       {down && (
         // 停止の札（AZ の名前の下。色に加えて文字で示す）
         <g>
-          <rect x={BAND_X + 8} y={y + 26} width={46} height={22} rx={11} fill={C.warnSoft} stroke={C.warn} strokeWidth={1.6} />
-          <Label x={BAND_X + 31} y={y + 41.5} size={13} weight={700} color={C.warn}>
+          <rect x={BAND_X + 8} y={y + 28} width={DOWN_W} height={22} rx={11} fill={C.warnSoft} stroke={C.warn} strokeWidth={1.6} />
+          <Label x={BAND_X + 8 + DOWN_W / 2} y={y + 43.5} size={13} weight={700} color={C.warn}>
             停止
           </Label>
         </g>
@@ -243,7 +264,7 @@ function ConfigView({ y, c }: { y: number; c: Config }) {
 
       {/* VPC */}
       <rect x={VPC_X} y={vpcY} width={VPC_W} height={VPC_H} rx={12} fill="none" stroke={C.fg} strokeWidth={1.6} />
-      <Label x={VPC_X + 12} y={vpcY + 16} size={14} weight={700} anchor="start">
+      <Label x={VPC_X + 12} y={vpcY + 19} size={14} weight={700} anchor="start">
         VPC
       </Label>
 
@@ -262,15 +283,15 @@ function ConfigView({ y, c }: { y: number; c: Config }) {
       {shared && (
         <g>
           {/* AZ 間の転送のチップ（長い矢印の縦の部分に重ねる） */}
-          <rect x={NAT_CX - 60} y={bandC + 8} width={120} height={22} rx={11} fill={C.amberSoft} stroke={C.amber} strokeWidth={1.5} />
+          <rect x={NAT_CX - XFER_W / 2} y={bandC + 8} width={XFER_W} height={22} rx={11} fill={C.amberSoft} stroke={C.amber} strokeWidth={1.5} />
           <Label x={NAT_CX} y={bandC + 23.5} size={12.5} weight={700}>
             AZ 間の転送：有料
           </Label>
           {/* NAT が無いことの説明（長い矢印の横の部分より下。縦の線とは重ならない） */}
-          <Label x={NAT_CX} y={bandC + 66} size={12.5} color={C.muted}>
+          <Label x={NAT_CX} y={bandC + 71} size={12.5} color={C.muted}>
             NAT ゲートウェイなし
           </Label>
-          <Label x={NAT_CX} y={bandC + 83} size={12.5} color={C.muted}>
+          <Label x={NAT_CX} y={bandC + 88} size={12.5} color={C.muted}>
             AZ-a の NAT を使う
           </Label>
 

@@ -19,25 +19,29 @@ const BW = W - X * 2
 const TIP = 16
 const Q_H = 36
 /** 枝を出す左の縦の幹の x */
-const TRUNK_X = 30
+const TRUNK_X = 26
 /** 結果のバーの左端・右端・内側の余白（チップ 3 つが 1 行に収まるよう、左を詰める） */
-const BAR_X = 46
+const BAR_X = 42
 const BAR_R = W - X
-const BAR_IN = 10
+const BAR_IN = 9
 /** 枝の条件の行の高さ（文字の行 → バーの上端） */
 const COND_H = 23
-/** チップ（文字は 13） */
+/**
+ * チップ（文字は 13）。幅は textWidth ＋左右 CHIP_PAD。文字はチップの中央に置く
+ * （字の間隔が広いフォントでも、ふえた分が左右に分かれて、片側の線に寄らない）。
+ * チップのあいだ CHIP_GAP は 375px の画面でも枠どうしが離れて見える 7
+ */
 const CHIP_SIZE = 13
 const CHIP_H = 23
 const CHIP_PAD = 8
-const CHIP_GAP = 4
+const CHIP_GAP = 7
 const CHIP_ROW_GAP = 5
 /** 保存の料金の目盛り（■）の 1 つの大きさとすき間 */
 const CELL = 10
 const CELL_GAP = 3
 const COST_PREFIX = '保存の料金：'
-/** 「保存の料金：」と ■ のあいだ（字の間隔が少し広いフォントでも ■ が文字にかからないように） */
-const PREFIX_GAP = 4
+/** 「保存の料金：」と ■ のあいだ（全角の「：」の右の空き〈約半角〉に足す。字の間隔が少し広いフォントでも ■ が文字にかからない） */
+const PREFIX_GAP = 2
 /** バーの中：名前の行・注記の行のベースライン、チップの上端（注記なし／あり）、下の余白 */
 const NAME_Y = 21
 const NOTE_Y = 40
@@ -264,7 +268,7 @@ function ChipView({ c, x, y }: { c: Chip; x: number; y: number }) {
           )}
         </g>
       ) : (
-        <Label x={x + CHIP_PAD} y={y + 16} size={CHIP_SIZE} anchor="start" weight={tone === 'plain' ? 400 : 700}>
+        <Label x={x + w / 2} y={y + 16} size={CHIP_SIZE} weight={tone === 'plain' ? 400 : 700}>
           {c.text}
         </Label>
       )}

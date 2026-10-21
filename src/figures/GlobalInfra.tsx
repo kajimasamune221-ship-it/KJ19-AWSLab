@@ -83,7 +83,8 @@ interface Region {
   anchor: 'start' | 'middle' | 'end'
 }
 const REGIONS: Region[] = [
-  { name: 'オレゴン', at: proj(-120.5, 45.8), dx: -9, dy: 5, anchor: 'end' },
+  // オレゴンの名前は四角の上に置く（左に置くと「東京」の名前と同じ高さで続いて「東京 オレゴン」と読めてしまう）
+  { name: 'オレゴン', at: proj(-120.5, 45.8), dx: 0, dy: -13, anchor: 'middle' },
   { name: 'バージニア北部', at: proj(-77.5, 38.9), dx: 0, dy: 22, anchor: 'middle' },
   { name: 'サンパウロ', at: proj(-46.6, -23.5), dx: -9, dy: 5, anchor: 'end' },
   { name: 'フランクフルト', at: proj(8.7, 50.1), dx: 9, dy: 5, anchor: 'start' },
@@ -168,6 +169,12 @@ function Building({ x, y, color, fill }: { x: number; y: number; color: string; 
     </g>
   )
 }
+
+/** 丸角の札（文字は 14 の太字）の幅：文字の幅（textWidth）＋左右 12（丸い端でも字と線のあいだが 8 ほど残る） */
+const pillW = (t: string) => textWidth(t, 14, true) + 24
+const REGION_PILL_W = pillW('リージョン')
+/** AZ の状態の札（「× 停止」「稼働中」で同じ幅。× は実機で全角の幅のこともあるので左右 14） */
+const STATUS_PILL_W = Math.max(textWidth('× 停止', 14, true), textWidth('稼働中', 14, true)) + 28
 
 /** 丸角の札（文字つき） */
 function Pill({ x, y, w, tone, children }: { x: number; y: number; w: number; tone: Tone; children: ReactNode }) {
@@ -313,7 +320,7 @@ function TokyoZoom({ step, k }: { step: number; k: number }) {
       />
       {step === 0 && (
         <Fade k={k}>
-          <Pill x={REGION_BOX.x + 12} y={REGION_BOX.y + 10} w={100} tone="accent">
+          <Pill x={REGION_BOX.x + 12} y={REGION_BOX.y + 10} w={REGION_PILL_W} tone="accent">
             リージョン
           </Pill>
         </Fade>
@@ -355,7 +362,7 @@ function TokyoZoom({ step, k }: { step: number; k: number }) {
             )}
             {down && (
               <Fade k={k} delay={0.2}>
-                <Pill x={az.x + AZ_W - 84} y={az.y + 9} w={74} tone={stopped ? 'warn' : 'ok'}>
+                <Pill x={az.x + AZ_W - 10 - STATUS_PILL_W} y={az.y + 9} w={STATUS_PILL_W} tone={stopped ? 'warn' : 'ok'}>
                   {stopped ? '× 停止' : '稼働中'}
                 </Pill>
               </Fade>

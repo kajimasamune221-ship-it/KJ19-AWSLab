@@ -31,8 +31,11 @@ const SHIP = { y: 340, h: 50 }
 const END = { y: 420, h: 30 }
 /** 名前と補足の 2 行が詰まりすぎないよう、取り消しの箱と同じ高さ（48）にする */
 const WAIT = { x: RX, y: 196, w: RW, h: 48 }
-/** 状態の札（右上）と補足（下）が重ならない高さ（補足が長く、札の下まで伸びるため） */
-const CANCEL = { x: RX, y: 334, w: RW, h: 48 }
+/**
+ * 状態の札（右上）と補足（下）が重ならない高さ（補足が長く、札の下まで伸びるため）。
+ * 上の端は、コマ 4 の時計の見方の行と「Catch」の文字のあいだが 12 ほどあく高さ（発送の箱とほぼ同じ高さ）
+ */
+const CANCEL = { x: RX, y: 344, w: RW, h: 48 }
 /** Retry の輪（支払いの箱の右上） */
 const LOOP = { outX: 300, topY: 238, inX: 240 }
 /** 「いいえ」の枝が下へ折れる x（輪の右の辺より左。縦の区間は輪より上で終わる） */
@@ -43,8 +46,9 @@ const CLOCK2 = { x: LOOP.inX + 16, y: LOOP.topY, r: 9 }
 /** Catch の点線：支払いの箱の右の辺（下寄り）から出て、主の列と右の列のあいだを下り、取り消しの箱へ
  *  （箱の下から出すと、すぐ下の「発送」の箱の中を通ってしまうため） */
 const CATCH = { fromY: PAY.y + 40, x: 292, y: CANCEL.y + 24 }
-const HIST = { x: RX, y: 392, w: W - RX - 10, h: 82 }
-const CAPTION_Y = 492
+/** 実行の履歴（取り消しの箱の 10 下）。図の下のまとめの 1 行は、履歴の下の辺から字の上の端まで 12 ほどあける */
+const HIST = { x: RX, y: CANCEL.y + CANCEL.h + 10, w: W - RX - 10, h: 82 }
+const CAPTION_Y = HIST.y + HIST.h + 24
 const H = CAPTION_Y + 12
 
 const LAST = 5
@@ -84,17 +88,19 @@ const TOKEN_Y = [INV.y + INV.h / 2, DIA.cy, PAY.y + PAY.h / 2, SHIP.y + SHIP.h /
 /**
  * コマ 4 の時計の見方（右の列の 1 行）：時計（小）「1 回目：少し待つ」 時計（大）「2 回目：2 倍待つ」。
  * 位置は kit の textWidth（広めの見積もり）で決め、文字と次の時計のあいだは 9 あける。
- * 1 行が右の列（RX〜）に収まらないので、時計の小は Catch の点線（x=292）と右の列のあいだから始める（右端は見積もりで 549。図の幅 560 の内）
+ * 1 行が右の列（RX〜）に収まらないので、時計の小は Catch の点線（x=292）と右の列のあいだから始める（右端は見積もりで 549。図の幅 560 の内）。
+ * 字は補足なので 12（12.5 では右端が図の端から 3 ほどになる）。縦は、上の「（設定の例）…」と下の「Catch」のまん中あたり（y）に置く
  */
 const LEGEND = (() => {
   const size = 12
+  const y = PAY.y + 46
   const text1 = '1 回目：少し待つ'
   const text2 = '2 回目：2 倍待つ'
   const c1 = { x: 308 + CLOCK1.r, r: CLOCK1.r }
   const t1 = c1.x + c1.r + 5
   const c2 = { x: t1 + textWidth(text1, size, true) + 9 + CLOCK2.r, r: CLOCK2.r }
   const t2 = c2.x + c2.r + 5
-  return { size, text1, text2, c1, t1, c2, t2 }
+  return { size, y, text1, text2, c1, t1, c2, t2 }
 })()
 
 const statusTone = (s: Status): 'ok' | 'warn' | 'amber' | 'accent' => (s === '成功' ? 'ok' : s === '失敗' ? 'warn' : s === '再試行中' ? 'amber' : 'accent')
@@ -195,7 +201,8 @@ function Clock({ x, y, r, color }: { x: number; y: number; r: number; color: str
 
 /** 注文の札（Token と同じ見た目。下に短い注記を付けられる） */
 function OrderTag({ x, y, label, note, dim, k, from }: { x: number; y: number; label: string; note?: string; dim?: boolean; k: number; from?: { x: number; y: number } }) {
-  const w = 88
+  /** 文字の幅（textWidth）＋左右 10 */
+  const w = Math.ceil(textWidth(label, 12.5, true)) + 20
   const h = 24
   return (
     <motion.g
@@ -387,12 +394,12 @@ export default function StepFunctionsFlow({ step }: FigureProps) {
           <motion.g key="clocks" initial={{ opacity: k ? 0 : 1 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 * k, delay: 0.6 * k }}>
             <Clock x={CLOCK1.x} y={CLOCK1.y} r={CLOCK1.r} color={C.amber} />
             <Clock x={CLOCK2.x} y={CLOCK2.y} r={CLOCK2.r} color={C.amber} />
-            <Clock x={LEGEND.c1.x} y={PAY.y + 44} r={LEGEND.c1.r} color={C.amber} />
-            <Label x={LEGEND.t1} y={PAY.y + 48.5} size={LEGEND.size} anchor="start" weight={700}>
+            <Clock x={LEGEND.c1.x} y={LEGEND.y} r={LEGEND.c1.r} color={C.amber} />
+            <Label x={LEGEND.t1} y={LEGEND.y + 4.5} size={LEGEND.size} anchor="start" weight={700}>
               {LEGEND.text1}
             </Label>
-            <Clock x={LEGEND.c2.x} y={PAY.y + 44} r={LEGEND.c2.r} color={C.amber} />
-            <Label x={LEGEND.t2} y={PAY.y + 48.5} size={LEGEND.size} anchor="start" weight={700}>
+            <Clock x={LEGEND.c2.x} y={LEGEND.y} r={LEGEND.c2.r} color={C.amber} />
+            <Label x={LEGEND.t2} y={LEGEND.y + 4.5} size={LEGEND.size} anchor="start" weight={700}>
               {LEGEND.text2}
             </Label>
           </motion.g>

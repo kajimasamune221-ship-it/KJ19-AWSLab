@@ -1,4 +1,4 @@
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * 1 日の負荷の形に合わせた購入オプションの組み合わせ（静的な面グラフ）。
@@ -116,8 +116,9 @@ function VText({ x: tx, cy, text, size, color }: { x: number; cy: number; text: 
   )
 }
 
-/** 層の中の文字ラベル（模様の上でも読めるよう、うすい下地を敷く） */
-function LayerLabel({ cx, cy, lines, w }: { cx: number; cy: number; lines: { t: string; size: number; bold?: boolean }[]; w: number }) {
+/** 層の中の文字ラベル（模様の上でも読めるよう、うすい下地を敷く）。下地の幅は文字の幅（textWidth）＋左右の余白 pad */
+function LayerLabel({ cx, cy, lines, pad = 10 }: { cx: number; cy: number; lines: { t: string; size: number; bold?: boolean }[]; pad?: number }) {
+  const w = Math.max(...lines.map((l) => textWidth(l.t, l.size, l.bold !== false))) + pad * 2
   const lh = lines.map((l) => l.size + 5)
   const h = lh.reduce((a, b) => a + b, 0) + 6
   let cur = cy - h / 2 + 3
@@ -184,7 +185,6 @@ export default function PurchaseMix(_: FigureProps) {
         <LayerLabel
           cx={x(12)}
           cy={(baseY + P_BOT) / 2}
-          w={372}
           lines={[
             { t: '① Savings Plans（またはリザーブドインスタンス）', size: 14 },
             { t: '1 日中ずっと必要な台数', size: 12.5, bold: false },
@@ -193,22 +193,14 @@ export default function PurchaseMix(_: FigureProps) {
         <LayerLabel
           cx={x(15)}
           cy={y(BASE + HUMP * 0.5)}
-          w={150}
           lines={[
             { t: '② オンデマンド', size: 14 },
             { t: 'Auto Scaling で増減', size: 12.5, bold: false },
           ]}
         />
-        {/* かたまりの幅（約 82）に収まるよう 2 行で「スポットインスタンス」と書く */}
-        <LayerLabel
-          cx={x(3)}
-          cy={y(BASE + BATCH.h / 2)}
-          w={80}
-          lines={[
-            { t: '③ スポット', size: 13 },
-            { t: 'インスタンス', size: 13 },
-          ]}
-        />
+        {/* かたまりの幅（約 82）に収まるよう「③ スポット」と短く書く（② の「オンデマンド」と同じ書き方。
+            正式な名前「スポットインスタンス」は下の凡例に書く）。下地の幅は文字の幅＋左右 7＝約 78 */}
+        <LayerLabel cx={x(3)} cy={y(BASE + BATCH.h / 2)} pad={7} lines={[{ t: '③ スポット', size: 13 }]} />
         <Label x={x(3)} y={y(BASE + BATCH.h) - 8} size={12.5} weight={700}>
           夜間のバッチ
         </Label>

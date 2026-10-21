@@ -237,7 +237,8 @@ export default function AssumeRole({ step }: FigureProps) {
         {/* コマ4：一時的な認証情報で S3 を読む */}
         <Fade opacity={shown(4)} k={k}>
           <Arrow d={`M${CARD.x + CARD.w} ${READ_Y}H${S3.x - 3}`} tone="ok" now={step === 4} />
-          <Label x={(CARD.x + CARD.w + S3.x) / 2 + 6} y={READ_Y - 10} size={13} weight={700}>
+          {/* 文字はアカウント B の枠の線と S3 の箱のあいだの真ん中に置く（線のすぐ右に貼り付かないように） */}
+          <Label x={(B.x + S3.x) / 2} y={READ_Y - 10} size={13} weight={700}>
             読み取る
           </Label>
         </Fade>

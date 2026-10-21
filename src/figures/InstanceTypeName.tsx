@@ -56,13 +56,16 @@ const BAR_YS = BAR_H.reduce<number[]>((ys, _h, i) => [...ys, i === 0 ? BARS_Y : 
 /** バーの中の文字の左端（番号の丸と等幅の札の右） */
 const TEXT_X = BAR_X + 80
 
-/** ④ サイズの箱の列（右へ行くほど大きい） */
+/**
+ * ④ サイズの箱の列（右へ行くほど大きい）。いちばん小さい箱でも、等幅 13 の文字（nano・micro）の左右に 7 以上の余白を取る。
+ * 最後の箱の右の「…」まで含めて、バーの右の枠（550）より 10 内側に収まる
+ */
 const SIZES = ['nano', 'micro', 'small', 'medium', 'large', 'xlarge', '2xlarge']
-const SIZE_W0 = 44
+const SIZE_W0 = 48
 const SIZE_H0 = 18
 const SIZE_STEP_W = 6
 const SIZE_STEP_H = 4
-const SIZE_GAP = 7
+const SIZE_GAP = 6
 
 /** ファミリーの早見表（チップ。行ごとに手で折り返す） */
 const FAMILY_ROWS: { letter: string; text: string; on?: boolean }[][] = [
@@ -169,8 +172,9 @@ export default function InstanceTypeName(_: FigureProps) {
 
         {/* ---------- ① ファミリー ---------- */}
         <Bar i={0}>
+          {/* 見積もりで右端が約 520（バーの右端 550 まで 30）。英字の広いフォントでもバーの枠にかからない長さにする */}
           <Label x={TEXT_X} y={BAR_YS[0] + 46} size={14} anchor="start">
-            m ＝ 汎用（General purpose）。頭文字で用途が分かる（下の早見表）
+            m ＝ 汎用（General purpose）。頭文字で用途が分かる（下の表）
           </Label>
         </Bar>
 

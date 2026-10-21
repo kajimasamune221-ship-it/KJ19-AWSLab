@@ -23,7 +23,8 @@ const LANE_X = 130
 /** アプリ ⇔ キャッシュの短い矢印（左：行き、右：戻り／書く） */
 const REQ_X = 280
 const RES_X = 390
-const CACHE = { x: 172, y: 180, w: 316, h: 84 }
+/** キャッシュの箱（DB より小さめ。書き込みスルーのコマで札が 3 枚並んでも、右の辺まで 10 以上あく幅） */
+const CACHE = { x: 172, y: 180, w: 332, h: 84 }
 const TAG_Y = CACHE.y + 54
 const DB = { x: 150, y: 320, w: 360, h: 104 }
 const DB_CY = DB.y + DB.h / 2
@@ -31,7 +32,8 @@ const DB_TAG_Y = DB.y + 64
 /** 下の注記・まとめの表 */
 const NOTE_Y = DB.y + DB.h + 32
 const TABLE = { x: 8, y: DB.y + DB.h + 22, w: W - 16, head: 22, row: 40 }
-const COLS = [8, 124, 322, 552]
+/** 列の区切り。1 列目は「書き込みスルー」（13・太字、x=28 から）の右に 20 ほどあける */
+const COLS = [8, 140, 322, 552]
 const SUMMARY_Y = TABLE.y + TABLE.head + TABLE.row * 2 + 22
 /** コマ 0〜4 で下の余白に出す凡例の y */
 const LEGEND_Y = NOTE_Y + 52
@@ -76,9 +78,9 @@ function Tag({ x, y, text, tone = 'amber', grey = false, size = 12 }: { x: numbe
     </g>
   )
 }
-/** 札の幅（文字は太字。kit の広めの見積もり＋左の穴の分と右の余白） */
+/** 札の幅（文字は太字。kit の広めの見積もり＋左の穴の分 13 と右の余白 8） */
 function tagW(text: string, size = 12) {
-  return textWidth(text, size, true) + 18
+  return textWidth(text, size, true) + 21
 }
 
 /** 時計の印（TTL） */
@@ -305,8 +307,12 @@ export default function CacheStrategies({ step }: FigureProps) {
             <Label x={W / 2} y={NOTE_Y + 19} size={12.5}>
               {NOTES[s][1]}
             </Label>
-            <Label x={W / 2} y={LEGEND_Y} size={12} color={C.muted}>
-              凡例：✓ ヒット＝キャッシュにあった　× ミス＝無かった　TTL＝有効期限（時間が来たら消す）
+            {/* 凡例は 2 行に分け、スマホで縮んでも読める大きさ（13）にする */}
+            <Label x={W / 2} y={LEGEND_Y} size={13} color={C.muted}>
+              凡例：✓ ヒット＝キャッシュにあった　× ミス＝無かった
+            </Label>
+            <Label x={W / 2} y={LEGEND_Y + 19} size={13} color={C.muted}>
+              TTL＝有効期限（時間が来たら消す）
             </Label>
           </motion.g>
         )}

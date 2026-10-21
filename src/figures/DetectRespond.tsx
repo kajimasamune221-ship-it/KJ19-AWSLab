@@ -1,6 +1,6 @@
 import { motion, useReducedMotionConfig } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * 検出から自動対応まで（6コマ）。上から下への流れ図：
@@ -45,8 +45,17 @@ const H = SUM_Y + 12
 const TAG_W = 108
 const TAG_H = 36
 
-/** 外部のサーバー（右上） */
-const EXT = { x: 430, y: EC2_Y, w: RR - 430, h: BOX_H }
+/** 外部のサーバー（右上）。幅は名前の幅（textWidth）＋左右 8 */
+const EXT_W = Math.ceil(textWidth('外部の怪しいサーバー', 13, true)) + 16
+const EXT = { x: RR - EXT_W, y: EC2_Y, w: EXT_W, h: BOX_H }
+/** 「！乗っ取られた」の札の幅（文字の幅＋左右 9。丸い端でも字と線のあいだが 7 ほど残る） */
+const HIJACK_W = textWidth('！乗っ取られた', 12.5, true) + 18
+/** Amazon SNS の箱の幅（名前の幅＋左右 10） */
+const SNS_W = Math.ceil(textWidth('Amazon SNS', 13, true)) + 20
+/** 通知の吹き出しの幅（文字の幅＋左右 10） */
+const BUBBLE_W = textWidth('通知が届いた', 12.5, true) + 20
+/** ログの種類のチップの幅（文字の幅＋左右 10） */
+const chipW = (t: string) => textWidth(t, 12.5) + 20
 
 const NAMES = ['検出', '集約', '判定', '対応']
 
@@ -205,7 +214,8 @@ function Tag({ cx, cy, line1, line2, tone, visible, k }: { cx: number; cy: numbe
 }
 
 /** 小さなチップ（ログの種類） */
-function Chip({ x, y, w, text }: { x: number; y: number; w: number; text: string }) {
+function Chip({ x, y, text }: { x: number; y: number; text: string }) {
+  const w = chipW(text)
   return (
     <g>
       <rect x={x} y={y} width={w} height={22} rx={11} fill={C.bg} stroke={C.line} strokeWidth={1.3} />
@@ -218,10 +228,11 @@ function Chip({ x, y, w, text }: { x: number; y: number; w: number; text: string
 
 /** 役目の札（コマ 6） */
 function Pill({ x, y, text }: { x: number; y: number; text: string }) {
+  const w = textWidth(text, 13, true) + 22
   return (
     <g>
-      <rect x={x} y={y} width={48} height={22} rx={11} fill={C.accent} />
-      <Label x={x + 24} y={y + 15.5} size={13} weight={700} color={C.bg}>
+      <rect x={x} y={y} width={w} height={22} rx={11} fill={C.accent} />
+      <Label x={x + w / 2} y={y + 15.5} size={13} weight={700} color={C.bg}>
         {text}
       </Label>
     </g>
@@ -285,8 +296,8 @@ export default function DetectRespond({ step }: FigureProps) {
 
         {/* 乗っ取られた印（EC2 の上） */}
         <Show on={!isolated} k={k}>
-          <rect x={MR - 112} y={EC2_Y - 12} width={104} height={22} rx={11} fill={C.warn} />
-          <Label x={MR - 60} y={EC2_Y + 3.5} size={12.5} weight={700} color={C.bg}>
+          <rect x={MR - 8 - HIJACK_W} y={EC2_Y - 12} width={HIJACK_W} height={22} rx={11} fill={C.warn} />
+          <Label x={MR - 8 - HIJACK_W / 2} y={EC2_Y + 3.5} size={12.5} weight={700} color={C.bg}>
             ！乗っ取られた
           </Label>
         </Show>
@@ -340,9 +351,9 @@ export default function DetectRespond({ step }: FigureProps) {
         {/* ---------- 右：GuardDuty が読むログ（コマ 2〜） ---------- */}
         <Show on={s >= 1} k={k}>
           <line x1={RX - 2} y1={rowCy(1)} x2={MR + 4} y2={rowCy(1)} stroke={C.accent} strokeWidth={2} strokeDasharray="5 4" markerEnd="url(#arrow-accent)" />
-          <Chip x={RX + 4} y={GD_Y - 2} w={118} text="VPC フローログ" />
-          <Chip x={RX + 128} y={GD_Y - 2} w={94} text="DNS のログ" />
-          <Chip x={RX + 4} y={GD_Y + 25} w={92} text="CloudTrail" />
+          <Chip x={RX + 4} y={GD_Y - 2} text="VPC フローログ" />
+          <Chip x={RX + 4 + chipW('VPC フローログ') + 8} y={GD_Y - 2} text="DNS のログ" />
+          <Chip x={RX + 4} y={GD_Y + 25} text="CloudTrail" />
           <Label x={RX + 4} y={GD_Y + 68} size={13} anchor="start" weight={700}>
             ログは GuardDuty が自分で読む
           </Label>
@@ -389,22 +400,22 @@ export default function DetectRespond({ step }: FigureProps) {
         {/* ---------- 右：SNS → スマホ（コマ 5〜） ---------- */}
         <Show on={isolated} k={k}>
           <line x1={MR + 2} y1={rowCy(4)} x2={RX - 3} y2={rowCy(4)} stroke={C.accent} strokeWidth={2.4} markerEnd="url(#arrow-accent)" />
-          <rect x={RX} y={LAM_Y + 10} width={100} height={38} rx={8} fill={C.panel} stroke={C.accent} strokeWidth={2} />
-          <Label x={RX + 50} y={LAM_Y + 26} size={13} weight={700}>
+          <rect x={RX} y={LAM_Y + 10} width={SNS_W} height={38} rx={8} fill={C.panel} stroke={C.accent} strokeWidth={2} />
+          <Label x={RX + SNS_W / 2} y={LAM_Y + 26} size={13} weight={700}>
             Amazon SNS
           </Label>
-          <Label x={RX + 50} y={LAM_Y + 41} size={11.5} color={C.muted}>
+          <Label x={RX + SNS_W / 2} y={LAM_Y + 41} size={11.5} color={C.muted}>
             メール・SMS
           </Label>
-          <line x1={RX + 102} y1={rowCy(4)} x2={RX + 124} y2={rowCy(4)} stroke={C.accent} strokeWidth={2.4} markerEnd="url(#arrow-accent)" />
-          <PhoneIcon x={RX + 140} y={rowCy(4)} color={C.fg} />
-          <Label x={RX + 140} y={LAM_Y + BOX_H + 18} size={12.5} weight={700}>
+          <line x1={RX + SNS_W + 2} y1={rowCy(4)} x2={RX + SNS_W + 24} y2={rowCy(4)} stroke={C.accent} strokeWidth={2.4} markerEnd="url(#arrow-accent)" />
+          <PhoneIcon x={RX + SNS_W + 40} y={rowCy(4)} color={C.fg} />
+          <Label x={RX + SNS_W + 40} y={LAM_Y + BOX_H + 18} size={12.5} weight={700}>
             担当者に通知
           </Label>
-          {/* 通知の吹き出し */}
-          <rect x={RX + 110} y={LAM_Y - 22} width={92} height={22} rx={11} fill={C.okSoft} stroke={C.ok} strokeWidth={1.5} />
-          <path d={`M${RX + 144} ${LAM_Y}l4 6l4 -6z`} fill={C.ok} />
-          <Label x={RX + 156} y={LAM_Y - 6.5} size={12.5} weight={700}>
+          {/* 通知の吹き出し（スマホの右上。しっぽはスマホの上を指す） */}
+          <rect x={RX + SNS_W + 56 - BUBBLE_W / 2} y={LAM_Y - 22} width={BUBBLE_W} height={22} rx={11} fill={C.okSoft} stroke={C.ok} strokeWidth={1.5} />
+          <path d={`M${RX + SNS_W + 44} ${LAM_Y}l4 6l4 -6z`} fill={C.ok} />
+          <Label x={RX + SNS_W + 56} y={LAM_Y - 6.5} size={12.5} weight={700}>
             通知が届いた
           </Label>
         </Show>

@@ -42,8 +42,9 @@ const CRITERIA: Criterion[] = [
 ]
 
 const FIRST_TAG = '最初に確かめる：満たさないリージョンは候補から外す'
-/** タグの幅：文字の幅の見積もり＋左右の余白（左 10・右 12） */
-const FIRST_TAG_W = Math.ceil(textWidth(FIRST_TAG, 13, true)) + 22
+/** タグの幅：文字の幅の見積もり＋左右の余白 14 ずつ（両端が丸いので、ほかの札より広めにあける） */
+const FIRST_TAG_PAD = 14
+const FIRST_TAG_W = Math.ceil(textWidth(FIRST_TAG, 13, true)) + FIRST_TAG_PAD * 2
 const SUMMARY = '法令で候補を絞り、残りを距離・サービス・料金で比べる'
 
 const W = 560
@@ -98,7 +99,7 @@ function Bar({ i, c }: { i: number; c: Criterion }) {
         // 「最初に確かめる」のタグ（名前の下の行。文字でも区別する）
         <g>
           <rect x={textX} y={y + 40} width={FIRST_TAG_W} height={24} rx={12} fill={C.accent} />
-          <Label x={textX + 10} y={y + 57} size={13} weight={700} anchor="start" color={C.bg}>
+          <Label x={textX + FIRST_TAG_W / 2} y={y + 57} size={13} weight={700} color={C.bg}>
             {FIRST_TAG}
           </Label>
         </g>
