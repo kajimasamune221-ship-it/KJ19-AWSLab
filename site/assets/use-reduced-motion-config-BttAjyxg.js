@@ -1,0 +1,1 @@
+import{n as e,s as t}from"./jsx-runtime-Dn_YclF2.js";import{c as n,f as r}from"./index-DLNeucK4.js";var i=t(e(),1);function a(){let e=n(),{reducedMotion:t}=(0,i.useContext)(r);return t===`never`?!1:t===`always`||e}export{a as t};
