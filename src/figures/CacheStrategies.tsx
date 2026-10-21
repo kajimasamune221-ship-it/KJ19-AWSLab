@@ -1,6 +1,6 @@
 import { motion, useReducedMotionConfig } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * キャッシュの 2 つの書き方（6 コマ）。上から下へ：アプリ（EC2）→ Amazon ElastiCache（メモリ・速い）→ Amazon RDS（ディスク・遅め）。
@@ -15,9 +15,6 @@ import { C, Label, Svg, type FigureProps } from './kit'
 type Tone = 'accent' | 'info' | 'warn' | 'ok' | 'amber'
 type ArrowTone = 'accent' | 'info' | 'warn' | 'ok'
 
-/** 文字幅の見積もり（全角＝文字サイズ、半角＝0.58 倍）。札の幅を決めるのに使う */
-const tw = (s: string, size: number) => Array.from(s).reduce((a, ch) => a + (ch.charCodeAt(0) > 0x2e7f ? size : size * 0.58), 0)
-
 const W = 560
 const HEAD = { x: 8, y: 8, w: W - 16, h: 34 }
 const APP = { x: 100, y: 62, w: 360, h: 48 }
@@ -30,7 +27,7 @@ const CACHE = { x: 172, y: 180, w: 316, h: 84 }
 const TAG_Y = CACHE.y + 54
 const DB = { x: 150, y: 320, w: 360, h: 104 }
 const DB_CY = DB.y + DB.h / 2
-const DB_TAG_Y = DB.y + 62
+const DB_TAG_Y = DB.y + 64
 /** 下の注記・まとめの表 */
 const NOTE_Y = DB.y + DB.h + 32
 const TABLE = { x: 8, y: DB.y + DB.h + 22, w: W - 16, head: 22, row: 40 }
@@ -68,7 +65,7 @@ function Num({ cx, cy, n, tone }: { cx: number; cy: number; n: string; tone: Arr
 
 /** データの札（左に小さな穴） */
 function Tag({ x, y, text, tone = 'amber', grey = false, size = 12 }: { x: number; y: number; text: string; tone?: Tone; grey?: boolean; size?: number }) {
-  const w = tw(text, size) + 18
+  const w = tagW(text, size)
   return (
     <g>
       <rect x={x} y={y} width={w} height={22} rx={4} fill={grey ? C.panel : C[`${tone}Soft` as const]} stroke={grey ? C.line : C[tone]} strokeWidth={1.5} />
@@ -79,7 +76,10 @@ function Tag({ x, y, text, tone = 'amber', grey = false, size = 12 }: { x: numbe
     </g>
   )
 }
-const tagW = (text: string, size = 12) => tw(text, size) + 18
+/** 札の幅（文字は太字。kit の広めの見積もり＋左の穴の分と右の余白） */
+function tagW(text: string, size = 12) {
+  return textWidth(text, size, true) + 18
+}
 
 /** 時計の印（TTL） */
 function Clock({ cx, cy }: { cx: number; cy: number }) {
@@ -110,7 +110,7 @@ const HEADS: { text: string; tone: Tone }[] = [
 const NOTES: [string, string][] = [
   ['よく読むデータをキャッシュに置き、DB まで取りに行かずに返す', 'キャッシュ：メモリで速いが量に限りあり。DB：ディスクで遅めだが全部ある'],
   ['ヒット（✓）：キャッシュにあった → DB へ行かずにそのまま返す。速い', '前に読んだデータは、キャッシュに置いてある'],
-  ['ミス（×）：はじめて読むときはキャッシュに無い → DB から読み、キャッシュに書いてから返す', '読まれたデータだけがキャッシュに入る（必要なものだけ）'],
+  ['ミス（×）：初回はキャッシュに無い → DB から読み、キャッシュに書いてから返す', '読まれたデータだけがキャッシュに入る（必要なものだけ）'],
   ['弱点①：ミスのときは ①②③ の 3 回の通信で遅い', '弱点②：DB を更新してもキャッシュは古いまま → TTL（有効期限）で古いものを消す'],
   ['DB に書くたびにキャッシュも更新する → キャッシュはいつも新しい', '弱点：読まれないデータ（未使用）までキャッシュに入り、容量をむだにする'],
 ]
@@ -214,10 +214,11 @@ export default function CacheStrategies({ step }: FigureProps) {
           strokeWidth={1.8}
         />
         <ellipse cx={DB.x + DB.w / 2} cy={DB.y + DB_CYL_RY} rx={DB.w / 2} ry={DB_CYL_RY} fill={C.panel} stroke={C.line} strokeWidth={1.8} />
-        <Label x={DB.x + DB.w / 2} y={DB.y + 33} size={15} weight={700}>
+        {/* 円柱の上の楕円（下の縁は DB.y + 20）に字がかからないよう、少し下げて置く */}
+        <Label x={DB.x + DB.w / 2} y={DB.y + 38} size={15} weight={700}>
           Amazon RDS
         </Label>
-        <Label x={DB.x + DB.w / 2} y={DB.y + 50} size={12.5}>
+        <Label x={DB.x + DB.w / 2} y={DB.y + 56} size={12.5}>
           ディスク・遅め（元のデータは全部ここ）
         </Label>
         <Tag x={dbTagX} y={DB_TAG_Y} text={dbText} />
@@ -312,8 +313,11 @@ export default function CacheStrategies({ step }: FigureProps) {
         {summary && (
           <motion.g key="table" initial={{ opacity: k ? 0 : 1 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 * k, delay: 0.2 * k }}>
             <rect x={TABLE.x} y={TABLE.y} width={TABLE.w} height={TABLE.head + TABLE.row * 2} rx={8} fill={C.bg} stroke={C.line} strokeWidth={1.5} />
-            <rect x={TABLE.x} y={TABLE.y} width={TABLE.w} height={TABLE.head} rx={8} fill={C.panel} />
-            <rect x={TABLE.x} y={TABLE.y + TABLE.head - 8} width={TABLE.w} height={8} fill={C.panel} />
+            {/* 見出しの行の地（上の角だけ丸める。継ぎ目の四角を重ねないので、見出しの字に縁がかからない） */}
+            <path
+              d={`M${TABLE.x} ${TABLE.y + TABLE.head}V${TABLE.y + 8}a8 8 0 0 1 8 -8H${TABLE.x + TABLE.w - 8}a8 8 0 0 1 8 8V${TABLE.y + TABLE.head}Z`}
+              fill={C.panel}
+            />
             <line x1={TABLE.x} y1={TABLE.y + TABLE.head} x2={TABLE.x + TABLE.w} y2={TABLE.y + TABLE.head} stroke={C.line} strokeWidth={1.2} />
             <line x1={TABLE.x} y1={TABLE.y + TABLE.head + TABLE.row} x2={TABLE.x + TABLE.w} y2={TABLE.y + TABLE.head + TABLE.row} stroke={C.line} strokeWidth={1} />
             {[COLS[1], COLS[2]].map((x) => (

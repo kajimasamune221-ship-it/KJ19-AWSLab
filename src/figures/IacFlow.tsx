@@ -1,6 +1,6 @@
 import { motion, useReducedMotionConfig } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * CloudFormation（Infrastructure as Code、6コマ）。
@@ -223,15 +223,19 @@ export default function IacFlow({ step }: FigureProps) {
   const st2On = s === 4 || done
   const tone: Tone = done ? 'ok' : 'accent'
 
-  // 手順のメモの項目（× と「抜け」「ずれ」を付けるので位置を決めておく）
+  // 手順のメモの項目（× と「抜け」「ずれ」を付けるので位置を決めておく）。
+  // 幅は textWidth の見積もり（① などの丸数字は全角＝1em で描かれるので、全角の字に置きかえて測る）
   const memo = { x: 252, y: ROW0.y, w: W - 8 - 252, h: ROW0.h }
+  const itemW = (t: string) => textWidth(t.replace(/[①-⑳]/g, '○'), 12.5, true)
   const items = [
-    { t: '① VPC', x: memo.x + 14 },
+    { t: '① VPC', x: memo.x + 12 },
     { t: '② サブネット', x: memo.x + 66 },
-    { t: '③ EC2', x: memo.x + 160 },
-    { t: '④ RDS', x: memo.x + 216 },
+    { t: '③ EC2', x: memo.x + 164 },
+    { t: '④ RDS', x: memo.x + 220 },
   ]
   const itemY = memo.y + 48
+  /** 抜けた手順（②）を囲む点線の枠。文字に線を重ねないよう、文字の外側を囲む */
+  const miss = { x: items[1].x - 5, y: itemY - 14, w: itemW(items[1].t) + 10, h: 18 }
 
   return (
     // 横にスクロールしない大きさなので、kit の「横にスクロールできます」の案内は隠す
@@ -271,18 +275,15 @@ export default function IacFlow({ step }: FigureProps) {
           <Label x={memo.x + memo.w - 12} y={memo.y + 26} size={11.5} anchor="end" color={C.muted}>
             1 つずつ画面で作る
           </Label>
-          {items.map((it) => (
-            <Label key={it.t} x={it.x} y={itemY} size={12.5} weight={700} anchor="start">
+          {items.map((it, i) => (
+            <Label key={it.t} x={it.x} y={itemY} size={12.5} weight={700} anchor="start" color={i === 1 ? C.muted : C.fg}>
               {it.t}
             </Label>
           ))}
-          {/* ② に × と「抜け」、④ に「ずれ」 */}
-          <g stroke={C.warn} strokeWidth={2.5} strokeLinecap="round">
-            <line x1={items[1].x + 2} y1={itemY - 12} x2={items[1].x + 76} y2={itemY + 3} />
-            <line x1={items[1].x + 2} y1={itemY + 3} x2={items[1].x + 76} y2={itemY - 12} />
-          </g>
-          <Label x={items[1].x + 39} y={itemY + 20} size={12} weight={700} color={C.warn}>
-            抜け
+          {/* ② は点線の枠で囲み、下に「× 抜け」。④ に「ずれ」 */}
+          <rect x={miss.x} y={miss.y} width={miss.w} height={miss.h} rx={4} fill="none" stroke={C.warn} strokeWidth={1.8} strokeDasharray="4 3" />
+          <Label x={miss.x + miss.w / 2} y={itemY + 20} size={12} weight={700} color={C.warn}>
+            × 抜け
           </Label>
           <line x1={items[3].x} y1={itemY + 4} x2={items[3].x + 44} y2={itemY + 4} stroke={C.warn} strokeWidth={2} strokeDasharray="3 2" />
           <Label x={items[3].x + 22} y={itemY + 20} size={12} weight={700} color={C.warn}>

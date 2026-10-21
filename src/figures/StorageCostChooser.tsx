@@ -1,4 +1,4 @@
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * S3 のストレージクラスの選び方（費用の面から。静的な流れ図）。
@@ -19,9 +19,9 @@ const BW = W - X * 2
 const TIP = 16
 const Q_H = 36
 /** 枝を出す左の縦の幹の x */
-const TRUNK_X = 34
-/** 結果のバーの左端・右端・内側の余白 */
-const BAR_X = 50
+const TRUNK_X = 30
+/** 結果のバーの左端・右端・内側の余白（チップ 3 つが 1 行に収まるよう、左を詰める） */
+const BAR_X = 46
 const BAR_R = W - X
 const BAR_IN = 10
 /** 枝の条件の行の高さ（文字の行 → バーの上端） */
@@ -29,13 +29,15 @@ const COND_H = 23
 /** チップ（文字は 13） */
 const CHIP_SIZE = 13
 const CHIP_H = 23
-const CHIP_PAD = 7
-const CHIP_GAP = 5
+const CHIP_PAD = 8
+const CHIP_GAP = 4
 const CHIP_ROW_GAP = 5
 /** 保存の料金の目盛り（■）の 1 つの大きさとすき間 */
 const CELL = 10
 const CELL_GAP = 3
 const COST_PREFIX = '保存の料金：'
+/** 「保存の料金：」と ■ のあいだ（字の間隔が少し広いフォントでも ■ が文字にかからないように） */
+const PREFIX_GAP = 4
 /** バーの中：名前の行・注記の行のベースライン、チップの上端（注記なし／あり）、下の余白 */
 const NAME_Y = 21
 const NOTE_Y = 40
@@ -147,15 +149,16 @@ const QUESTIONS: Q[] = [
   },
 ]
 
-/** 文字のおおよその幅（全角＝文字の大きさ、半角＝0.58 倍、空白＝0.3 倍） */
-const textWidth = (s: string, size: number) =>
-  [...s].reduce((a, ch) => a + (ch === ' ' ? size * 0.3 : ch.charCodeAt(0) > 0x2e7f ? size : size * 0.58), 0)
+/** チップの文字が太字か（色つきのチップと、■ の後の文字） */
+const chipBold = (c: Chip) => (c.tone ?? 'plain') !== 'plain'
+/** ■ の目盛りの左端（チップの左端から） */
+const cellsX = CHIP_PAD + textWidth(COST_PREFIX, CHIP_SIZE) + PREFIX_GAP
 
-/** チップの幅。保存の料金は「保存の料金：」＋ ■ の目盛り（＋ 文字） */
+/** チップの幅。保存の料金は「保存の料金：」＋ ■ の目盛り（＋ 文字）。幅は kit の textWidth（広めの見積もり） */
 const chipW = (c: Chip) =>
   c.squares
-    ? Math.ceil(textWidth(COST_PREFIX, CHIP_SIZE) + c.squares * CELL + (c.squares - 1) * CELL_GAP + (c.text ? 5 + textWidth(c.text, CHIP_SIZE) : 0)) + CHIP_PAD * 2
-    : Math.ceil(textWidth(c.text, CHIP_SIZE)) + CHIP_PAD * 2
+    ? Math.ceil(cellsX + c.squares * CELL + (c.squares - 1) * CELL_GAP + (c.text ? 5 + textWidth(c.text, CHIP_SIZE, true) : 0)) + CHIP_PAD
+    : Math.ceil(textWidth(c.text, CHIP_SIZE, chipBold(c))) + CHIP_PAD * 2
 
 /** チップを左から並べ、右端を超えたら次の行へ折り返す */
 function layoutChips(chips: Chip[], x0: number, right: number): { c: Chip; x: number; row: number }[] {
@@ -207,6 +210,8 @@ const FLOW_END = LAST_BR[LAST_BR.length - 1] + COND_H + barHeight(LAST_Q.branche
 const FOOT_Y = FLOW_END + 14
 const FOOT_H = 50
 H = FOOT_Y + FOOT_H + 6
+/** 見出しの下の凡例「保存の料金は ■ が多いほど高い」の ■ の x（文字の見積もりの幅 ＋ 6） */
+const LEGEND_CELL_X = Math.ceil(textWidth('保存の料金は', 13)) + 6
 
 /** 質問のバー（両端をとがらせた形。左に番号） */
 function QBar({ y, q }: { y: number; q: Q }) {
@@ -244,7 +249,7 @@ function ChipView({ c, x, y }: { c: Chip; x: number; y: number }) {
           {Array.from({ length: c.squares }, (_, i) => (
             <rect
               key={i}
-              x={x + CHIP_PAD + textWidth(COST_PREFIX, CHIP_SIZE) + i * (CELL + CELL_GAP)}
+              x={x + cellsX + i * (CELL + CELL_GAP)}
               y={y + (CHIP_H - CELL) / 2}
               width={CELL}
               height={CELL}
@@ -253,7 +258,7 @@ function ChipView({ c, x, y }: { c: Chip; x: number; y: number }) {
             />
           ))}
           {c.text && (
-            <Label x={x + CHIP_PAD + textWidth(COST_PREFIX, CHIP_SIZE) + c.squares * CELL + (c.squares - 1) * CELL_GAP + 5} y={y + 16} size={CHIP_SIZE} anchor="start" weight={700}>
+            <Label x={x + cellsX + c.squares * CELL + (c.squares - 1) * CELL_GAP + 5} y={y + 16} size={CHIP_SIZE} anchor="start" weight={700}>
               {c.text}
             </Label>
           )}
@@ -328,8 +333,8 @@ export default function StorageCostChooser(_: FigureProps) {
         <Label x={X} y={42} size={13} anchor="start" color={C.muted}>
           保存の料金は
         </Label>
-        <rect x={X + 82} y={42 - CELL} width={CELL} height={CELL} rx={2} fill={C.accent} />
-        <Label x={X + 96} y={42} size={13} anchor="start" color={C.muted}>
+        <rect x={X + LEGEND_CELL_X} y={42 - CELL} width={CELL} height={CELL} rx={2} fill={C.accent} />
+        <Label x={X + LEGEND_CELL_X + CELL + 6} y={42} size={13} anchor="start" color={C.muted}>
           が多いほど高い（②③の結果は下ほど安い）
         </Label>
 

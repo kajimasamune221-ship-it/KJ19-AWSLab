@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * AWS サポートプランの新旧（静的な図）。上下 2 つの表を縦に積む。
@@ -8,23 +8,11 @@ import { C, Label, Svg, type FigureProps } from './kit'
  *   右端の欄に目標の分数を大きな数字で書き、その下に長さで比べる目盛りの棒（30 分が長く、5 分が短い）。
  *   Enterprise Support と Unified Operations は左の括弧でくくり「TAM が付く」。表の下に「目標で保証ではない」の注記。料金の額は書かない。
  * 下の表「旧プランとの対応」：旧プラン 5 本の行。「旧プランの名前 → いまの扱い」。終了する 3 つは名前に取り消し線と「終了」のバッジ（色だけにしない）。
- *   取り消し線の長さとバッジの位置は、描いたあとに名前の実際の文字の長さを測って決める（測れないときは見積もりを使う）。
+ *   取り消し線の長さとバッジの位置は、描いたあとに名前の実際の文字の長さを測って決める（測れないときは見積もりを使う。
+ *   字の形が後から変わったときも、ResizeObserver で測り直す）。
  *   右端の数字と目盛りの棒は、3 行目「…初回応答の目標 →」の矢印の先にそろえて、バーの下寄りに置く。
  * スマホでも横にスクロールせずに見られる幅（560）にする
  */
-
-/** 文字の幅の見積もり（全角＝1em、半角＝0.56em、大文字＝0.68em、空白＝0.3em） */
-function textWidth(s: string, size: number): number {
-  let w = 0
-  for (const ch of s) {
-    const code = ch.codePointAt(0) ?? 0
-    if (code > 0x7f) w += size
-    else if (ch === ' ') w += size * 0.3
-    else if (/[A-Z]/.test(ch)) w += size * 0.68
-    else w += size * 0.56
-  }
-  return w
-}
 
 const W = 560
 const X0 = 10
@@ -112,9 +100,36 @@ const OLDS_BOTTOM = OLD_Y[OLDS.length - 1] + oldH(OLDS[OLDS.length - 1])
 const FINAL_Y = OLDS_BOTTOM + 26
 const H = FINAL_Y + 12
 
+/**
+ * 文字の実際の幅を測る。最初は見積もり（kit の textWidth）、描いたあとに実際の長さに置きかえる。
+ * 字の形（フォント・字の間隔）が後から決まったときも、fonts.ready と ResizeObserver で測り直す
+ */
+function useTextWidth(text: string, size: number) {
+  const ref = useRef<SVGTextElement>(null)
+  const [w, setW] = useState(() => Math.ceil(textWidth(text, size, true)))
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || typeof el.getComputedTextLength !== 'function') return
+    const measure = () => {
+      const len = el.getComputedTextLength()
+      if (len > 0) setW(Math.ceil(len))
+    }
+    measure()
+    let alive = true
+    document.fonts?.ready.then(() => alive && measure())
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => alive && measure()) : null
+    ro?.observe(el)
+    return () => {
+      alive = false
+      ro?.disconnect()
+    }
+  }, [text])
+  return [ref, w] as const
+}
+
 /** 小さなバッジ（新設・終了） */
 function Badge({ x, cy, text, color, soft }: { x: number; cy: number; text: string; color: string; soft: string }) {
-  const w = Math.ceil(textWidth(text, 12)) + 14
+  const w = Math.ceil(textWidth(text, 12, true)) + 14
   return (
     <g>
       <rect x={x} y={cy - 10} width={w} height={20} rx={6} fill={soft} stroke={color} strokeWidth={1.5} />
@@ -128,7 +143,7 @@ function Badge({ x, cy, text, color, soft }: { x: number; cy: number; text: stri
 /** いまのプランのバー */
 function PlanBar({ p, y }: { p: Plan; y: number }) {
   const h = planH(p)
-  const nameW = Math.ceil(textWidth(p.name, NAME_SIZE))
+  const [nameRef, nameW] = useTextWidth(p.name, NAME_SIZE)
   /** いちばん下の行（「…初回応答の目標 →」）の文字の中心 */
   const arrowCy = lineY(y, p.lines.length - 1) - LINE_SIZE * 0.35
   return (
@@ -136,9 +151,9 @@ function PlanBar({ p, y }: { p: Plan; y: number }) {
       <rect x={BAR_X} y={y} width={BAR_W} height={h} rx={10} fill={C.panel} stroke={p.minutes ? p.color : C.line} strokeWidth={1.6} />
       {/* 左端の色の帯 */}
       <rect x={BAR_X + 6} y={y + 8} width={5} height={h - 16} rx={2.5} fill={p.color} />
-      <Label x={TEXT_X + 6} y={y + 23} size={NAME_SIZE} weight={700} anchor="start">
+      <text ref={nameRef} x={TEXT_X + 6} y={y + 23} fontSize={NAME_SIZE} fontWeight={700} fill={C.fg}>
         {p.name}
-      </Label>
+      </text>
       {p.badge && <Badge x={TEXT_X + 6 + nameW + 10} cy={y + 18} text={p.badge} color={C.accent} soft={C.accentSoft} />}
       {p.lines.map((l, i) => (
         <Label key={i} x={TEXT_X + 6} y={lineY(y, i)} size={i === 0 ? 13.5 : LINE_SIZE} anchor="start" weight={i === 0 ? 700 : 400}>
@@ -167,27 +182,11 @@ function PlanBar({ p, y }: { p: Plan; y: number }) {
 /** 旧プランの行 */
 function OldRow({ o, y }: { o: Old; y: number }) {
   const h = oldH(o)
-  const nameRef = useRef<SVGTextElement>(null)
-  /** 名前の幅。最初は見積もり、描いたあとに実際の文字の長さに置きかえる（取り消し線を文字の端にそろえるため） */
-  const [nameW, setNameW] = useState(() => Math.ceil(textWidth(o.name, OLD_NAME_SIZE)))
-  useLayoutEffect(() => {
-    const el = nameRef.current
-    if (!el || typeof el.getComputedTextLength !== 'function') return
-    const measure = () => {
-      const w = el.getComputedTextLength()
-      if (w > 0) setNameW(Math.ceil(w))
-    }
-    measure()
-    // 文字の形（フォント）が後から決まったときにも測り直す
-    let alive = true
-    document.fonts?.ready.then(() => alive && measure())
-    return () => {
-      alive = false
-    }
-  }, [o.name])
+  /** 名前の幅（取り消し線を文字の端にそろえ、バッジと「→ いまの扱い」をその右に置くため、実際の長さを測る） */
+  const [nameRef, nameW] = useTextWidth(o.name, OLD_NAME_SIZE)
   const nameX = X0 + PAD
   const badgeX = nameX + nameW + 8
-  const badgeW = o.ended ? Math.ceil(textWidth('終了', 12)) + 14 : 0
+  const badgeW = o.ended ? Math.ceil(textWidth('終了', 12, true)) + 14 : 0
   const nowX = o.ended ? badgeX + badgeW + 10 : nameX + nameW + 10
   return (
     <g>

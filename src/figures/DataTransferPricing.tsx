@@ -1,4 +1,4 @@
-import { Box, C, Label, Svg, type FigureProps } from './kit'
+import { Box, C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * データ転送の料金：どこを通ると料金がかかるか（静的な図）。
@@ -144,10 +144,11 @@ function PaidLine({ x1, y1, x2, y2, both = false }: { x1: number; y1: number; x2
 
 /** 線に添える「無料」「料金」の文字（料金にはコイン） */
 function Tag({ x, y, paid, anchor = 'start', num }: { x: number; y: number; paid: boolean; anchor?: 'start' | 'end'; num: string }) {
-  const text = `${num} ${paid ? '料金' : '無料'}`
-  // 「① 料金」は 13px でおよそ 44px。コインは文字の右に置く
-  const textW = 44
-  const coinX = anchor === 'start' ? x + textW + 11 : x + 11
+  const word = paid ? '料金' : '無料'
+  const text = `${num} ${word}`
+  // コインは文字の右に 8 あけて置く。① などの丸数字は全角（1em）で描かれるので、全角の字に置きかえて幅を見積もる
+  const textW = textWidth(`○ ${word}`, 13, true)
+  const coinX = anchor === 'start' ? x + textW + 8 + 7 : x + 15
   return (
     <g>
       <Label x={x} y={y} size={13} weight={700} anchor={anchor} color={paid ? C.amber : C.ok}>
@@ -204,7 +205,7 @@ export default function DataTransferPricing(_props: FigureProps) {
         <Label x={232} y={LEGEND_Y} size={12.5} anchor="start">
           料金（太い破線）
         </Label>
-        <Coin x={346} y={LEGEND_Y - 5} />
+        <Coin x={232 + textWidth('料金（太い破線）', 12.5) + 8 + 7} y={LEGEND_Y - 5} />
 
         {/* インターネット */}
         <Cloud cx={CLOUD.cx} cy={CLOUD.cy} w={CLOUD.w} h={CLOUD.h} label="インターネット" />
@@ -237,9 +238,13 @@ export default function DataTransferPricing(_props: FigureProps) {
 
         {/* ③ 同じ AZ の中 */}
         <FreeLine x1={L3_X} y1={EC2_1.y + EC2_H + 1} x2={L3_X} y2={EC2_2.y - 1} both />
-        <Tag x={L3_X + 12} y={EC2_1.y + EC2_H + 36} paid={false} num="③" />
-        <Label x={L3_X + 12} y={EC2_1.y + EC2_H + 54} size={11.5} anchor="start" color={C.muted}>
-          プライベート IP アドレス
+        {/* AZ-a の枠の右端に近いので、「プライベート」「IP アドレス」の 2 行に分ける */}
+        <Tag x={L3_X + 12} y={EC2_1.y + EC2_H + 28} paid={false} num="③" />
+        <Label x={L3_X + 12} y={EC2_1.y + EC2_H + 45} size={11.5} anchor="start" color={C.muted}>
+          プライベート
+        </Label>
+        <Label x={L3_X + 12} y={EC2_1.y + EC2_H + 60} size={11.5} anchor="start" color={C.muted}>
+          IP アドレス
         </Label>
 
         {/* ④ AZ をまたぐ */}

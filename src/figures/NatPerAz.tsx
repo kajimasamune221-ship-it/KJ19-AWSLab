@@ -27,8 +27,9 @@ const BAND_GAP = 26
 /** 帯の中：プライベートサブネット・EC2・ルートテーブルの札・パブリックサブネット・NAT */
 const PRIV = { x: 90, w: 192 }
 const EC2 = { x: 106, w: 90, h: 34 }
-const PUB = { x: 294, w: 128 }
-const NAT = { x: 300, w: 116, h: 36 }
+const PUB = { x: 290, w: 134 }
+/** 「NAT ゲートウェイ」（13・太字）が詰めずに入る幅 */
+const NAT = { x: 296, w: 122, h: 36 }
 const NAT_CX = NAT.x + NAT.w / 2
 /** 帯の上端からの位置（サブネットの枠・EC2 と NAT の中心・札） */
 const SUB_TOP = 3
@@ -86,11 +87,12 @@ const NOTES = [
   'ここで比べたのは、AZ を 1 つ選んで作る NAT ゲートウェイ（ゾーン単位）。',
   '　1 つの AZ の中では冗長化されているが、AZ ごと止まると使えない',
   '本番は A、止まってもよい開発環境なら B でもよい',
-  'S3・DynamoDB への通信はゲートウェイエンドポイントを通すと、NAT の処理料金がかからない',
-  'いまは、使っている AZ に自動で広がる「リージョン単位の NAT ゲートウェイ」も選べる',
+  'S3・DynamoDB への通信はゲートウェイエンドポイントを通すと、',
+  '　NAT の処理料金がかからない',
+  'いまは、使う AZ に自動で広がる「リージョン単位の NAT ゲートウェイ」も選べる',
 ]
-/** 2 行目は 1 行目の続き（行頭の「・」を付けない） */
-const NOTE_CONT = new Set([1])
+/** 前の行の続き（行頭の「・」を付けない） */
+const NOTE_CONT = new Set([1, 4])
 const NOTES_H = 12 + NOTES.length * 18
 const H = NOTES_Y + NOTES_H + 6
 
@@ -116,7 +118,8 @@ function Subnet({ x, y, w, name }: { x: number; y: number; w: number; name: stri
   return (
     <g>
       <rect x={x} y={y} width={w} height={SUB_H} rx={8} fill="none" stroke={C.line} strokeWidth={1.2} strokeDasharray="4 3" />
-      <Label x={x + w / 2} y={y + 12} size={12} color={C.muted}>
+      {/* 名前は枠の上の辺から少し離す（濁点・半濁点が点線に付かないように） */}
+      <Label x={x + w / 2} y={y + 13.5} size={12} color={C.muted}>
         {name}
       </Label>
     </g>
@@ -151,7 +154,7 @@ function Band({ y, name, nat, route, down = false }: { y: number; name: string; 
             <g stroke={C.warn} strokeWidth={4} strokeLinecap="round">
               <line x1={NAT.x + 6} y1={ec2cy - NAT.h / 2 + 4} x2={NAT.x + NAT.w - 6} y2={ec2cy + NAT.h / 2 - 4} />
               <line x1={NAT.x + NAT.w - 6} y1={ec2cy - NAT.h / 2 + 4} x2={NAT.x + 6} y2={ec2cy + NAT.h / 2 - 4} />
-              <rect x={NAT_CX - 54} y={ec2cy - 10} width={108} height={20} rx={5} fill={C.bg} stroke="none" fillOpacity={0.92} />
+              <rect x={NAT_CX - 58} y={ec2cy - 10} width={116} height={20} rx={5} fill={C.bg} stroke="none" fillOpacity={0.92} />
             </g>
           )}
           <Label x={NAT_CX} y={ec2cy + 5} size={13} weight={700} color={down ? C.warn : C.fg}>

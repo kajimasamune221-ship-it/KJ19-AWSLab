@@ -17,7 +17,8 @@ const W = 560
 
 // ---- ① 取り込み ----
 const IN_HEAD_Y = 20
-const IN_BOX = { y: 28, h: 76, w: 172, gap: 8, x0: 14 }
+/** 3 つの箱は Lake Formation の枠と同じ左右の端（8〜552）にそろえる */
+const IN_BOX = { y: 28, h: 76, w: 176, gap: 8, x0: 8 }
 const inX = (i: number) => IN_BOX.x0 + i * (IN_BOX.w + IN_BOX.gap)
 const IN_BOTTOM = IN_BOX.y + IN_BOX.h
 /** ① から ② へ集める線（横の線の y と、下りる線の x。下りる線は raw/ のフォルダの上に着く） */
@@ -60,7 +61,7 @@ interface Service {
 }
 const INGEST: Service[] = [
   { name: 'AWS DataSync', subs: ['社内のファイルサーバーから', 'オンラインで転送'] },
-  { name: 'Amazon Data Firehose', subs: ['旧称 Kinesis Data Firehose', 'ストリーミングのデータを自動で', 'S3 へ。形式の変換もできる'] },
+  { name: 'Amazon Data Firehose', subs: ['旧称 Kinesis Data Firehose', 'ストリーミングデータを自動で', 'S3 へ。形式の変換もできる'] },
   { name: 'AWS Transfer Family', subs: ['取引先から SFTP で受け取る'] },
 ]
 const ANALYZE: Service[] = [
@@ -157,7 +158,8 @@ function VArrow({ x, y1, y2, lines, up = false }: { x: number; y1: number; y2: n
 export default function DataLake(_: FigureProps) {
   const glueRow1 = GLUE.y + 36
   const glueRow2 = GLUE.y + 70
-  const catX = INNER_TX + 200
+  /** Glue データカタログの箱（右端は ③ のバーの右の辺から 10 離す） */
+  const catX = INNER_TX + 192
   const catW = 300
   return (
     // 横にスクロールしない大きさなので、kit の「横にスクロールできます」の案内は隠す
@@ -205,8 +207,9 @@ export default function DataLake(_: FigureProps) {
 
         {/* ---------- ② Amazon S3 ---------- */}
         <Bar y={S3.y} h={S3.h} title="② Amazon S3（データレイク）" desc="形式を問わず、安く、たくさんためる">
-          <Folder x={INNER_TX} y={S3.y + 36} w={236} h={34} label="raw/（届いたまま）" />
-          <Folder x={INNER_TX + 252} y={S3.y + 36} w={236} h={34} label="curated/（整えたデータ・Parquet）" />
+          {/* curated/ の名前のほうが長いので、右のフォルダを広くする */}
+          <Folder x={INNER_TX} y={S3.y + 36} w={228} h={34} label="raw/（届いたまま）" />
+          <Folder x={INNER_TX + 240} y={S3.y + 36} w={252} h={34} label="curated/（整えたデータ・Parquet）" />
         </Bar>
 
         {/* ② → ③：クローラー／③ → ②：ETL ジョブ */}
@@ -217,7 +220,8 @@ export default function DataLake(_: FigureProps) {
         <Bar y={GLUE.y} h={GLUE.h} title="③ AWS Glue" desc="データを調べて整える（サーバーレスの ETL）">
           <Chip x={INNER_TX} y={glueRow1} w={92} text="クローラー" />
           <line x1={INNER_TX + 96} y1={glueRow1 + 12} x2={catX - 3} y2={glueRow1 + 12} stroke={C.fg} strokeWidth={2} markerEnd="url(#arrow)" />
-          <Label x={(INNER_TX + 96 + catX) / 2} y={glueRow1 + 5} size={11.5} color={C.fg}>
+          {/* 矢印の線の上（矢じりの手前）の真ん中に置き、矢じりに字がかからないようにする */}
+          <Label x={(INNER_TX + 96 + catX - 14) / 2} y={glueRow1 + 5} size={11.5} color={C.fg}>
             表として登録
           </Label>
           <rect x={catX} y={glueRow1} width={catW} height={24} rx={6} fill={C.bg} stroke={C.line} strokeWidth={1.4} />
@@ -226,7 +230,7 @@ export default function DataLake(_: FigureProps) {
           </text>
           <Chip x={INNER_TX} y={glueRow2} w={92} text="ETL ジョブ" />
           <Label x={INNER_TX + 104} y={glueRow2 + 16.5} size={12.5} anchor="start" color={C.fg}>
-            CSV を Parquet に変えて、curated/ へ置く（上の矢印で ② に戻す）
+            CSV を Parquet に変えて curated/ へ置く（上の矢印で ② へ）
           </Label>
         </Bar>
 

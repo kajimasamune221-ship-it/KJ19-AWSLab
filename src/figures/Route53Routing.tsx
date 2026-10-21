@@ -1,6 +1,6 @@
 import { motion, useReducedMotionConfig } from 'framer-motion'
 import { useEffect, useState, type ReactNode } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * Amazon Route 53 のルーティングポリシー（5コマ）。
@@ -27,12 +27,15 @@ const USER_ARROW_Y1 = USER_Y + 62
 const BUBBLE_DX = 30
 
 // ---- Amazon Route 53（電話帳） ----
-const R53 = { x: 80, y: 118, w: 400, h: 86 }
+/** 見出し「Amazon Route 53 ＋説明」が右のページの端の線にかからない幅（中心は図の中央 280） */
+const R53 = { x: 70, y: 118, w: 420, h: 86 }
 const SPINE_W = 16
 const R53_TX = R53.x + SPINE_W + 14
 
 // ---- 答えへの通り道（左の縦の線と、バーへの枝） ----
-const LANE_X = 36
+const LANE_X = 30
+/** 枝の上の文字（「この答えを返す」など）の左端。右のバーの左端と 8 以上あける */
+const BRANCH_TX = LANE_X + 6
 const TRUNK_X = 124
 const LANE_TOP = R53.y + R53.h + 14
 const BRANCH_DY = 34
@@ -63,18 +66,6 @@ const POLICIES = ['加重', 'レイテンシー', 'フェイルオーバー']
 
 type Tone = 'accent' | 'info' | 'warn' | 'ok' | 'amber'
 
-/** 文字の幅の見積もり（全角＝1em、半角＝0.56em、大文字＝0.68em、空白＝0.3em） */
-function textWidth(s: string, size: number): number {
-  let w = 0
-  for (const ch of s) {
-    const code = ch.codePointAt(0) ?? 0
-    if (code > 0x7f) w += size
-    else if (ch === ' ') w += size * 0.3
-    else if (/[A-Z]/.test(ch)) w += size * 0.68
-    else w += size * 0.56
-  }
-  return w
-}
 
 /** そのコマから出す部品（あとのコマでも残す） */
 function Fade({ show, k, delay = 0, children }: { show: boolean; k: number; delay?: number; children: ReactNode }) {
@@ -102,7 +93,7 @@ function Person({ x, y, label, on }: { x: number; y: number; label: string; on: 
 
 /** 吹き出し（角の丸い札）。x は左端、cy は中心 */
 function Bubble({ x, cy, text, on }: { x: number; cy: number; text: string; on: boolean }) {
-  const w = Math.ceil(textWidth(text, 13)) + 20
+  const w = Math.ceil(textWidth(text, 13, true)) + 20
   return (
     <g>
       <path d={`M${x} ${cy - 6}l-7 6l7 6z`} fill={on ? C.accentSoft : C.panel} stroke={on ? C.accent : C.line} strokeWidth={1.4} />
@@ -116,7 +107,7 @@ function Bubble({ x, cy, text, on }: { x: number; cy: number; text: string; on: 
 
 /** チップ（ポリシー名・重み・遅延・プライマリなど）。right が true なら x は右端 */
 function Chip({ x, y, text, active, tone = 'accent', right = false, muted = false }: { x: number; y: number; text: string; active: boolean; tone?: Tone; right?: boolean; muted?: boolean }) {
-  const w = Math.ceil(textWidth(text, 13)) + 18
+  const w = chipW(text)
   const x0 = right ? x - w : x
   return (
     <g>
@@ -127,7 +118,7 @@ function Chip({ x, y, text, active, tone = 'accent', right = false, muted = fals
     </g>
   )
 }
-const chipW = (text: string) => Math.ceil(textWidth(text, 13)) + 18
+const chipW = (text: string) => Math.ceil(textWidth(text, 13, true)) + 18
 
 /** ✓ か × の印 */
 function Mark({ cx, cy, ok }: { cx: number; cy: number; ok: boolean }) {
@@ -185,7 +176,7 @@ function Branch({ y, state }: { y: number; state: 'answer' | 'no' | 'wait' }) {
         strokeDasharray={state === 'answer' ? undefined : '6 5'}
         markerEnd={state === 'answer' ? 'url(#arrow-accent)' : undefined}
       />
-      <Label x={LANE_X + 8} y={ly - 10} size={13} anchor="start" weight={700} color={state === 'answer' ? C.accent : state === 'no' ? C.warn : C.muted}>
+      <Label x={BRANCH_TX} y={ly - 10} size={13} anchor="start" weight={700} color={state === 'answer' ? C.accent : state === 'no' ? C.warn : C.muted}>
         {state === 'answer' ? 'この答えを返す' : state === 'no' ? '× 返さない' : '待機'}
       </Label>
     </g>
@@ -193,6 +184,11 @@ function Branch({ y, state }: { y: number; state: 'answer' | 'no' | 'wait' }) {
 }
 
 /** ヘルスチェックの行（バーの 2 行目） */
+/** ヘルスチェックの行の部品の x（文字の幅を見積もって、それぞれ 8 以上あける） */
+const HEALTH_MARK_X = BAR_TX + textWidth('ヘルスチェック：', 13) + 8 + 8
+const HEALTH_STATE_X = HEALTH_MARK_X + 8 + 6
+const HEALTH_AFTER_X = HEALTH_STATE_X + textWidth('正常', 13, true) + 10
+
 function Health({ y, ok, after }: { y: number; ok: boolean; after?: string }) {
   const cy = y + 44
   return (
@@ -200,12 +196,12 @@ function Health({ y, ok, after }: { y: number; ok: boolean; after?: string }) {
       <Label x={BAR_TX} y={cy + 4.5} size={13} anchor="start">
         ヘルスチェック：
       </Label>
-      <Mark cx={BAR_TX + 118} cy={cy} ok={ok} />
-      <Label x={BAR_TX + 132} y={cy + 4.5} size={13} anchor="start" weight={700} color={ok ? C.ok : C.warn}>
+      <Mark cx={HEALTH_MARK_X} cy={cy} ok={ok} />
+      <Label x={HEALTH_STATE_X} y={cy + 4.5} size={13} anchor="start" weight={700} color={ok ? C.ok : C.warn}>
         {ok ? '正常' : '異常'}
       </Label>
       {after && (
-        <Label x={BAR_TX + 170} y={cy + 4.5} size={13} anchor="start" color={C.fg}>
+        <Label x={HEALTH_AFTER_X} y={cy + 4.5} size={13} anchor="start" color={C.fg}>
           {after}
         </Label>
       )}
@@ -257,7 +253,7 @@ export default function Route53Routing({ step }: FigureProps) {
   const tokyoBranch: 'answer' | 'no' = tokyoAnswer ? 'answer' : 'no'
 
   // ポリシー名のチップの x（「ポリシー：」の右に並べる）
-  const policyX0 = R53_TX + Math.ceil(textWidth('ポリシー：', 13)) + 6
+  const policyX0 = R53_TX + Math.ceil(textWidth('ポリシー：', 13, true)) + 10
 
   return (
     // 横にスクロールしない大きさなので、kit の「横にスクロールできます」の案内は隠す

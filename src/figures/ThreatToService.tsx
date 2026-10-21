@@ -1,9 +1,10 @@
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * 脅威からサービスを引く対応表（静的な図）。
  * 見出し「この脅威には → このサービス」の下に横長のバーを 5 本積む。各バーは、1 行目に注意の三角の記号と脅威（太字）、
- * 2 行目に「→」とサービス名の角の丸い箱、3 行目以降に一言の説明。バーの右上に「入口で止める」（①②）／「見張って見つける」（③〜⑤）の札。
+ * 2 行目に「→」とサービス名の角の丸い箱、3 行目以降に一言の説明。サービス名の行の右端に「入口で止める」（①②）／「見張って見つける」（③〜⑤）の札
+ * （1 行目の脅威の名前は長いものがあり、右上に札を置くと実機の字幅で札にかかるため、横の空いているサービス名の行に置く）。
  * いちばん下に細いバー「見つけた結果をまとめる：AWS Security Hub／原因を深く調べる：Amazon Detective」。
  * グループの区別は札の文字で示し、色（入口で止める＝accent、見張って見つける＝info）は補助にする。
  * スマホでも横にスクロールせずに見られる幅（560）にする
@@ -96,10 +97,10 @@ function WarnTriangle({ cx, cy, color }: { cx: number; cy: number; color: string
   )
 }
 
-/** グループの札（右上） */
+/** グループの札（サービス名の行の右端。幅は kit の textWidth の見積もり＋左右 12） */
 function Tag({ right, y, group }: { right: number; y: number; group: Group }) {
   const tone = GROUP_TONE[group]
-  const w = group === 'watch' ? 118 : 96
+  const w = Math.ceil(textWidth(GROUP_TEXT[group], 12, true)) + 24
   return (
     <g>
       <rect x={right - w} y={y} width={w} height={22} rx={11} fill={C[tone]} />
@@ -110,10 +111,10 @@ function Tag({ right, y, group }: { right: number; y: number; group: Group }) {
   )
 }
 
-/** サービス名の角の丸い箱（文字の長さに合わせて幅を決める） */
+/** サービス名の角の丸い箱（文字の長さに合わせて幅を決める。kit の textWidth の見積もり＋左右 12） */
 function ServiceBox({ x, y, name, group }: { x: number; y: number; name: string; group: Group }) {
   const tone = GROUP_TONE[group]
-  const w = Math.round(name.length * 8.6 + 28)
+  const w = Math.ceil(textWidth(name, 14, true)) + 24
   return (
     <g>
       <rect x={x} y={y} width={w} height={SVC_H} rx={8} fill={C[`${tone}Soft` as const]} stroke={C[tone]} strokeWidth={2} />
@@ -160,7 +161,7 @@ export default function ThreatToService(_: FigureProps) {
                   {it.sub}
                 </Label>
               )}
-              <Tag right={X1 - 10} y={y + 9} group={it.group} />
+              <Tag right={X1 - 12} y={svcTop + (SVC_H - 22) / 2} group={it.group} />
               {/* 2 行目：→ サービス */}
               <Label x={TEXT_X + 2} y={svcTop + SVC_H / 2 + 6} size={18} anchor="start" weight={700} color={C[tone]}>
                 →

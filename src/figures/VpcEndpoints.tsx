@@ -1,6 +1,6 @@
 import { motion, useReducedMotionConfig } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * VPC エンドポイント（4コマ）。プライベートサブネットの EC2 から VPC の外のサービスへの3つの通り道を、縦の3本の道（レーン）で描く。
@@ -37,9 +37,11 @@ const PS: Rect = { x: 20, y: 42, w: 520, h: 320 } // 〜362
 const RT: Rect = { x: 32, y: 74, w: 496, h: 120 } // 〜194
 const RT_ROW = (i: number) => RT.y + 43 + i * 22 // 行の文字の基準線
 const RT_C1 = 46
-const RT_ARROW = 268
-const RT_C2 = 284
-const RT_TAG = { x: 462, w: 58 }
+/** 矢印・ターゲットの列は、いちばん長い宛先（太字）の幅から決める（実機のかな・記号は 1 文字＝1em） */
+const RT_DEST_MAX = textWidth('DynamoDB のプレフィックスリスト', 13, true) // 約 217
+const RT_ARROW = Math.ceil(RT_C1 + RT_DEST_MAX + 14 + 6.5) // 矢印の中心（約 284）
+const RT_C2 = RT_ARROW + 16 // 約 300。「ゲートウェイエンドポイント」（太字）は約 469 まで
+const RT_TAG_R = RT.x + RT.w - 6 // 行の札の右端（行の背景の右端にそろえる）
 
 const EC2: Rect = { x: 190, y: 206, w: 180, h: 50 }
 const EC2_MID = EC2.y + EC2.h / 2 // 231
@@ -121,7 +123,7 @@ function Wire({ d, tone, on }: { d: string; tone: Tone; on: boolean }) {
 }
 
 /** 線の上に載せる札（線は札の後ろを通る） */
-function Pill({ cx, cy, w, text, tone, h = 24 }: { cx: number; cy: number; w: number; text: string; tone: Tone; h?: number }) {
+function Pill({ cx, cy, w, text, tone, h = PILL_H }: { cx: number; cy: number; w: number; text: string; tone: Tone; h?: number }) {
   return (
     <g>
       <rect x={cx - w / 2} y={cy - h / 2} width={w} height={h} rx={h / 2} fill={C.bg} stroke={C[tone]} strokeWidth={1.8} />
@@ -184,17 +186,44 @@ function RtRow({ i, dest, target, tone, on, mono = false }: { i: number; dest: s
   )
 }
 
-/** ルートテーブルの行の右端の札（「追加」「ENI 宛て」） */
+/** ルートテーブルの行の右端の札（「追加」「ENI 宛て」）。幅は文字に合わせる（行のターゲットの文字にかからないように） */
 function RtTag({ y1, y2, text, tone }: { y1: number; y2: number; text: string; tone: Tone }) {
+  const w = Math.ceil(textWidth(text, 12, true)) + 16
+  const x = RT_TAG_R - w
   return (
     <g>
-      <rect x={RT_TAG.x} y={y1} width={RT_TAG.w} height={y2 - y1} rx={6} fill={C[tone]} />
-      <Label x={RT_TAG.x + RT_TAG.w / 2} y={(y1 + y2) / 2 + 4.5} size={12} weight={700} color={C.bg}>
+      <rect x={x} y={y1} width={w} height={y2 - y1} rx={6} fill={C[tone]} />
+      <Label x={x + w / 2} y={(y1 + y2) / 2 + 4.5} size={12} weight={700} color={C.bg}>
         {text}
       </Label>
     </g>
   )
 }
+
+/**
+ * うすく表示する道の箱・札・番号の下に敷く、不透明な下地（背景色）。
+ * 道ごとにうすくすると箱の塗りも透けて、後ろを通る線や VPC の枠が文字に透けて見えるので、線と箱の間に敷いて隠す
+ */
+function Backing({ rects, circles }: { rects: (Rect & { rx: number })[]; circles: { cx: number; cy: number; r: number }[] }) {
+  return (
+    <g>
+      {rects.map((r, i) => (
+        <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} rx={r.rx} fill={C.bg} />
+      ))}
+      {circles.map((c, i) => (
+        <circle key={i} cx={c.cx} cy={c.cy} r={c.r} fill={C.bg} />
+      ))}
+    </g>
+  )
+}
+
+/** 線の上の札の大きさ（下地と札で同じ値を使う） */
+const PILL_H = 24
+const pillRect = (cx: number, cy: number, w: number) => ({ x: cx - w / 2, y: cy - PILL_H / 2, w, h: PILL_H, rx: PILL_H / 2 })
+const PL_W = 140
+const FREE_W = 104
+const PAID_W = 148
+const NUM = { n1: { cx: (EC2.x + L0) / 2, cy: EC2_MID }, n2: { cx: L1, cy: 302 }, n3: { cx: (EC2.x + EC2.w + L2) / 2, cy: EC2_MID } }
 
 export default function VpcEndpoints({ step }: FigureProps) {
   const reduced = useReducedMotionConfig() ?? false
@@ -298,6 +327,21 @@ export default function VpcEndpoints({ step }: FigureProps) {
           </g>
         )}
 
+        {/* ---------- うすくする道の箱・札・番号の下地（線を透かさない） ---------- */}
+        <Backing
+          rects={[
+            { ...NAT, rx: 8 },
+            { ...IGW, rx: 8 },
+            { ...CLOUD, rx: CLOUD.h / 2 },
+            { ...GEP, rx: 8 },
+            { ...ENI, rx: 8 },
+            pillRect(L1, COST_Y, FREE_W),
+            pillRect(L2, PL_Y, PL_W),
+            pillRect(L2, COST_Y, PAID_W),
+          ]}
+          circles={[NUM.n1, NUM.n2, NUM.n3].map((c) => ({ ...c, r: 12.5 }))}
+        />
+
         {/* ---------- 箱 ---------- */}
         <Node
           r={EC2}
@@ -331,7 +375,7 @@ export default function VpcEndpoints({ step }: FigureProps) {
               インターネット側
             </Label>
           </g>
-          <Num cx={(EC2.x + L0) / 2} cy={EC2_MID} n="1" tone="warn" on={on0} />
+          <Num {...NUM.n1} n="1" tone="warn" on={on0} />
         </Lane>
 
         <Lane state={s1} k={k}>
@@ -341,8 +385,8 @@ export default function VpcEndpoints({ step }: FigureProps) {
             tone="accent"
             on={on1}
           />
-          <Num cx={L1} cy={302} n="2" tone="accent" on={on1} />
-          <Pill cx={L1} cy={COST_Y} w={104} text="追加料金なし" tone="ok" />
+          <Num {...NUM.n2} n="2" tone="accent" on={on1} />
+          <Pill cx={L1} cy={COST_Y} w={FREE_W} text="追加料金なし" tone="ok" />
         </Lane>
 
         <Lane state={s2} k={k}>
@@ -352,9 +396,9 @@ export default function VpcEndpoints({ step }: FigureProps) {
             tone="info"
             on={on2}
           />
-          <Num cx={(EC2.x + EC2.w + L2) / 2} cy={EC2_MID} n="3" tone="info" on={on2} />
-          <Pill cx={L2} cy={PL_Y} w={132} text="AWS PrivateLink" tone="info" />
-          <Pill cx={L2} cy={COST_Y} w={148} text="時間と通信量で料金" tone="amber" />
+          <Num {...NUM.n3} n="3" tone="info" on={on2} />
+          <Pill cx={L2} cy={PL_Y} w={PL_W} text="AWS PrivateLink" tone="info" />
+          <Pill cx={L2} cy={COST_Y} w={PAID_W} text="時間と通信量で料金" tone="amber" />
         </Lane>
 
         {/* VPC の外のサービス */}

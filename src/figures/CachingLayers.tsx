@@ -26,12 +26,14 @@ const LINE_GAP = 19
 /** 層の箱の高さ（名前の行＋説明の行の数） */
 const layerH = (lines: number) => 40 + lines * LINE_GAP
 
-const USER = { x: 82, y: 10, w: 200, h: 44 }
+/** 「利用者（ブラウザ・スマホ）」（太字 15・全角 13 文字＝約 195）が枠にかからない幅。中心は CX（182） */
+const USER = { x: 72, y: 10, w: 220, h: 44 }
 const CF = { x: MX, y: 82, w: MW, h: layerH(2) }
 const ALB = { x: MX, y: CF.y + CF.h + 28, w: MW, h: layerH(2) }
 const EC2 = { x: MX, y: ALB.y + ALB.h + 28, w: MW, h: layerH(3) }
 const LANE_X = 34
-const EC = { x: 58, y: EC2.y + EC2.h + 42, w: MR - 58, h: layerH(2) }
+/** 左に ② の脇道があるぶん幅が狭いので、説明は 3 行に分ける（実機のかなは 1 文字＝1em） */
+const EC = { x: 58, y: EC2.y + EC2.h + 42, w: MR - 58, h: layerH(3) }
 const RDS = { x: MX, y: EC.y + EC.h + 32, w: MW, h: 62 }
 const DAX = { x: SX, y: EC.y, w: SW, h: EC.h }
 const DDB = { x: SX, y: RDS.y, w: SW, h: 62 }
@@ -183,7 +185,7 @@ export default function CachingLayers(_: FigureProps) {
         <Num cx={LANE_X} cy={EC.y + EC.h / 2} n="2" />
 
         {/* ---------- ElastiCache ---------- */}
-        <Layer r={EC} name="Amazon ElastiCache" lines={['DB の結果をメモリに置き、ミリ秒未満で返す', 'エンジン：Valkey・Redis OSS・Memcached']} cache />
+        <Layer r={EC} name="Amazon ElastiCache" lines={['DB の結果をメモリに置き、', 'ミリ秒未満で返す。エンジンは', 'Valkey・Redis OSS・Memcached']} cache />
 
         {/* ---------- RDS ---------- */}
         <Db r={RDS} name="Amazon RDS" line="元のデータ。読み取りが減り、負荷が下がる" />
@@ -193,7 +195,7 @@ export default function CachingLayers(_: FigureProps) {
         <Label x={MR + 10} y={ec2Mid - 10} size={LINE_SIZE} weight={700} anchor="start" color={C.fg}>
           DynamoDB なら
         </Label>
-        <Layer r={DAX} name="DAX" lines={['DynamoDB Accelerator', '読み取りをマイクロ秒に']} cache />
+        <Layer r={DAX} name="DAX" lines={['DynamoDB Accelerator', '読み取りをマイクロ秒に', '（DynamoDB 専用）']} cache />
         <Down x={daxX} y1={DAX.y + DAX.h} y2={DDB.y} />
         <Label x={daxX + 10} y={(DAX.y + DAX.h + DDB.y) / 2 + 5} size={LINE_SIZE} anchor="start" color={C.fg}>
           なければ

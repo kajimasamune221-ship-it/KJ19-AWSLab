@@ -28,7 +28,8 @@ const HEAD = { x: 8, y: 6, w: W - 16, h: 34 }
 /** 利用者 A（人の形の中心） */
 const USER = { cx: CX, cy: 74 }
 const BUBBLE = { x: 322, y: 52, w: 226, h: 48 }
-const ALB = { x: 120, y: 142, w: 320, h: 54 }
+/** 下の行「スティッキーセッション：Cookie を見て同じサーバーへ」（太字 12.5・約 324）が余裕をもって収まる幅 */
+const ALB = { x: 90, y: 142, w: 380, h: 54 }
 /** ALB からの線が左右に分かれる高さ */
 const SPLIT_Y = 222
 const SRV = { y: 262, h: 104 }
@@ -48,7 +49,7 @@ const CARD = { w: 150, h: 48 }
 const EC = { x: 70, y: 430, w: 420, h: 72 }
 const CARD_IN_EC = { x: EC.x + EC.w - 16 - CARD.w, y: EC.y + 12 }
 /** コマ 1〜3 の注記の枠（ElastiCache と同じ高さ。文が長いので横は広くとる） */
-const NOTE = { x: 20, y: EC.y, w: W - 40, h: EC.h }
+const NOTE = { x: 12, y: EC.y, w: W - 24, h: EC.h }
 /** コマ 6 のまとめの枠（吹き出しと同じ場所。A の右） */
 const SUM = { x: 316, y: 48, w: 236, h: 68 }
 const H = EC.y + EC.h + 8
@@ -372,8 +373,13 @@ export default function StatelessSession({ step }: FigureProps) {
             />
           )
         })}
-        {/* コマ 2：Cookie の印と「いつも同じサーバーへ」 */}
-        <Token x={(CX + srvCX(TWO[0])) / 2} y={SPLIT_Y} label="Cookie" tone="amber" w={60} h={22} visible={s === 1} />
+        {/* コマ 2：Cookie の印と「いつも同じサーバーへ」。
+            線の上に載せる札なので、半透明で残らないよう、このコマだけ描く（動きを減らす設定では、ふわっと出さずにすぐ出す） */}
+        {s === 1 && (
+          <motion.g key="cookie" initial={{ opacity: k ? 0 : 1 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 * k }}>
+            <Token x={(CX + srvCX(TWO[0])) / 2} y={SPLIT_Y} label="Cookie" tone="amber" w={60} h={22} />
+          </motion.g>
+        )}
         <Show on={s === 1} k={k} delay={0.4}>
           <Label x={srvCX(TWO[0]) - 9} y={SRV.y - 12} size={13} weight={700} anchor="end" color={C.amber}>
             いつも同じサーバーへ
@@ -415,7 +421,7 @@ export default function StatelessSession({ step }: FigureProps) {
 
         {/* ---------- 下の枠：注記（コマ 1〜3）／Amazon ElastiCache（コマ 4〜） ---------- */}
         {s === 0 && <Note tone="info" title="セッション ＝ 利用者ごとの一時的な情報（ログイン状態・カートの中身など）" body="ここではサーバー 1 のメモリの中にだけある" />}
-        {s === 1 && <Note tone="amber" title="スティッキーセッション" body="ALB が Cookie を見て、同じ利用者を同じサーバーへ送り続ける（負荷が偏ることがある）" />}
+        {s === 1 && <Note tone="amber" title="スティッキーセッション：同じ利用者を同じサーバーへ" body="ALB が Cookie で利用者を見分ける。負荷が偏ることがある" />}
         {s === 2 && <Note tone="warn" title="問題：セッションがサーバー 1 の中にしか無かった" body="サーバーが消えると、セッションもいっしょに消える" />}
         <Show on={cacheOn} k={k}>
           <rect x={EC.x} y={EC.y} width={EC.w} height={EC.h} rx={10} fill={s === 3 ? C.accentSoft : C.panel} stroke={s >= 3 ? C.accent : C.line} strokeWidth={s === 3 || s === 4 ? 3 : 1.8} />

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth as kitTextWidth, type FigureProps } from './kit'
 
 /**
  * S3 の暗号化の方式の比較（静的な図）。
@@ -89,7 +89,7 @@ const METHODS: Method[] = [
     owner: 'お客様',
     where: 'app',
     rows: [
-      { label: '暗号化する場所', lines: ['アップロードの前にアプリが暗号化する。S3 は暗号文を保存するだけ'] },
+      { label: '暗号化する場所', lines: ['アップロードの前にアプリが暗号化する。', 'S3 は暗号文を保存するだけ'] },
       { label: '鍵をだれが持つか', lines: ['お客様（KMS を使うこともできる）'] },
       { label: '鍵を使った記録（監査ログ）', lines: ['自分の仕組みしだい'] },
       { label: '向いている場面', lines: ['AWS にも平文（暗号化する前のデータ）を見せたくないとき'] },
@@ -104,18 +104,8 @@ const NOTE_Y = BARS_BOTTOM + 14
 const NOTE_H = 46
 const H = NOTE_Y + NOTE_H + 8
 
-/** 文字の幅の見積もり（全角＝1em、半角＝0.56em、大文字＝0.68em、空白＝0.3em） */
-function textWidth(s: string, size: number): number {
-  let w = 0
-  for (const ch of s) {
-    const code = ch.codePointAt(0) ?? 0
-    if (code > 0x7f) w += size
-    else if (ch === ' ') w += size * 0.3
-    else if (/[A-Z]/.test(ch)) w += size * 0.68
-    else w += size * 0.56
-  }
-  return w
-}
+/** 文字の幅の見積もり（kit の textWidth。丸数字〈①〜④〉は実機の日本語フォントで全角なので全角として数える） */
+const textWidth = (s: string, size: number, bold = false) => kitTextWidth(s.replace(/[\u2460-\u24ff]/g, '＿'), size, bold)
 
 /** 鍵の絵（左向き。中心が x, y） */
 function KeyIcon({ x, y, color }: { x: number; y: number; color: string }) {
@@ -142,13 +132,13 @@ function LockIcon({ x, y, color }: { x: number; y: number; color: string }) {
 /** 鍵の持ち主の札（右上） */
 function OwnerTag({ y, owner }: { y: number; owner: Method['owner'] }) {
   const text = `鍵の持ち主：${owner}`
-  const w = Math.ceil(textWidth(text, 12.5)) + 40
+  const w = Math.ceil(textWidth(text, 12.5, true)) + 44
   const x = TR - w
   return (
     <g>
       <rect x={x} y={y} width={w} height={24} rx={12} fill={C.amberSoft} stroke={C.amber} strokeWidth={1.5} />
       <KeyIcon x={x + 18} y={y + 12} color={C.amber} />
-      <Label x={x + 32} y={y + 16.5} size={12.5} anchor="start" weight={700}>
+      <Label x={x + 36} y={y + 16.5} size={12.5} anchor="start" weight={700}>
         {text}
       </Label>
     </g>
@@ -198,9 +188,9 @@ function FlowRow({ y, where }: { y: number; where: Method['where'] }) {
       </g>
     )
   }
-  // ［アプリの中：データ → 錠 暗号化］ → S3：暗号文を保存
+  // ［アプリの中：データ → 錠 暗号化］ → S3：暗号文を保存（枠の幅は、上の見出しと「→ 暗号文」が右の縁と 8 以上離れる幅）
   const fx = TX
-  const fw = 236
+  const fw = 246
   return (
     <g>
       <rect x={fx} y={frameY} width={fw} height={frameH} rx={8} fill="none" stroke={C.accent} strokeWidth={1.5} strokeDasharray="5 4" />
@@ -221,7 +211,7 @@ function FlowRow({ y, where }: { y: number; where: Method['where'] }) {
 
 function Bar({ m, y }: { m: Method; y: number }) {
   const h = barH(m)
-  const nameW = Math.ceil(textWidth(m.name, 15))
+  const nameW = Math.ceil(textWidth(m.name, 15, true))
   const lines: ReactNode[] = []
   let ly = y + HEAD_H + FLOW_H + 16
   for (const r of m.rows) {
@@ -241,7 +231,7 @@ function Bar({ m, y }: { m: Method; y: number }) {
       <Label x={TX} y={y + 23} size={15} anchor="start" weight={700}>
         {m.name}
       </Label>
-      <Label x={TX + nameW + 8} y={y + 23} size={13} anchor="start" color={C.muted}>
+      <Label x={TX + nameW + 10} y={y + 23} size={13} anchor="start" color={C.muted}>
         {m.note}
       </Label>
       <OwnerTag y={y + 6} owner={m.owner} />

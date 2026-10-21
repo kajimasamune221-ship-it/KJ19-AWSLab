@@ -1,10 +1,11 @@
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * 分析のサービスの流れ（静的な図）。
  * データの流れを上から下へ 5 段の横長のバーで示す：① 取り込む → ② ためる → ③ 整える → ④ 分析する → ⑤ 見せる。
  * 段の間は下向きの矢印（線と同じ色の先を、この図の中で定義する）、左端に細い縦の矢印「データの流れ」（縦書き。長音「ー」は 90° 回す）。各バーの左上に番号の丸と段の名前（太字）、
  * その下にサービスを 1 行に 1 つずつ「サービス名：役割」で並べる（旧称は次の行に小さく）。
+ * 1 行に収まらないもの（実機のかなは 1 文字＝1em で見積もる）は、役割を次の行に下げる。
  * 図の下に 1 行の例「センサー → Data Firehose → S3 → Glue → Athena → Quick Sight」。
  * 段の区別は番号と名前の文字で示し、色は補助にする。スマホでも横にスクロールせずに見られる幅（560）にする
  */
@@ -81,6 +82,8 @@ const GAP = 30
 const HEAD_H = 44
 const LINE_H = 24
 const NOTE_H = 18
+/** 役割を次の行に下げたときの行の間隔 */
+const DESC_H = 20
 const BOTTOM_PAD = 8
 /** 段の名前の x（番号の丸の右） */
 const TEXT_X = BAR_X + 44
@@ -90,9 +93,17 @@ const NAME_SIZE = 17
 /** 段の間の矢印の先の長さ（線の端は先の三角の中ほどで止め、先の外に線がのぞかないようにする） */
 const HEAD_LEN = 6
 
+/** 「サービス名：役割」が 1 行に収まらないか（右端との間に 18 以上の余白を残す） */
+function wraps(sv: Service): boolean {
+  return SVC_X + textWidth(sv.name, 15, true) + textWidth(`：${sv.desc}`, 14) > RIGHT - 18
+}
+
+function serviceHeight(sv: Service): number {
+  return LINE_H + (wraps(sv) ? DESC_H : 0) + (sv.note ? NOTE_H : 0)
+}
+
 function barHeight(s: Stage): number {
-  const notes = s.services.filter((x) => x.note).length
-  return HEAD_H + s.services.length * LINE_H + notes * NOTE_H + BOTTOM_PAD
+  return HEAD_H + s.services.reduce((a, sv) => a + serviceHeight(sv), 0) + BOTTOM_PAD
 }
 
 const BAR_Y: number[] = []
@@ -139,20 +150,28 @@ function StageBar({ s, index, y }: { s: Stage; index: number; y: number }) {
       <line x1={SVC_X} y1={y + HEAD_H - 8} x2={RIGHT - 12} y2={y + HEAD_H - 8} stroke={C.line} strokeWidth={1} strokeDasharray="3 3" />
       {/* サービスの行 */}
       {s.services.map((sv) => {
+        const wrap = wraps(sv)
+        const noteY = lineY + (wrap ? DESC_H : 0) + NOTE_H
         const el = (
           <g key={sv.name}>
             <text x={SVC_X} y={lineY} fontSize={15} fill={C.fg}>
               <tspan fontWeight={700}>{sv.name}</tspan>
-              <tspan fontSize={14}>{`：${sv.desc}`}</tspan>
+              {wrap ? (
+                <tspan fontSize={14} x={SVC_X + 14} dy={DESC_H}>
+                  {sv.desc}
+                </tspan>
+              ) : (
+                <tspan fontSize={14}>{`：${sv.desc}`}</tspan>
+              )}
             </text>
             {sv.note && (
-              <Label x={SVC_X + 14} y={lineY + NOTE_H} size={13} anchor="start" color={C.muted}>
+              <Label x={SVC_X + 14} y={noteY} size={13} anchor="start" color={C.muted}>
                 {`（${sv.note}）`}
               </Label>
             )}
           </g>
         )
-        lineY += LINE_H + (sv.note ? NOTE_H : 0)
+        lineY += serviceHeight(sv)
         return el
       })}
     </g>

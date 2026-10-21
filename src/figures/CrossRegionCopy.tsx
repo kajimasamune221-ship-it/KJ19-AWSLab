@@ -73,6 +73,9 @@ const TEXT_X = BAR_X + 14
 const TEXT_R = BAR_R - 14
 const BAR_GAP = 10
 const BARS_TOP = 62
+/** 見出しの 2 行の左端。左の縦の矢印はバーの高さにしか無いので、見出しは左に寄せて横幅を広く使う
+ * （2 行目は全角 37 文字ほど＝約 505。実機のかなは 1 文字＝1em） */
+const HEAD_X = 12
 /** 説明の行 */
 const DESC_Y = 92
 const DESC_LH = 18
@@ -180,10 +183,10 @@ export default function CrossRegionCopy(_: FigureProps) {
         minWidth={0}
         title="東京リージョンから大阪リージョンへの複製の方法を、RPO が長いものから短いものへ上から並べた図：AWS Backup のリージョン間コピー（時間〜日）、S3 のクロスリージョンレプリケーション（分）、Amazon DynamoDB グローバルテーブル（秒・両方で書ける）、Amazon Aurora Global Database（秒）"
       >
-        <Label x={BAR_X} y={24} size={16} weight={700} anchor="start">
+        <Label x={HEAD_X} y={24} size={16} weight={700} anchor="start">
           東京リージョン → 大阪リージョンへの複製
         </Label>
-        <Label x={BAR_X} y={45} size={12.5} anchor="start" color={C.muted}>
+        <Label x={HEAD_X} y={45} size={12.5} anchor="start" color={C.muted}>
           RPO（目標復旧時点）＝ 災害のとき、どれだけ前までのデータを失うか。札の時間は目安
         </Label>
 

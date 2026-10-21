@@ -1,4 +1,4 @@
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * 固定費と変動費（静的な図）。
@@ -9,18 +9,25 @@ import { C, Label, Svg, type FigureProps } from './kit'
  */
 
 const W = 560
-/** 縦軸の x と、棒の左端・間隔・太さ（12 本が 1 段に収まる） */
-const AX = 50
-const BAR_X0 = 60
-const PITCH = 40
+/**
+ * 縦軸の x と、棒の左端・間隔・太さ（12 本が 1 段に収まる）。
+ * 縦軸の左の「少ない」（13px で 3 文字＝39）が段の枠（x=4）から 8 以上離れるよう、軸を右に寄せる
+ */
+const AX = 58
+const BAR_X0 = 66
+const PITCH = 39.5
 const BAR_W = 26
 /** グラフの高さ（2 段とも同じ目盛り） */
 const PH = 150
 
-/** 凡例の行 */
-const LEGEND_Y = 24
+/**
+ * 凡例は 2 行（1 行に並べると、実機の字幅で 1 つ目の文字が 2 つ目の見本の四角にかかるため）。
+ * 1 行目＝斜線（設備投資）、2 行目＝無地（運用費）
+ */
+const LEGEND_Y = 22
+const LEGEND_Y2 = LEGEND_Y + 22
 /** 上段（オンプレミス） */
-const A_Y = 36
+const A_Y = LEGEND_Y2 + 14
 const A_HEAD = A_Y + 24
 const A_TOP = A_Y + 48
 const A_BOT = A_TOP + PH
@@ -74,9 +81,10 @@ function Axes({ top, bottom }: { top: number; bottom: number }) {
   )
 }
 
-/** 段の見出しとタグ */
-function Head({ y, title, tag, titleW }: { y: number; title: string; tag: string; titleW: number }) {
-  const tagW = tag.length * 13 + 18
+/** 段の見出しとタグ（幅は kit の textWidth の見積もり。見出しとタグのあいだは 12） */
+function Head({ y, title, tag }: { y: number; title: string; tag: string }) {
+  const titleW = textWidth(title, 17, true)
+  const tagW = Math.ceil(textWidth(tag, 13, true)) + 18
   return (
     <g>
       <Label x={16} y={y} size={17} anchor="start" weight={700}>
@@ -111,21 +119,21 @@ export default function FixedVsVariable(_: FigureProps) {
           </pattern>
         </defs>
 
-        {/* 凡例（1 行） */}
+        {/* 凡例（2 行） */}
         <g>
           <rect x={16} y={LEGEND_Y - 13} width={24} height={16} fill="url(#fv-hatch)" stroke={C.amber} strokeWidth={1.3} />
-          <Label x={46} y={LEGEND_Y} size={13} anchor="start">
+          <Label x={48} y={LEGEND_Y} size={13} anchor="start">
             斜線＝設備投資（CapEx：先にまとめて買う）
           </Label>
-          <rect x={304} y={LEGEND_Y - 13} width={24} height={16} fill={C.infoSoft} stroke={C.info} strokeWidth={1.3} />
-          <Label x={334} y={LEGEND_Y} size={13} anchor="start">
+          <rect x={16} y={LEGEND_Y2 - 13} width={24} height={16} fill={C.infoSoft} stroke={C.info} strokeWidth={1.3} />
+          <Label x={48} y={LEGEND_Y2} size={13} anchor="start">
             無地＝運用費（OpEx：毎月の支払い）
           </Label>
         </g>
 
         {/* ---------- 上段：オンプレミス ---------- */}
         <rect x={4} y={A_Y} width={W - 8} height={BAND_H} rx={12} fill="none" stroke={C.line} strokeWidth={1.5} />
-        <Head y={A_HEAD} title="オンプレミス" tag="固定費：使っても使わなくても払う" titleW={6 * 17} />
+        <Head y={A_HEAD} title="オンプレミス" tag="固定費：使っても使わなくても払う" />
         <Axes top={A_TOP} bottom={A_BOT} />
         {/* 1 月：下が運用費、上が設備投資（斜線） */}
         <OpexBar m={0} top={A_TOP} bottom={A_BOT} v={ONPREM_OPEX} />
@@ -146,7 +154,7 @@ export default function FixedVsVariable(_: FigureProps) {
 
         {/* ---------- 下段：クラウド ---------- */}
         <rect x={4} y={B_Y} width={W - 8} height={BAND_H} rx={12} fill="none" stroke={C.line} strokeWidth={1.5} />
-        <Head y={B_HEAD} title="クラウド" tag="変動費：使った分だけ払う" titleW={4 * 17} />
+        <Head y={B_HEAD} title="クラウド" tag="変動費：使った分だけ払う" />
         <Axes top={B_TOP} bottom={B_BOT} />
         {CLOUD.map((v, m) => (
           <OpexBar key={m} m={m} top={B_TOP} bottom={B_BOT} v={v} />

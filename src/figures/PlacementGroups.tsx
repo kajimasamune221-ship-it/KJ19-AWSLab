@@ -1,4 +1,4 @@
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * プレイスメントグループの 3 種類（静的な図）。3 つの区画を上から積む：
@@ -16,8 +16,8 @@ const W = 560
 const X = 8
 const PW = W - X * 2
 const TOP = 8
-/** 凡例の高さ */
-const LEGEND_H = 28
+/** 凡例の高さ（「EC2＝インスタンス」の行と「縦長の箱＝ラック…」の行の 2 行） */
+const LEGEND_H = 48
 /** 区画の見出し（名前＋一言）の高さ */
 const HEAD_H = 54
 /** ラック（縦長の箱）の幅と高さ */
@@ -124,9 +124,6 @@ const SEC_Y: number[] = []
 }
 const H = SEC_Y[SECTIONS.length - 1] + sectionHeight(SECTIONS[SECTIONS.length - 1]) + 8
 
-/** 文字のおおよその幅（全角＝文字の大きさ、半角＝0.58 倍） */
-const textWidth = (s: string, size: number) => [...s].reduce((a, ch) => a + (ch.charCodeAt(0) > 0x2e7f ? size : size * 0.58), 0)
-
 /** インスタンス（小さな四角＋「EC2」の文字） */
 function Instance({ x, y, tone }: { x: number; y: number; tone: Tone }) {
   return (
@@ -162,7 +159,7 @@ function RackBox({ x, y, rack, tone }: { x: number; y: number; rack: Rack; tone:
 
 /** ラックの上の札（パーティションの番号）。中心 x で置く */
 function RackTag({ cx, y, label, tone }: { cx: number; y: number; label: string; tone: Tone }) {
-  const w = Math.round(textWidth(label, 12.5)) + 16
+  const w = Math.ceil(textWidth(label, 12.5, true)) + 16
   return (
     <g>
       <rect x={cx - w / 2} y={y} width={w} height={TAG_H} rx={6} fill={C[`${tone}Soft` as const]} stroke={C[tone]} strokeWidth={1.5} />
@@ -176,10 +173,10 @@ function RackTag({ cx, y, label, tone }: { cx: number; y: number; label: string;
 /** 区画（見出し・チップ・ラックの行・説明の行） */
 function SectionPanel({ y, s }: { y: number; s: Section }) {
   const h = sectionHeight(s)
-  const chipW = Math.round(textWidth(s.chip, 11.5)) + 18
+  const chipW = Math.ceil(textWidth(s.chip, 11.5, true)) + 18
   const chipX = X + PW - 12 - chipW
   const racksW = s.racks.length * RACK_W + (s.racks.length - 1) * s.rackGap
-  const moreW = s.more ? Math.round(textWidth(s.more, 13)) + 10 : 0
+  const moreW = s.more ? Math.ceil(textWidth(s.more, 13, true)) + 10 : 0
   const rx0 = X + (PW - racksW - moreW) / 2
   const tagY = y + HEAD_H
   const ry = tagY + tagSpace(s)
@@ -263,7 +260,10 @@ export default function PlacementGroups(_: FigureProps) {
           EC2
         </text>
         <Label x={X + 4 + INST_W + 8} y={TOP + 17} size={12.5} anchor="start">
-          ＝インスタンス。縦長の箱＝ラック（サーバーを収める棚。電源・ネットワークの単位）
+          ＝インスタンス
+        </Label>
+        <Label x={X + 4} y={TOP + 37} size={12.5} anchor="start">
+          縦長の箱＝ラック（サーバーを収める棚。電源・ネットワークの単位）
         </Label>
 
         {SECTIONS.map((s, i) => (

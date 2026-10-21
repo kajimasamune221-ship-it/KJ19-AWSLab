@@ -1,4 +1,4 @@
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth as kitTextWidth, type FigureProps } from './kit'
 
 /**
  * EBS のボリュームタイプ（静的な図）。
@@ -9,6 +9,9 @@ import { C, Label, Svg, type FigureProps } from './kit'
  * 上の 2 本（gp3・io2）だけはバーの並びと逆になる。レッスン（u33）の本文が「矢印は文字の順に読む。バーの並び（上から gp3・io2）とは
  * 入れ替わっている」と説明しているので、バーは仕様の順のままにし、下の注記に文字の順と「io2 のほうが gp3 より高い」を書く。
  * IOPS・スループットの最大値などの数値は変わるので書かない。下に gp2 → gp3 の注記
+ *
+ * 1 行目は「名前（コード）」と右端の起動のチップが並ぶ。文字の幅を見積もって、チップにかかるとき（② の io2 Block Express）は
+ * コードを名前の下の行に回し、そのバーだけ 1 行ぶん高くする
  */
 
 interface Vol {
@@ -81,29 +84,30 @@ const CHIP_SIZE = 12.5
 const CHIP_H = 22
 const CHIP_PAD = 7
 
-const barH = (v: Vol) => 46 + LINE_H * (v.good.length + 1) + 14
+/**
+ * 文字の幅の見積もり。kit の textWidth に、丸数字（①〜④）と ○・× を全角（1em）として数える置きかえを足す
+ * （実機の日本語フォントは、丸数字と × も全角の幅で描く）
+ */
+function textWidth(s: string, size: number, bold = false): number {
+  return kitTextWidth(s.replace(/[\u2460-\u2473\u00d7]/g, '〇'), size, bold)
+}
+
+const bootText = (ok: boolean) => (ok ? '○ 起動ディスクに使える' : '× 起動ディスクに使えない')
+const chipW = (ok: boolean) => Math.ceil(textWidth(bootText(ok), CHIP_SIZE, true)) + CHIP_PAD * 2
+/** 1 行目に「名前（コード）」とチップがすき間 10 をあけて並ぶか。並ばないときはコードを次の行へ */
+const codeWraps = (v: Vol) => TEXT_X + textWidth(v.name, 15, true) + textWidth(`（${v.code}）`, 12) + 10 > TEXT_R - chipW(v.boot)
+const CODE_LINE_H = 18
+const extraH = (v: Vol) => (codeWraps(v) ? CODE_LINE_H : 0)
+const barH = (v: Vol) => 46 + extraH(v) + LINE_H * (v.good.length + 1) + 14
 const BAR_Y = VOLS.reduce<number[]>((ys, _, i) => [...ys, i === 0 ? BARS_TOP : ys[i - 1] + barH(VOLS[i - 1]) + BAR_GAP], [])
 const BARS_BOT = BAR_Y[VOLS.length - 1] + barH(VOLS[VOLS.length - 1])
 const NOTE_Y = BARS_BOT + 34
 const H = NOTE_Y + 64
 
-/** 文字の幅の見積もり（全角＝1em、半角＝0.56em、大文字＝0.68em、空白＝0.3em） */
-function textWidth(s: string, size: number): number {
-  let w = 0
-  for (const ch of s) {
-    const code = ch.codePointAt(0) ?? 0
-    if (code > 0x7f) w += size
-    else if (ch === ' ') w += size * 0.3
-    else if (/[A-Z]/.test(ch)) w += size * 0.68
-    else w += size * 0.56
-  }
-  return w
-}
-
 /** 起動ディスクに使えるかのチップ（右端にそろえる） */
 function BootChip({ right, y, ok }: { right: number; y: number; ok: boolean }) {
-  const text = ok ? '○ 起動ディスクに使える' : '× 起動ディスクに使えない'
-  const w = Math.ceil(textWidth(text, CHIP_SIZE)) + CHIP_PAD * 2
+  const text = bootText(ok)
+  const w = chipW(ok)
   const x = right - w
   return (
     <g>
@@ -154,28 +158,38 @@ function Row({ x, y, head, body }: { x: number; y: number; head: string; body: s
 function Bar({ v, i }: { v: Vol; i: number }) {
   const y = BAR_Y[i]
   const h = barH(v)
+  const wrap = codeWraps(v)
+  /** 2 行目以降の下げ幅（コードを次の行に回したとき） */
+  const dy = extraH(v)
   return (
     <g>
       <rect x={BAR_X} y={y} width={BAR_R - BAR_X} height={h} rx={10} fill={C.panel} stroke={C.line} strokeWidth={1.5} />
-      {/* 1 行目：名前と起動のチップ */}
+      {/* 1 行目：名前と起動のチップ（チップにかかるときは、コードを名前の下の行へ） */}
       <text x={TEXT_X} y={y + 25} fontSize={15} fontWeight={700} fill={C.fg}>
         {v.name}
-        <tspan fontSize={12} fontWeight={400} fill={C.muted}>
-          （{v.code}）
-        </tspan>
+        {!wrap && (
+          <tspan fontSize={12} fontWeight={400} fill={C.muted}>
+            （{v.code}）
+          </tspan>
+        )}
       </text>
+      {wrap && (
+        <Label x={TEXT_X} y={y + 25 + CODE_LINE_H} size={12} anchor="start" color={C.muted}>
+          {`（${v.code}）`}
+        </Label>
+      )}
       <BootChip right={TEXT_R} y={y + 9} ok={v.boot} />
       {/* 2 行目：IOPS */}
-      <Label x={TEXT_X} y={y + 48} size={12.5} anchor="start">
+      <Label x={TEXT_X} y={y + 48 + dy} size={12.5} anchor="start">
         IOPS（小さな読み書きの回数）
       </Label>
-      <IopsMeter x={TEXT_X + 210} y={y + 48} level={v.iops} word={v.iopsWord} />
+      <IopsMeter x={TEXT_X + 210} y={y + 48 + dy} level={v.iops} word={v.iopsWord} />
       {/* 3 行目〜：得意なこと */}
       {v.good.map((t, li) => (
-        <Row key={li} x={TEXT_X} y={y + 70 + li * LINE_H} head={li === 0 ? '得意：' : '　　　'} body={t} />
+        <Row key={li} x={TEXT_X} y={y + 70 + dy + li * LINE_H} head={li === 0 ? '得意：' : '　　　'} body={t} />
       ))}
       {/* 用途 */}
-      <Row x={TEXT_X} y={y + 70 + v.good.length * LINE_H} head="用途：" body={v.use} />
+      <Row x={TEXT_X} y={y + 70 + dy + v.good.length * LINE_H} head="用途：" body={v.use} />
     </g>
   )
 }
@@ -227,7 +241,7 @@ export default function EbsVolumeTypes(_: FigureProps) {
           EBS ボリュームタイプの比べ方
         </Label>
         <Label x={BAR_X} y={45} size={12.5} anchor="start" color={C.muted}>
-          ■ の数 ＝ IOPS（小さな読み書きの回数）の高さ。最大値などの数値は変わるので書かない
+          ■ の数 ＝ IOPS の高さ。最大値などの数値は変わるので書かない
         </Label>
 
         <Brace first={0} last={1} label="SSD" />

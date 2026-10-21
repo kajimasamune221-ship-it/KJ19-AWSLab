@@ -22,8 +22,8 @@ const IN_R = 538
 const ROOT = { x: IN_X, y: 44, w: IN_R - IN_X, h: 78 }
 // IAM の見出し
 const IAM_Y = ROOT.y + ROOT.h + 30
-// ポリシーの紙
-const PAPER = { x: IN_X, y: IAM_Y + 14, w: 318, h: 150 }
+// ポリシーの紙。いちばん長いコードの行（等幅 13px・38 文字。等幅の英数字は 0.6em で約 296）の右に 8 以上あくよう、幅を 336 にする
+const PAPER = { x: IN_X, y: IAM_Y + 14, w: 336, h: 150 }
 const CODE_X = PAPER.x + 14
 const CODE_Y0 = PAPER.y + 50
 const CODE_LH = 20

@@ -23,8 +23,15 @@ const SG = { x: 130, y: 166, w: 280, h: 148 }
 const SG_GAP = 5
 /** EC2 インスタンス */
 const INST = { x: 150, y: 202, w: 240, h: 92 }
-/** ⑥ ユーザーデータ（インスタンスの上端にまたがる小さな紙） */
-const PAPER = { x: 342, y: INST.y - 16, w: 30, h: 32 }
+/**
+ * ⑥ ユーザーデータ（インスタンスの上端にまたがる小さな紙）。インスタンスの右端に寄せて、
+ * 中央の見出し「EC2 インスタンス」（右端は文字の幅の見積もりで約 347）と 8 以上離す
+ */
+const PAPER = { x: INST.x + INST.w - 36, y: INST.y - 16, w: 30, h: 32 }
+/** ⑥ の番号と名前（セキュリティグループの右。名前の右端が大枠の右の線より 8 以上内側になる位置） */
+const UD_LINE_X2 = SG.x + SG.w + 12
+const UD_BADGE_X = UD_LINE_X2 + 10
+const UD_TEXT_X = UD_BADGE_X + 14
 /** ③ キーペア（鍵の印） */
 const KEY = { x: 50, y: INST.y + 46 }
 /** ⑤ EBS ボリューム（円柱） */
@@ -37,7 +44,8 @@ interface Part {
   lines: string[]
 }
 const PARTS: Part[] = [
-  { n: 1, name: 'AMI（Amazon マシンイメージ）', lines: ['ひな形。OS と必要なソフトが入っている'] },
+  // 1 行にすると見積もりで右端が約 544（バーの右端 550）になるので、2 行に分ける
+  { n: 1, name: 'AMI（Amazon マシンイメージ）', lines: ['ひな形。OS と必要なソフトが', '入っている'] },
   { n: 2, name: 'インスタンスタイプ', lines: ['CPU とメモリの大きさ（例：m7g.large）'] },
   { n: 3, name: 'キーペア', lines: ['公開鍵はインスタンスに、秘密鍵は自分の手元に置いて', 'ログインに使う'] },
   { n: 4, name: 'セキュリティグループ', lines: ['通してよい通信を許可で決める', '（例：入ってくる HTTPS の 443 番を許可）'] },
@@ -153,9 +161,9 @@ export default function Ec2Anatomy(_: FigureProps) {
 
         {/* ---------- ⑥ ユーザーデータ（上端の小さな紙） ---------- */}
         <Paper x={PAPER.x} y={PAPER.y} w={PAPER.w} h={PAPER.h} fill={C.panel} stroke={C.fg} />
-        <line x1={PAPER.x + PAPER.w} y1={INST.y} x2={SG.x + SG.w + 16} y2={INST.y} stroke={C.fg} strokeWidth={1.5} />
-        <Badge cx={SG.x + SG.w + 26} cy={INST.y} n={6} />
-        <Label x={SG.x + SG.w + 40} y={INST.y + 5} size={13} weight={700} anchor="start">
+        <line x1={PAPER.x + PAPER.w} y1={INST.y} x2={UD_LINE_X2} y2={INST.y} stroke={C.fg} strokeWidth={1.5} />
+        <Badge cx={UD_BADGE_X} cy={INST.y} n={6} />
+        <Label x={UD_TEXT_X} y={INST.y + 5} size={13} weight={700} anchor="start">
           ユーザーデータ
         </Label>
 

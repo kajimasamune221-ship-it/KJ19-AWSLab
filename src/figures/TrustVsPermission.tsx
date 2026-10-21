@@ -1,4 +1,4 @@
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * 信頼ポリシーと許可ポリシー（静的な図）。上から下への 1 本の流れ。
@@ -40,10 +40,11 @@ const GATE_X = AX - 16
 
 const NOTE_LH = 18
 const NOTE1_Y = P1_B + 20
+/** 1 行は textWidth の見積もりで 470 以内（x=60 から図の右端 560 の手前に収まる）に折り返す */
 const NOTES1 = [
-  '…:root はルートユーザーのことではなく、アカウント A（111122223333）全体を',
-  '信頼するという意味。アカウント A の中のだれに使わせるかは、アカウント A の側の',
-  'IAM ポリシー（sts:AssumeRole の許可）で決める',
+  '…:root はルートユーザーのことではなく、アカウント A（111122223333）',
+  '全体を信頼するという意味。アカウント A の中のだれに使わせるかは、',
+  'アカウント A の側の IAM ポリシー（sts:AssumeRole の許可）で決める',
 ]
 const NOTE2_Y = NOTE1_Y + NOTES1.length * NOTE_LH + 5
 
@@ -125,7 +126,7 @@ function BucketIcon({ cx, cy, color, soft }: { cx: number; cy: number; color: st
 
 /** 紙の帯の右端のタグ（だれが／何を） */
 function Tag({ right, cy, text, color }: { right: number; cy: number; text: string; color: string }) {
-  const w = text.length * 14 + 18
+  const w = Math.ceil(textWidth(text, 14, true)) + 18
   return (
     <g>
       <rect x={right - w} y={cy - 11} width={w} height={22} rx={11} fill={C.bg} stroke={color} strokeWidth={1.6} />

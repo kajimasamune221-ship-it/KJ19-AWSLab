@@ -28,8 +28,10 @@ const APP = { x: CX - 90, y: PIPE1.y2, w: 180, h: 58 }
 /** 筒 2（アプリ → 保存先） */
 const PIPE2 = { y1: APP.y + APP.h, y2: APP.y + APP.h + 90 }
 /** 保存先（円柱） */
-const CYL = { x: CX - 60, y: PIPE2.y2, w: 120, h: 96, ry: 10 }
-const BAND = { x: CYL.x - 10, y: CYL.y + 36, w: CYL.w + 20, h: 22 }
+const CYL = { x: CX - 60, y: PIPE2.y2, w: 120, h: 104, ry: 10 }
+/** 「保存先」の文字の基準線。上のふた（楕円の下端 CYL.y+20）にかからないよう、字の上端（基準線の約 13 上）を 4 以上下げる */
+const CYL_LABEL_Y = CYL.y + 37
+const BAND = { x: CYL.x - 10, y: CYL.y + 44, w: CYL.w + 20, h: 22 }
 /** まとめのバー */
 const BAR_X = 10
 const BAR_W = W - 20
@@ -247,7 +249,7 @@ export default function EncryptionAtRestInTransit(_: FigureProps) {
           strokeWidth={1.8}
         />
         <ellipse cx={CX} cy={CYL.y + CYL.ry} rx={CYL.w / 2} ry={CYL.ry} fill={C.panel} stroke={C.fg} strokeWidth={1.8} />
-        <Label x={CX} y={CYL.y + 30} size={15} weight={700}>
+        <Label x={CX} y={CYL_LABEL_Y} size={15} weight={700}>
           保存先
         </Label>
         <rect x={BAND.x} y={BAND.y} width={BAND.w} height={BAND.h} rx={4} fill={C.okSoft} stroke={C.ok} strokeWidth={2} />

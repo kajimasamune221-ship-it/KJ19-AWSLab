@@ -32,7 +32,12 @@ const TOKEN = { y: 182, h: 44, x: 120, w: 210 }
 const IDP = { y: 260, h: 54 }
 const STS = { y: 346, h: 44, x: 120, w: 210 }
 const CRED = { y: 424, h: 48 }
-const S3 = { y: 506, h: 92 }
+/**
+ * S3 バケットの箱は 2 つのフォルダ（「○ 開く（保存できる）」が入る幅）を並べるので、ほかの箱より広くする。
+ * 右の短いラベル（RX から）とぶつからないよう、右端は流れの列にそろえ、左へ広げる
+ */
+const S3 = { y: 506, h: 92, x: 50, w: COL.x + COL.w - 50 }
+const FOLDER_W = (S3.w - 16 - 6) / 2
 const NOTE_Y = S3.y + S3.h + 18
 const H = NOTE_Y + 10
 
@@ -458,13 +463,13 @@ export default function CognitoFlow({ step }: FigureProps) {
         </motion.g>
 
         {/* ---------- S3 バケット ---------- */}
-        <Service y={S3.y} h={S3.h} now={s3Now} tone={s === 4 ? 'ok' : 'accent'}>
-          <BucketIcon cx={COL.x + 24} cy={S3.y + 18} color={s === 4 ? C.ok : C.accent} soft={C.bg} />
-          <Label x={COL.x + 46} y={S3.y + 22} size={14} weight={700} anchor="start">
+        <Service x={S3.x} w={S3.w} y={S3.y} h={S3.h} now={s3Now} tone={s === 4 ? 'ok' : 'accent'}>
+          <BucketIcon cx={S3.x + 24} cy={S3.y + 18} color={s === 4 ? C.ok : C.accent} soft={C.bg} />
+          <Label x={S3.x + 46} y={S3.y + 22} size={14} weight={700} anchor="start">
             Amazon S3 バケット
           </Label>
-          <Folder x={COL.x + 8} y={S3.y + 32} w={124} h={52} name="users/自分の ID/" state={folderState(true)} />
-          <Folder x={COL.x + 138} y={S3.y + 32} w={124} h={52} name="users/ほかの人/" state={folderState(false)} />
+          <Folder x={S3.x + 8} y={S3.y + 32} w={FOLDER_W} h={52} name="users/自分の ID/" state={folderState(true)} />
+          <Folder x={S3.x + 8 + FOLDER_W + 6} y={S3.y + 32} w={FOLDER_W} h={52} name="users/ほかの人/" state={folderState(false)} />
         </Service>
         <Fade on={shown(4)} k={k} delay={0.5}>
           <Label x={RX} y={S3.y + 52} size={12} anchor="start" weight={700} color={C.ok}>

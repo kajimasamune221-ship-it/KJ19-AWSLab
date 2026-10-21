@@ -18,9 +18,9 @@ type NodeState = 'dim' | 'idle' | 'active' | 'warn'
 const W = 580
 /** 戻りの矢印の x（左端） */
 const RET_X = 30
-/** 主の列（5 つの箱） */
-const MX = 58
-const MW = 264
+/** 主の列（5 つの箱）。いちばん長い名前「Amazon EventBridge のルール」が箱に収まる幅にする */
+const MX = 52
+const MW = 270
 const MR = MX + MW
 const MCX = MX + MW / 2
 /** 右の列（補足の要素） */
@@ -152,10 +152,10 @@ function Node({ y, name, sub, icon, state, k }: { y: number; name: string; sub: 
         animate={{ strokeWidth: active ? 3 : 1.5 }}
       />
       <g transform={`translate(${MX + 26} ${y + BOX_H / 2})`}>{icon(color)}</g>
-      <Label x={MX + 50} y={y + 25} size={14.5} anchor="start" weight={700}>
+      <Label x={MX + 48} y={y + 25} size={14} anchor="start" weight={700}>
         {name}
       </Label>
-      <Label x={MX + 50} y={y + 44} size={12.5} anchor="start" color={active ? C.fg : C.muted}>
+      <Label x={MX + 48} y={y + 44} size={12.5} anchor="start" color={active ? C.fg : C.muted}>
         {sub}
       </Label>
     </motion.g>
@@ -234,8 +234,16 @@ export default function DetectRespond({ step }: FigureProps) {
   const nodeState = (i: number): NodeState => (s === i ? 'active' : s < i ? 'dim' : 'idle')
   const isolated = s >= 4
 
-  // 検出結果の札（重要度：高）の位置
-  const tagPos = s <= 1 ? { cx: MCX, cy: gapCy(1) } : s === 2 ? { cx: MCX, cy: gapCy(2) } : s === 3 ? { cx: MCX, cy: gapCy(3) } : { cx: MR - 10 - TAG_W / 2, cy: LAM_Y + BOX_H / 2 }
+  // 検出結果の札（重要度：高）の位置。箱のあいだでは少し上に寄せ、下の矢印の先が札の文字に触れないようにする
+  const TAG_LIFT = 6
+  const tagPos =
+    s <= 1
+      ? { cx: MCX, cy: gapCy(1) - TAG_LIFT }
+      : s === 2
+        ? { cx: MCX, cy: gapCy(2) - TAG_LIFT }
+        : s === 3
+          ? { cx: MCX, cy: gapCy(3) - TAG_LIFT }
+          : { cx: MR - 10 - TAG_W / 2, cy: LAM_Y + BOX_H / 2 }
 
   return (
     // 横にスクロールしない大きさなので、kit の「横にスクロールできます」の案内は隠す
@@ -277,8 +285,8 @@ export default function DetectRespond({ step }: FigureProps) {
 
         {/* 乗っ取られた印（EC2 の上） */}
         <Show on={!isolated} k={k}>
-          <rect x={MR - 104} y={EC2_Y - 12} width={96} height={22} rx={11} fill={C.warn} />
-          <Label x={MR - 56} y={EC2_Y + 3.5} size={12.5} weight={700} color={C.bg}>
+          <rect x={MR - 112} y={EC2_Y - 12} width={104} height={22} rx={11} fill={C.warn} />
+          <Label x={MR - 60} y={EC2_Y + 3.5} size={12.5} weight={700} color={C.bg}>
             ！乗っ取られた
           </Label>
         </Show>
@@ -321,10 +329,11 @@ export default function DetectRespond({ step }: FigureProps) {
             ！怪しい通信
           </Label>
         </Show>
+        {/* 隔離の枠（右端 MR + 8）と外部のサーバーのあいだの中央に、× の印と「通信できない」 */}
         <Show on={isolated} k={k}>
-          <Cross x={(MR + EXT.x) / 2} y={rowCy(0)} r={9} />
-          <Label x={(MR + EXT.x) / 2} y={rowCy(0) - 13} size={13} weight={700} color={C.warn}>
-            × 通信できない
+          <Cross x={(MR + 8 + EXT.x) / 2} y={rowCy(0)} r={9} />
+          <Label x={(MR + 8 + EXT.x) / 2} y={rowCy(0) - 13} size={13} weight={700} color={C.warn}>
+            通信できない
           </Label>
         </Show>
 
@@ -410,7 +419,7 @@ export default function DetectRespond({ step }: FigureProps) {
         {/* ---------- コマ 6：役目の札とまとめ ---------- */}
         <Show on={s >= 5} k={k}>
           {NAMES.map((n, i) => (
-            <Pill key={n} x={MX + 10} y={rowY(i + 1) - 11} text={n} />
+            <Pill key={n} x={MX + 10} y={rowY(i + 1) - 13} text={n} />
           ))}
           <text x={W / 2} y={SUM_Y} textAnchor="middle" fontSize={13.5} fill={C.fg}>
             <tspan fontWeight={700}>検出 → 集約 → 判定 → 対応</tspan>

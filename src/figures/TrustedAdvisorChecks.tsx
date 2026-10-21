@@ -1,4 +1,4 @@
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * AWS Trusted Advisor の 6 つのカテゴリ（静的な図）。
@@ -8,19 +8,6 @@ import { C, Label, Svg, type FigureProps } from './kit'
  * バー・アイコン・チップは判定の 3 色（赤・黄・緑）を使わず、すべて同じ青にする（カテゴリの色が判定に見えないように）。
  * いちばん下に、すべてのチェックを使えるプランの注記。スマホでも横にスクロールせずに見られる幅（560）にする
  */
-
-/** 文字の幅の見積もり（全角＝1em、半角＝0.56em、大文字＝0.68em、空白＝0.3em） */
-function textWidth(s: string, size: number): number {
-  let w = 0
-  for (const ch of s) {
-    const code = ch.codePointAt(0) ?? 0
-    if (code > 0x7f) w += size
-    else if (ch === ' ') w += size * 0.3
-    else if (/[A-Z]/.test(ch)) w += size * 0.68
-    else w += size * 0.56
-  }
-  return w
-}
 
 type Icon = 'money' | 'meter' | 'key' | 'shield' | 'gauge' | 'gear'
 
@@ -38,7 +25,7 @@ const CAT_COLOR = C.info
 const CAT_SOFT = C.infoSoft
 
 const CATEGORIES: Category[] = [
-  { name: 'コスト最適化', icon: 'money', examples: ['使用率の低い EC2 インスタンス、関連付けられていない Elastic IP アドレス'] },
+  { name: 'コスト最適化', icon: 'money', examples: ['使用率の低い EC2 インスタンス', '関連付けられていない Elastic IP アドレス'] },
   { name: 'パフォーマンス', icon: 'meter', examples: ['使用率が高すぎる EC2 インスタンス'] },
   { name: 'セキュリティ', icon: 'key', examples: ['特定のポートを 0.0.0.0/0 に開いたセキュリティグループ', 'ルートユーザーの MFA が無効'], chip: 'ベーシックでは一部' },
   { name: '耐障害性', icon: 'shield', examples: ['EBS のスナップショットが無い・古い', 'RDS がマルチ AZ 配置でない'], chip: 'ベーシックでは一部' },
@@ -94,7 +81,7 @@ function Legend() {
       {head}
     </Label>,
   ]
-  x += Math.ceil(textWidth(head, 13)) + 4
+  x += Math.ceil(textWidth(head, 13, true)) + 4
   items.forEach((it, i) => {
     nodes.push(<Verdict key={`v${i}`} cx={x + 9} cy={LEGEND_Y - 4.5} mark={it.mark} color={it.color} soft={it.soft} />)
     x += 24
@@ -176,7 +163,7 @@ function CategoryIcon({ icon, cx, cy, color }: { icon: Icon; cx: number; cy: num
 
 /** 右端のチップ（ベーシックで使える範囲） */
 function Chip({ right, cy, text, color, soft }: { right: number; cy: number; text: string; color: string; soft: string }) {
-  const w = Math.ceil(textWidth(text, 12.5)) + 18
+  const w = Math.ceil(textWidth(text, 12.5, true)) + 18
   return (
     <g>
       <rect x={right - w} y={cy - 11} width={w} height={22} rx={11} fill={soft} stroke={color} strokeWidth={1.5} />
@@ -229,8 +216,8 @@ export default function TrustedAdvisorChecks(_: FigureProps) {
 
         {/* ---------- すべてのチェックを使えるプラン ---------- */}
         <rect x={X0} y={NOTE.y} width={X1 - X0} height={NOTE.h} rx={10} fill={C.accentSoft} stroke={C.accent} strokeWidth={1.8} />
-        <Label x={X0 + PAD} y={NOTE.y + 23} size={13.5} weight={700} anchor="start">
-          すべてのチェックを使えるのは、次の 3 つのプラン（旧プランでは Business 以上）
+        <Label x={X0 + PAD} y={NOTE.y + 23} size={13} weight={700} anchor="start">
+          すべてのチェックを使えるのは次の 3 つのプラン（旧プランでは Business 以上）
         </Label>
         <Label x={X0 + PAD} y={NOTE.y + 44} size={13} anchor="start">
           Business Support+・Enterprise Support・Unified Operations

@@ -1,4 +1,4 @@
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * データ転送の料金：どの線に料金がかかるか（静的な構成図。東京リージョン）。
@@ -31,14 +31,14 @@ const AZC = { x: 32, y: 330, w: 370, h: 96 }
 /** EC2（幅・高さ）。EC2-1 はパブリック IP も持つので 3 行の箱 */
 const EW = 76
 const EH = 46
-const EC2_1 = { x: 38, y: 232, w: 110, h: 54 }
-const EC2_2 = { x: 184, y: 232 }
+const EC2_1 = { x: 36, y: 232, w: 118, h: 54 }
+const EC2_2 = { x: 190, y: 232 }
 const EC2_3 = { x: 160, y: 344 }
 /** パブリックサブネットと NAT ゲートウェイ（名前は枠のすぐ上） */
 const PUB = { x: 280, y: 228, w: 118, h: 80 }
 const NAT = { x: 292, y: 233, w: 96, h: 44 }
 /** NAT の料金のチップ（AZ-c の帯の右の空き。EC2-3 より右） */
-const NOTE = { x: 248, y: 338, w: 150, h: 80 }
+const NOTE = { x: 246, y: 338, w: 152, h: 80 }
 /** ゲートウェイエンドポイントの口（VPC の下の辺にまたがる） */
 const GEP = { w: 24, h: 24 }
 /** S3 */
@@ -93,9 +93,8 @@ const ROW_Y = ROWS.map((_, i) => BARS_TOP + i * (BAR_H + BAR_GAP))
 const SUMMARY_Y = ROW_Y[ROWS.length - 1] + BAR_H + 22
 const H = SUMMARY_Y + 86
 
-/** 文字のおおよその幅（全角＝文字の大きさ、半角＝0.6 倍、空白＝0.3 倍） */
-const textWidth = (s: string, size: number) =>
-  [...s].reduce((a, ch) => a + (ch === ' ' ? size * 0.3 : ch.charCodeAt(0) > 0x2e7f ? size : size * 0.6), 0)
+/** 文字の幅（kit の広めの見積もり）。丸数字（①〜⑳）は実機では全角の幅なので、全角として数える */
+const tw = (s: string, size: number, bold = false) => textWidth(s.replace(/[\u2460-\u2473]/g, '\u3000'), size, bold)
 
 /** 無料の線：細い点線（緑）。d はパス */
 function FreeLine({ d, both = false }: { d: string; both?: boolean }) {
@@ -124,7 +123,7 @@ function PaidLine({ d, both = false }: { d: string; both?: boolean }) {
 /** 線に添える札（「① 無料」「② 有料」）。線の上に置けるよう下地つき */
 function Pill({ x, y, num, paid, size = 13 }: { x: number; y: number; num: string; paid: boolean; size?: number }) {
   const text = `${num} ${paid ? '有料' : '無料'}`
-  const w = Math.ceil(textWidth(text, size)) + 14
+  const w = Math.ceil(tw(text, size, true)) + 14
   const h = size + 9
   return (
     <g>
@@ -138,7 +137,7 @@ function Pill({ x, y, num, paid, size = 13 }: { x: number; y: number; num: strin
 
 /** 凡例の右端のチップ */
 function Chip({ right, y, paid, text }: { right: number; y: number; paid: boolean; text: string }) {
-  const w = Math.ceil(textWidth(text, 13)) + 20
+  const w = Math.ceil(tw(text, 13, true)) + 20
   return (
     <g>
       <rect x={right - w} y={y} width={w} height={22} rx={11} fill={paid ? C.amberSoft : C.okSoft} stroke={paid ? C.amber : C.ok} strokeWidth={1.5} />
@@ -253,7 +252,7 @@ export default function DataTransferCosts(_: FigureProps) {
 
         {/* ⑤ AZ をまたぐ（EC2-2 ⇄ EC2-3） */}
         <PaidLine d={`M${L5_X} ${EC2_2.y + EH + 1}V${EC2_3.y - 1}`} both />
-        <Pill x={L5_X + 36} y={300} num="⑤" paid />
+        <Pill x={L5_X + 38} y={300} num="⑤" paid />
 
         {/* ⑥ EC2-2 → NAT ゲートウェイ → S3（S3 の右の辺に入る） */}
         <PaidLine d={`M${EC2_2.x + EW + 1} ${ec2mid(EC2_2)}H${NAT.x - 2}`} />
@@ -293,7 +292,7 @@ export default function DataTransferCosts(_: FigureProps) {
         {/* NAT の料金のチップ */}
         <rect x={NOTE.x} y={NOTE.y} width={NOTE.w} height={NOTE.h} rx={8} fill={C.amberSoft} stroke={C.amber} strokeWidth={1.3} />
         {['NAT ゲートウェイ', '時間とデータ量で有料', '付けたパブリック IPv4', 'アドレスも時間で有料'].map((t, i) => (
-          <Label key={t} x={NOTE.x + 9} y={NOTE.y + 19 + i * 17} size={13} anchor="start" weight={i === 0 ? 700 : 400}>
+          <Label key={t} x={NOTE.x + 8} y={NOTE.y + 19 + i * 17} size={13} anchor="start" weight={i === 0 ? 700 : 400}>
             {t}
           </Label>
         ))}
@@ -317,7 +316,7 @@ export default function DataTransferCosts(_: FigureProps) {
         <text x={OSAKA.x + 16} y={mid(OSAKA) + 5} fontSize={14} fontWeight={700} fill={C.fg}>
           大阪リージョン
           <tspan dx={8} fontSize={12.5} fontWeight={400} fill={C.muted}>
-            （ほかのリージョン。S3 のレプリケーションや EC2 どうしの通信など）
+            （ほかのリージョン：S3 のレプリケーション・EC2 間の通信など）
           </tspan>
         </text>
 

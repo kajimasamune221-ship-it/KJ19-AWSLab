@@ -1,4 +1,4 @@
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * EFS と FSx の選び方（静的な流れ図）。
@@ -21,9 +21,9 @@ const Q_LINE = 19
 const Q_PAD = 9
 /** 「いいえ ↓」の縦の矢印の x */
 const NO_X = 40
-/** 「はい」の文字の中心 x と、答えの箱の左端 */
-const YES_CX = 110
-const ANS_X = 160
+/** 「はい」の文字の中心 x と、答えの箱の左端（箱の中のいちばん長い一言が右の縁と 8 以上離れる幅） */
+const YES_CX = 100
+const ANS_X = 146
 const ANS_W = W - X - ANS_X
 /** 答えの箱の高さ（名前・一言・チップの 3 行） */
 const ANS_H = 76
@@ -96,8 +96,9 @@ const EFS_H = 94
 const NOTE_Y = EFS_Y + EFS_H + 24
 const H = NOTE_Y + 28
 
-/** 文字のおおよその幅（全角＝文字の大きさ、半角＝0.58 倍） */
-const textWidth = (s: string, size: number) => [...s].reduce((a, ch) => a + (ch.charCodeAt(0) > 0x2e7f ? size : size * 0.58), 0)
+/** 「ここから Linux から使う」の見出しの文字の左端と大きさ（右の点線は、文字の幅を見積もった先から引く） */
+const HEADING_X = NO_X + 22
+const HEADING_SIZE = 13
 
 /** 質問のバー（両端をとがらせた形。左に番号のチップ） */
 function QBar({ y, q }: { y: number; q: Q }) {
@@ -121,14 +122,18 @@ function QBar({ y, q }: { y: number; q: Q }) {
   )
 }
 
-/** 「はい →」：文字と右向きの矢印（答えの箱の左端へ） */
+/**
+ * 「はい →」：右向きの矢印（答えの箱の左端へ）と、その上に「はい」の文字。
+ * 文字を矢印の左に置くと、すぐ下の行の「いいえ」と角で接して階段状に見えるので、矢印の上に載せる
+ */
 function Yes({ y }: { y: number }) {
+  const x1 = YES_CX - 4
   return (
     <g>
-      <Label x={YES_CX} y={y + 4.5} size={13} weight={700} color={C.accent}>
+      <Label x={(x1 + ANS_X - 3) / 2} y={y - 8} size={13} weight={700} color={C.accent}>
         はい
       </Label>
-      <line x1={YES_CX + 18} y1={y} x2={ANS_X - 3} y2={y} stroke={C.accent} strokeWidth={2.2} markerEnd="url(#arrow-accent)" />
+      <line x1={x1} y1={y} x2={ANS_X - 3} y2={y} stroke={C.accent} strokeWidth={2.2} markerEnd="url(#arrow-accent)" />
     </g>
   )
 }
@@ -154,7 +159,7 @@ function Chips({ x, y, items }: { x: number; y: number; items: string[] }) {
   return (
     <g>
       {items.map((t) => {
-        const w = Math.round(textWidth(t, 11.5)) + 16
+        const w = Math.ceil(textWidth(t, 11.5, true)) + 16
         const node = (
           <g key={t}>
             <rect x={cx} y={y} width={w} height={20} rx={10} fill={C.bg} stroke={C.line} strokeWidth={1.2} />
@@ -210,21 +215,19 @@ export default function FileSystemChooser(_: FigureProps) {
             <g key={q.no}>
               {q.heading && (
                 <g>
-                  <line x1={NO_X + 70} y1={Q_TOP[i] + 14} x2={X + BW} y2={Q_TOP[i] + 14} stroke={C.line} strokeWidth={1} strokeDasharray="4 4" />
-                  {/* 点線が文字を横切らないよう、文字のまわりを背景の色でふちどる */}
-                  <text
-                    x={NO_X + 22}
-                    y={Q_TOP[i] + 18}
-                    fontSize={13}
-                    fontWeight={700}
-                    fill={C.info}
-                    stroke={C.bg}
-                    strokeWidth={8}
-                    strokeLinejoin="round"
-                    paintOrder="stroke"
-                  >
+                  {/* 点線は文字の右から引く（文字を横切らない） */}
+                  <line
+                    x1={HEADING_X + Math.ceil(textWidth(q.heading, HEADING_SIZE, true)) + 10}
+                    y1={Q_TOP[i] + 14}
+                    x2={X + BW}
+                    y2={Q_TOP[i] + 14}
+                    stroke={C.line}
+                    strokeWidth={1}
+                    strokeDasharray="4 4"
+                  />
+                  <Label x={HEADING_X} y={Q_TOP[i] + 18} size={HEADING_SIZE} weight={700} anchor="start" color={C.info}>
                     {q.heading}
-                  </text>
+                  </Label>
                 </g>
               )}
               <QBar y={y} q={q} />

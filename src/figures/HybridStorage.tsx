@@ -1,4 +1,4 @@
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * AWS Storage Gateway の 3 種類（静的な図）。
@@ -6,7 +6,7 @@ import { C, Label, Svg, type FigureProps } from './kit'
  * その下に横長の帯を 3 本積む：① ファイルゲートウェイ ② ボリュームゲートウェイ ③ テープゲートウェイ。
  * 各帯は 1 行目に名前（太字）と「社内での見え方：…」のタグ、その下に英語名、2 行目に「社内 → ゲートウェイ → AWS」の 3 つの箱と矢印、3 行目に説明。
  * ゲートウェイの列と AWS の列の間に 3 本の帯を貫く縦の点線（インターネット・VPN・AWS Direct Connect）。
- * 説明の文字は点線と重なる所があるので、帯の色のふちを付けて読めるようにしている。
+ * 説明の文字は点線と重なる所があるので、文字の下に帯と同じ色の下地を敷き、点線をそこで途切れさせる。
  * 375px のスマホでも読めるよう、幅は 560（kit の既定の最小幅と同じ）にして、箱の文字は 14・補足は 12 にしている。
  * 英語名を名前の後ろに続けると ① のタグとぶつかるので、英語名は名前の下の行に置く
  */
@@ -104,26 +104,14 @@ const BOX_SUB_SIZE = 12
 /** 帯の色ごとの矢印の先（kit に無い amber もあるので、この図の中で定義する） */
 const arrowId = (tone: Tone) => `hybrid-arrow-${tone}`
 
-/** 文字の幅の見積もり（全角＝1em、半角＝0.56em、大文字＝0.68em、空白＝0.3em） */
-function textWidth(s: string, size: number): number {
-  let w = 0
-  for (const ch of s) {
-    const code = ch.codePointAt(0) ?? 0
-    if (code > 0x7f) w += size
-    else if (ch === ' ') w += size * 0.3
-    else if (/[A-Z]/.test(ch)) w += size * 0.68
-    else w += size * 0.56
-  }
-  return w
-}
+const DESC_SIZE = 13
 
-/** 帯の色のふちを付けた文字（縦の点線の上でも読める） */
-function HaloText({ x, y, children }: { x: number; y: number; children: string }) {
-  return (
-    <text x={x} y={y} fontSize={13} fill={C.fg} stroke={C.panel} strokeWidth={5} strokeLinejoin="round" paintOrder="stroke">
-      {children}
-    </text>
-  )
+/**
+ * 説明の文字の下地（帯と同じ色。縦の点線を文字の所で途切れさせる）。y は文字のベースライン。
+ * 端末のフォントが見積もりより広くても文字が下地からはみ出さないよう、右に 12 の余白をとる（いちばん長い行でも帯の右の縁の内側）
+ */
+function DescBack({ x, y, text }: { x: number; y: number; text: string }) {
+  return <rect x={x - 3} y={y - 14} width={Math.ceil(textWidth(text, DESC_SIZE)) + 15} height={19} fill={C.panel} />
 }
 
 /** 帯の背景（縦の点線はこの上、中身の下に描く） */
@@ -162,7 +150,7 @@ function SmallBox({ x, y, label, sub, active, tone }: { x: number; y: number; la
 function Band({ g, i }: { g: Gateway; i: number }) {
   const y = BAND_Y[i]
   const h = bandH(g)
-  const tagW = Math.ceil(textWidth(g.tag, TAG_SIZE)) + 18
+  const tagW = Math.ceil(textWidth(g.tag, TAG_SIZE, true)) + 18
   const tagX = BAND_R - 12 - tagW
   const by = y + BOX_Y
   return (
@@ -196,11 +184,14 @@ function Band({ g, i }: { g: Gateway; i: number }) {
           markerEnd={`url(#${arrowId(g.tone)})`}
         />
       ))}
-      {/* 3 行目：説明 */}
+      {/* 3 行目：説明（下地を先にまとめて敷いてから文字を書く） */}
       {g.desc.map((d, j) => (
-        <HaloText key={d} x={COL_X[0]} y={y + DESC_Y + j * DESC_PITCH}>
+        <DescBack key={d} x={COL_X[0]} y={y + DESC_Y + j * DESC_PITCH} text={d} />
+      ))}
+      {g.desc.map((d, j) => (
+        <Label key={d} x={COL_X[0]} y={y + DESC_Y + j * DESC_PITCH} size={DESC_SIZE} anchor="start">
           {d}
-        </HaloText>
+        </Label>
       ))}
     </g>
   )

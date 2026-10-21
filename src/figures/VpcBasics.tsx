@@ -541,8 +541,12 @@ export default function VpcBasics({ step }: FigureProps) {
         {/* ---------- そのコマの結果の文字 ---------- */}
         {s === 2 && (
           <Appear key="r2" at={t(PATH_WEB_IN)} k={k}>
-            <Label x={AZ_A.webX + 12} y={STOP_Y + 5} size={13} weight={700} anchor="start" color={C.ok}>
-              ✓ インターネットと直接やり取りできる
+            {/* 1 行だとパブリックサブネットの右の枠を越えるので 2 行に分ける（Web サーバーの箱の上の余白に収める） */}
+            <Label x={AZ_A.webX + 12} y={STOP_Y + 2} size={13} weight={700} anchor="start" color={C.ok}>
+              ✓ インターネットと
+            </Label>
+            <Label x={AZ_A.webX + 12} y={STOP_Y + 20} size={13} weight={700} anchor="start" color={C.ok}>
+              {'\u3000直接やり取りできる'}
             </Label>
           </Appear>
         )}

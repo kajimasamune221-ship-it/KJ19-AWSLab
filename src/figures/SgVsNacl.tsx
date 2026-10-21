@@ -1,6 +1,6 @@
 import { motion, useReducedMotionConfig } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * セキュリティグループとネットワーク ACL のちがい（5コマ）。
@@ -64,6 +64,11 @@ const H = NACL_TBL_Y + ROW_H * 6 + 8
 
 const SG_COLS = [104, 172, 152, 108]
 const NACL_COLS = [104, 52, 120, 152, 108]
+/** 表の見出し（太字 14）と、その右に続ける補足の x（見出しの幅を見積もって 10 あける） */
+const SG_TITLE = 'セキュリティグループの規則'
+const NACL_TITLE = 'ネットワーク ACL の規則'
+const SG_SUB_X = TBL_X + textWidth(SG_TITLE, 14, true) + 10
+const NACL_SUB_X = TBL_X + textWidth(NACL_TITLE, 14, true) + 10
 
 interface NaclRow {
   id: string
@@ -185,16 +190,17 @@ function Ec2({ e, on, ringOn }: { e: typeof EC2_A; on: boolean; ringOn: boolean 
   )
 }
 
-/** 表の枠・見出し・縦の区切り */
-function Grid({ y, cols, rows, head, on }: { y: number; cols: number[]; rows: number; head: string[]; on: boolean }) {
+/** 表の枠・見出し・縦の区切り（colRows：縦の区切りを引く行数〈見出しを含む〉。省くと全部の行） */
+function Grid({ y, cols, rows, head, on, colRows }: { y: number; cols: number[]; rows: number; head: string[]; on: boolean; colRows?: number }) {
   const xs = colXs(cols)
   const h = ROW_H * (rows + 1)
+  const colH = ROW_H * (colRows ?? rows + 1)
   return (
     <g>
       <motion.rect x={TBL_X} y={y} width={TBL_W} rx={6} fill={C.bg} stroke={on ? C.accent : C.line} initial={false} animate={{ height: h, strokeWidth: on ? 2.2 : 1.2 }} transition={{ duration: 0.3 }} />
       <rect x={TBL_X + 1} y={y + 1} width={TBL_W - 2} height={ROW_H - 1} rx={5} fill={C.panel} />
       {xs.slice(1).map((x) => (
-        <motion.line key={x} x1={x} x2={x} y1={y} initial={false} animate={{ y2: y + h }} transition={{ duration: 0.3 }} stroke={C.line} strokeWidth={1} />
+        <motion.line key={x} x1={x} x2={x} y1={y} initial={false} animate={{ y2: y + colH }} transition={{ duration: 0.3 }} stroke={C.line} strokeWidth={1} />
       ))}
       {head.map((t, i) => (
         <Label key={t} x={xs[i] + 8} y={y + 15.5} size={12} weight={700} anchor="start" color={C.muted}>
@@ -228,12 +234,13 @@ function SgTable({ step, k }: { step: number; k: number }) {
   return (
     <motion.g initial={false} animate={{ opacity: dim }} transition={{ duration: 0.3 * k }}>
       <Label x={TBL_X} y={SG_TITLE_Y} size={14} weight={700} anchor="start" color={on ? C.accent : C.fg}>
-        セキュリティグループの規則
+        {SG_TITLE}
       </Label>
-      <Label x={TBL_X + 190} y={SG_TITLE_Y} size={13} weight={700} anchor="start" color={step === 3 || step === 4 ? C.warn : C.muted}>
+      <Label x={SG_SUB_X} y={SG_TITLE_Y} size={13} weight={700} anchor="start" color={step === 3 || step === 4 ? C.warn : C.muted}>
         許可だけ（拒否は書けない）・ステートフル
       </Label>
-      <Grid y={SG_TBL_Y} cols={SG_COLS} rows={2} head={['方向', 'ポート', '送信元・宛先', '判定']} on={on} />
+      {/* 縦の区切りは見出しと 1 行目だけ（2 行目は区切りをまたいで 1 つのセルに書く） */}
+      <Grid y={SG_TBL_Y} cols={SG_COLS} rows={2} colRows={2} head={['方向', 'ポート', '送信元・宛先', '判定']} on={on} />
       {step === 1 && (
         <>
           <rect x={TBL_X + 1} y={r1} width={TBL_W - 2} height={ROW_H} fill={C.okSoft} />
@@ -256,10 +263,8 @@ function SgTable({ step, k }: { step: number; k: number }) {
         0.0.0.0/0
       </Label>
       <Verdict x={xs[3] + 8} y={r1 + 16} allow bold={step === 1} />
-      {/* アウトバウンド：返事のための規則はいらない（区切りをまたいで1つのセルに書く） */}
-      <rect x={xs[1] - 0.5} y={r2 + 1} width={1.5} height={ROW_H - 2} fill={step === 1 ? C.okSoft : C.bg} />
-      <rect x={xs[2] - 0.5} y={r2 + 1} width={1.5} height={ROW_H - 2} fill={step === 1 ? C.okSoft : C.bg} />
-      <rect x={xs[3] - 0.5} y={r2 + 1} width={1.5} height={ROW_H - 2} fill={step === 1 ? C.okSoft : C.bg} />
+      {/* アウトバウンド：返事のための規則はいらない（区切りをまたいで1つのセルに書く。2 行目は 1 列目の右だけ区切る） */}
+      <line x1={xs[1]} x2={xs[1]} y1={r2} y2={r2 + ROW_H} stroke={C.line} strokeWidth={1} />
       <Label x={xs[0] + 8} y={r2 + 16} size={13} anchor="start">
         アウトバウンド
       </Label>
@@ -288,9 +293,9 @@ function NaclTable({ step, k }: { step: number; k: number }) {
   return (
     <motion.g initial={false} animate={{ opacity: dim }} transition={{ duration: 0.3 * k }}>
       <Label x={TBL_X} y={NACL_TITLE_Y} size={14} weight={700} anchor="start" color={on ? C.accent : C.fg}>
-        ネットワーク ACL の規則
+        {NACL_TITLE}
       </Label>
-      <Label x={TBL_X + 168} y={NACL_TITLE_Y} size={13} weight={700} anchor="start" color={step >= 3 ? C.info : C.muted}>
+      <Label x={NACL_SUB_X} y={NACL_TITLE_Y} size={13} weight={700} anchor="start" color={step >= 3 ? C.info : C.muted}>
         許可と拒否・番号の小さい順・ステートレス
       </Label>
       <Grid y={NACL_TBL_Y} cols={NACL_COLS} rows={rows.length} head={['方向', '番号', 'ポート', '送信元・宛先', '判定']} on={on} />
@@ -373,7 +378,7 @@ export default function SgVsNacl({ step }: FigureProps) {
           サブネット（10.0.1.0/24）
         </Label>
         <Label x={SUB.x + SUB.w - 12} y={SUB.y + SUB.h - 12} size={12} anchor="end" color={C.muted}>
-          ネットワーク ACL は、サブネットに出入りする通信すべてに効く
+          ネットワーク ACL はサブネットを出入りする全通信に効く
         </Label>
 
         {/* ---------- 線 ---------- */}

@@ -1,5 +1,5 @@
 import { motion, useReducedMotionConfig } from 'framer-motion'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * AWS Step Functions のステートマシン（6コマ）。上から下への流れ図：
@@ -29,7 +29,8 @@ const DIA = { cy: 196, hw: 72, hh: 30 }
 const PAY = { y: 258, h: 50 }
 const SHIP = { y: 340, h: 50 }
 const END = { y: 420, h: 30 }
-const WAIT = { x: RX, y: 200, w: RW, h: 44 }
+/** 名前と補足の 2 行が詰まりすぎないよう、取り消しの箱と同じ高さ（48）にする */
+const WAIT = { x: RX, y: 196, w: RW, h: 48 }
 /** 状態の札（右上）と補足（下）が重ならない高さ（補足が長く、札の下まで伸びるため） */
 const CANCEL = { x: RX, y: 334, w: RW, h: 48 }
 /** Retry の輪（支払いの箱の右上） */
@@ -80,18 +81,21 @@ const FRAMES: Frame[] = [
 /** 札 A の位置（主の流れの左） */
 const TOKEN_Y = [INV.y + INV.h / 2, DIA.cy, PAY.y + PAY.h / 2, SHIP.y + SHIP.h / 2, END.y + END.h / 2] as const
 
-/** 文字の幅の見積もり（全角＝1em、半角＝0.56em、大文字＝0.68em、空白＝0.3em） */
-function textWidth(s: string, size: number): number {
-  let w = 0
-  for (const ch of s) {
-    const code = ch.codePointAt(0) ?? 0
-    if (code > 0x7f) w += size
-    else if (ch === ' ') w += size * 0.3
-    else if (/[A-Z]/.test(ch)) w += size * 0.68
-    else w += size * 0.56
-  }
-  return w
-}
+/**
+ * コマ 4 の時計の見方（右の列の 1 行）：時計（小）「1 回目：少し待つ」 時計（大）「2 回目：2 倍待つ」。
+ * 位置は kit の textWidth（広めの見積もり）で決め、文字と次の時計のあいだは 9 あける。
+ * 1 行が右の列（RX〜）に収まらないので、時計の小は Catch の点線（x=292）と右の列のあいだから始める（右端は見積もりで 549。図の幅 560 の内）
+ */
+const LEGEND = (() => {
+  const size = 12
+  const text1 = '1 回目：少し待つ'
+  const text2 = '2 回目：2 倍待つ'
+  const c1 = { x: 308 + CLOCK1.r, r: CLOCK1.r }
+  const t1 = c1.x + c1.r + 5
+  const c2 = { x: t1 + textWidth(text1, size, true) + 9 + CLOCK2.r, r: CLOCK2.r }
+  const t2 = c2.x + c2.r + 5
+  return { size, text1, text2, c1, t1, c2, t2 }
+})()
 
 const statusTone = (s: Status): 'ok' | 'warn' | 'amber' | 'accent' => (s === '成功' ? 'ok' : s === '失敗' ? 'warn' : s === '再試行中' ? 'amber' : 'accent')
 
@@ -99,7 +103,7 @@ const statusTone = (s: Status): 'ok' | 'warn' | 'amber' | 'accent' => (s === '�
 function StatusChip({ x, y, status, k }: { x: number; y: number; status: Status; k: number }) {
   if (!status) return null
   const tone = statusTone(status)
-  const w = Math.ceil(textWidth(status, 12)) + 14
+  const w = Math.ceil(textWidth(status, 12, true)) + 14
   return (
     <motion.g key={status} initial={{ opacity: k ? 0 : 1 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 * k, delay: 0.5 * k }}>
       <rect x={x - w} y={y} width={w} height={20} rx={10} fill={C[`${tone}Soft` as const]} stroke={C[tone]} strokeWidth={1.4} />
@@ -214,7 +218,7 @@ function OrderTag({ x, y, label, note, dim, k, from }: { x: number; y: number; l
 
 /** まとめのコマの小さなチップ（順番・分岐…） */
 function KeyChip({ x, y, text, k }: { x: number; y: number; text: string; k: number }) {
-  const w = Math.ceil(textWidth(text, 12.5)) + 16
+  const w = Math.ceil(textWidth(text, 12.5, true)) + 16
   return (
     <motion.g initial={{ opacity: k ? 0 : 1 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 * k, delay: 0.8 * k }}>
       <rect x={x - w / 2} y={y - 11} width={w} height={22} rx={11} fill={C.infoSoft} stroke={C.info} strokeWidth={1.5} />
@@ -383,13 +387,13 @@ export default function StepFunctionsFlow({ step }: FigureProps) {
           <motion.g key="clocks" initial={{ opacity: k ? 0 : 1 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 * k, delay: 0.6 * k }}>
             <Clock x={CLOCK1.x} y={CLOCK1.y} r={CLOCK1.r} color={C.amber} />
             <Clock x={CLOCK2.x} y={CLOCK2.y} r={CLOCK2.r} color={C.amber} />
-            <Clock x={RX + 8} y={PAY.y + 44} r={CLOCK1.r} color={C.amber} />
-            <Label x={RX + 20} y={PAY.y + 48.5} size={12.5} anchor="start" weight={700}>
-              1 回目：少し待つ
+            <Clock x={LEGEND.c1.x} y={PAY.y + 44} r={LEGEND.c1.r} color={C.amber} />
+            <Label x={LEGEND.t1} y={PAY.y + 48.5} size={LEGEND.size} anchor="start" weight={700}>
+              {LEGEND.text1}
             </Label>
-            <Clock x={RX + 128} y={PAY.y + 44} r={CLOCK2.r} color={C.amber} />
-            <Label x={RX + 142} y={PAY.y + 48.5} size={12.5} anchor="start" weight={700}>
-              2 回目：2 倍待つ
+            <Clock x={LEGEND.c2.x} y={PAY.y + 44} r={LEGEND.c2.r} color={C.amber} />
+            <Label x={LEGEND.t2} y={PAY.y + 48.5} size={LEGEND.size} anchor="start" weight={700}>
+              {LEGEND.text2}
             </Label>
           </motion.g>
         )}

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotionConfig } from 'framer-motion'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * AWS Lambda がイベントで動くしくみ（6コマ）。上から下への縦の流れ図：
@@ -30,7 +30,8 @@ const FORK_Y = 246
 /** 関数の箱 */
 const FN = { y: 268, h: 60 }
 const FN_B = FN.y + FN.h
-const SINGLE = { x: 170, w: 220 }
+/** 1 つのときの関数の箱。「処理中：縮小した画像を作る」（太字 13・約 169）が文字の左端 48 から右の枠まで 30 以上あく幅 */
+const SINGLE = { x: 150, w: 260 }
 const TRIPLE_W = 164
 const TRIPLE_X = [26, 198, 370] as const
 const tripleCx = (i: number) => TRIPLE_X[i] + TRIPLE_W / 2
@@ -115,9 +116,24 @@ function Clock({ x, y, r = 8, color }: { x: number; y: number; r?: number; color
   )
 }
 
+/** 小さなタグの幅（実機のかなは 1 文字＝1em で見積もる） */
+const chipW = (text: string) => Math.ceil(textWidth(text, 13, true)) + 24
+const CHIPS = ['イベントで起動', '使った分だけ', '1 回最大 15 分']
+const CHIP_GAP = 12
+/** タグを中央にそろえて並べたときの左端 */
+const CHIP_X = (() => {
+  const total = CHIPS.reduce((a, t) => a + chipW(t), 0) + CHIP_GAP * (CHIPS.length - 1)
+  let x = CX - total / 2
+  return CHIPS.map((t) => {
+    const at = x
+    x += chipW(t) + CHIP_GAP
+    return at
+  })
+})()
+
 /** 小さなタグ */
 function Chip({ x, y, text }: { x: number; y: number; text: string }) {
-  const w = text.length * 12.5 + 20
+  const w = chipW(text)
   return (
     <g>
       <rect x={x} y={y} width={w} height={26} rx={13} fill={C.accentSoft} stroke={C.accent} strokeWidth={1.5} />
@@ -369,9 +385,9 @@ export default function LambdaTrigger({ step }: FigureProps) {
           {f.caption}
         </Label>
         <motion.g initial={false} animate={{ opacity: s === LAST ? 1 : 0 }} transition={{ duration: 0.4 * k, delay: s === LAST ? 0.4 * k : 0 }}>
-          <Chip x={96} y={TAG_Y} text="イベントで起動" />
-          <Chip x={216} y={TAG_Y} text="使った分だけ" />
-          <Chip x={324} y={TAG_Y} text="1 回最大 15 分" />
+          {CHIPS.map((t, i) => (
+            <Chip key={t} x={CHIP_X[i]} y={TAG_Y} text={t} />
+          ))}
         </motion.g>
       </Svg>
     </div>

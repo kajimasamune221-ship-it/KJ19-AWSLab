@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth as kitTextWidth, type FigureProps } from './kit'
 
 /**
  * WAF と Shield の守りの層（静的な図）。
@@ -27,18 +27,8 @@ const HEAD_H = 32
 const CHIP_SIZE = 12.5
 const CHIP_H = 22
 
-/** 文字の幅の見積もり（全角＝1em、半角＝0.56em、大文字＝0.68em、空白＝0.3em） */
-function textWidth(s: string, size: number): number {
-  let w = 0
-  for (const ch of s) {
-    const code = ch.codePointAt(0) ?? 0
-    if (code > 0x7f) w += size
-    else if (ch === ' ') w += size * 0.3
-    else if (/[A-Z]/.test(ch)) w += size * 0.68
-    else w += size * 0.56
-  }
-  return w
-}
+/** 文字の幅の見積もり（kit の textWidth。丸数字〈①〜⑤〉は実機の日本語フォントで全角なので全角として数える） */
+const textWidth = (s: string, size: number, bold = false) => kitTextWidth(s.replace(/[\u2460-\u24ff]/g, '＿'), size, bold)
 
 // ---------------- 縦の配置 ----------------
 const TOP_NOTE_Y = 20
@@ -57,7 +47,7 @@ const H = NOTE_Y + NOTE_H + 8
 
 /** 守りの道具のチップ（名前の右に並べる） */
 function Chip({ x, y, text }: { x: number; y: number; text: string }) {
-  const w = Math.ceil(textWidth(text, CHIP_SIZE)) + 16
+  const w = chipW(text)
   return (
     <g>
       <rect x={x} y={y} width={w} height={CHIP_H} rx={CHIP_H / 2} fill={C.accentSoft} stroke={C.accent} strokeWidth={1.4} />
@@ -67,11 +57,14 @@ function Chip({ x, y, text }: { x: number; y: number; text: string }) {
     </g>
   )
 }
-const chipW = (text: string) => Math.ceil(textWidth(text, CHIP_SIZE)) + 16
+const chipW = (text: string) => Math.ceil(textWidth(text, CHIP_SIZE, true)) + 16
 
-/** 横長のバー（上の段：番号と名前とチップ／下の段：子要素） */
-function Bar({ y, h, title, chips = [], children, active = false }: { y: number; h: number; title: string; chips?: string[]; children?: ReactNode; active?: boolean }) {
-  let cx = TX + Math.ceil(textWidth(title, 15)) + 12
+/**
+ * 横長のバー（上の段：番号と名前とチップ／下の段：子要素）。
+ * divider＝上の段と下の段の間の点線（① 利用者のバーは人の絵を名前の右に並べる 1 段なので引かない）
+ */
+function Bar({ y, h, title, chips = [], children, active = false, divider = true }: { y: number; h: number; title: string; chips?: string[]; children?: ReactNode; active?: boolean; divider?: boolean }) {
+  let cx = TX + Math.ceil(textWidth(title, 15, true)) + 12
   return (
     <g>
       <rect x={BAR_X} y={y} width={BAR_W} height={h} rx={10} fill={C.panel} stroke={active ? C.accent : C.line} strokeWidth={active ? 2.2 : 1.5} />
@@ -83,7 +76,7 @@ function Bar({ y, h, title, chips = [], children, active = false }: { y: number;
         cx += chipW(c) + 6
         return <Chip key={c} x={x} y={y + 6} text={c} />
       })}
-      {children && <line x1={TX} y1={y + HEAD_H} x2={TR} y2={y + HEAD_H} stroke={C.line} strokeWidth={1} strokeDasharray="3 3" />}
+      {children && divider && <line x1={TX} y1={y + HEAD_H} x2={TR} y2={y + HEAD_H} stroke={C.line} strokeWidth={1} strokeDasharray="3 3" />}
       {children}
     </g>
   )
@@ -165,7 +158,7 @@ export default function WafShieldLayers(_: FigureProps) {
         </Label>
 
         {/* ---------- ① 利用者 ---------- */}
-        <Bar y={B1.y} h={B1.h} title="① 利用者">
+        <Bar y={B1.y} h={B1.h} title="① 利用者" divider={false}>
           <Person x={126} y={B1.y + 14} label="正しい利用者" />
           <Person x={262} y={B1.y + 14} label="攻撃者" attacker />
           <Label x={352} y={B1.y + 32} size={13} anchor="start">

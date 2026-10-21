@@ -21,7 +21,8 @@ const WEB = { x: 190, y: 96, w: 180, h: 54 }
 /** キュー（縦の筒） */
 const Q = { x: 240, y: 198, w: 80, bottom: 420 }
 const CAP = 8 // 筒の上下のだ円の縦の半径
-const MSG_W = 52
+/** 「注文11」（14px 太字で約 46）が札の中で詰まらない幅 */
+const MSG_W = 56
 const MSG_H = 22
 const SLOT = 28
 const slotY = (i: number) => Q.bottom - 18 - i * SLOT

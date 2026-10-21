@@ -1,5 +1,5 @@
 import { motion, useReducedMotionConfig } from 'framer-motion'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * S3 の高速な転送（6コマ）。上から下へ：海外の拠点のパソコン（＋大きなファイル video.mp4）→（長い距離）→ 東京リージョンの S3 バケット。
@@ -18,8 +18,12 @@ const CX = W / 2
 
 /** 送り手（海外の拠点）の枠 */
 const SENDER = { x: 100, y: 10, w: 360, h: 80 }
-/** ファイルの絵（パートはここから分かれて出る） */
-const FILE = { x: 326, y: 28, w: 34, h: 44 }
+/** パソコンの絵の左端と、その右の文字の左端 */
+const MONITOR_X = 110
+const SENDER_TX = MONITOR_X + 54
+const SENDER_SUB = '大きな動画を S3 へ送りたい'
+/** ファイルの絵（パートはここから分かれて出る）。左の文字の幅を見積もって 10 あける */
+const FILE = { x: Math.ceil(SENDER_TX + Math.max(textWidth('海外の拠点のパソコン', 14, true), textWidth(SENDER_SUB, 12)) + 10), y: 28, w: 34, h: 44 }
 const FILE_C = { x: FILE.x + FILE.w / 2, y: FILE.y + FILE.h / 2 }
 /** あいだの区間（矢印の上端と下端） */
 const TOP_Y = SENDER.y + SENDER.h + 2
@@ -43,13 +47,16 @@ const CROSS_Y = 266
 
 /** Transfer Acceleration の列の x とエッジロケーションの箱、公衆のインターネットの点線の x */
 const EX = 150
-const EDGE = { x: 30, y: 170, w: 270, h: 84 }
-const NET_X = 410
+const EDGE = { x: 18, y: 170, w: 294, h: 84 }
+/** 公衆のインターネットの点線（右の文字が図の右端 560 から 8 以上内側に収まる x） */
+const NET_X = 390
 /** Transfer Acceleration の矢印の横の文字の x（動く札〈幅 72〉にかからない位置） */
 const EX_LABEL = EX + 44
 /** Transfer Acceleration の札が止まる y（東京リージョンの枠と矢印の先が見えるよう、枠の上で止める） */
 const EX_STOP = 400
 
+/** 組み立てたあとの札の文字（札の幅はこの文字の幅から決める） */
+const JOINED = 'video.mp4（1 つのオブジェクト）'
 /** 札（パート・ファイル名）の大きさ */
 const PART_W = 44
 const PART_H = 22
@@ -148,18 +155,18 @@ export default function S3FastTransfer({ step }: FigureProps) {
         {/* ---------- 送り手（海外の拠点） ---------- */}
         <motion.g initial={false} animate={{ opacity: summary ? 0.45 : 1 }} transition={{ duration: 0.3 }}>
           <rect x={SENDER.x} y={SENDER.y} width={SENDER.w} height={SENDER.h} rx={10} fill={C.panel} stroke={senderStroke} strokeWidth={endsActive ? 2.4 : 1.5} />
-          <Monitor x={116} y={28} color={endsActive ? C.accent : C.muted} />
-          <Label x={172} y={42} size={14} weight={700} anchor="start">
+          <Monitor x={MONITOR_X} y={28} color={endsActive ? C.accent : C.muted} />
+          <Label x={SENDER_TX} y={42} size={14} weight={700} anchor="start">
             海外の拠点のパソコン
           </Label>
-          <Label x={172} y={62} size={12} anchor="start" color={C.muted}>
-            大きな動画を S3 へ送りたい
+          <Label x={SENDER_TX} y={62} size={12} anchor="start" color={C.muted}>
+            {SENDER_SUB}
           </Label>
           <FileIcon x={FILE.x} y={FILE.y} w={FILE.w} h={FILE.h} color={endsActive ? C.accent : C.muted} />
-          <Label x={368} y={48} size={11.5} weight={700} anchor="start" mono>
+          <Label x={FILE.x + FILE.w + 8} y={48} size={11.5} weight={700} anchor="start" mono>
             video.mp4
           </Label>
-          <Label x={368} y={66} size={11} anchor="start" color={C.muted}>
+          <Label x={FILE.x + FILE.w + 8} y={66} size={11} anchor="start" color={C.muted}>
             大きなファイル
           </Label>
         </motion.g>
@@ -297,7 +304,7 @@ export default function S3FastTransfer({ step }: FigureProps) {
             ))}
             <motion.g initial={{ opacity: k ? 0 : 1 }} animate={{ opacity: [0, 0, 1] }} transition={{ duration: 1.4 * k, times: [0, 0.86, 1] }}>
               <g transform={`translate(${CX} ${IN_Y})`}>
-                <Tag w={PART_W * 4 + 6} h={PART_H} label="video.mp4（1 つのオブジェクト）" />
+                <Tag w={Math.max(PART_W * 4 + 6, Math.ceil(textWidth(JOINED, 12.5, true)) + 18)} h={PART_H} label={JOINED} />
               </g>
               <Label x={CX} y={IN_Y + 28} size={12.5} weight={700} color={C.ok}>
                 組み立て完了
@@ -364,8 +371,8 @@ export default function S3FastTransfer({ step }: FigureProps) {
               return (
                 <g>
                   <rect x={x} y={y} width={w} height={h} rx={10} fill={C.bg} stroke={C.line} strokeWidth={1.5} />
-                  <rect x={x} y={y} width={w} height={headH} rx={10} fill={C.panel} />
-                  <rect x={x} y={y + headH - 10} width={w} height={10} fill={C.panel} />
+                  {/* 見出しの行の塗り（上の角だけ丸い 1 つの形。四角を重ねると、その縁が見出しの文字にかかる） */}
+                  <path d={`M${x} ${y + headH}V${y + 10}a10 10 0 0 1 10 -10H${x + w - 10}a10 10 0 0 1 10 10V${y + headH}Z`} fill={C.panel} />
                   <line x1={x} y1={y + headH} x2={x + w} y2={y + headH} stroke={C.line} strokeWidth={1.2} />
                   {ROWS.map((_, i) => i > 0 && <line key={i} x1={x} y1={y + headH + rowH * i} x2={x + w} y2={y + headH + rowH * i} stroke={C.line} strokeWidth={1} />)}
                   {cols.slice(1, 3).map((cx) => (

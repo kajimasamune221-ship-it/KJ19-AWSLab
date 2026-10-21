@@ -22,9 +22,10 @@ const DX = 189
 const DW = 360
 
 const PILL = { x: 44, y: 8, w: 290, h: 34 }
-const PANEL = { x: 14, y: 58, w: 532, h: 110 }
-const PAPER = { y: 92, w: 120, h: 66 }
-const PAPER_X = [25, 155, 285, 415]
+const PANEL = { x: 8, y: 58, w: 544, h: 110 }
+/** 4枚の紙。「アイデンティティ」（太字 13・約 104）が折った角にかからない幅にする */
+const PAPER = { y: 92, w: 124, h: 66 }
+const PAPER_X = [20, 152, 284, 416]
 
 /** 判断のひし形（上端・高さ） */
 const DIA = [
@@ -66,7 +67,8 @@ function paperTone(i: number, step: number): Tone | null {
 /** ポリシーの紙（右上の角を折った形） */
 function Paper({ x, spec, tone }: { x: number; spec: PaperSpec; tone: Tone | null }) {
   const { y, w, h } = PAPER
-  const f = 12
+  /** 折った角の大きさ。1行目の文字の上端（y+12 あたり）より上で終わるようにする */
+  const f = 10
   const stroke = tone ? C[tone] : C.line
   return (
     <g>
@@ -78,10 +80,10 @@ function Paper({ x, spec, tone }: { x: number; spec: PaperSpec; tone: Tone | nul
         strokeLinejoin="round"
       />
       <path d={`M${x + w - f} ${y}V${y + f}H${x + w}`} fill="none" stroke={stroke} strokeWidth={tone ? 2 : 1.3} strokeLinejoin="round" />
-      <Label x={x + w / 2} y={y + 21} size={13} weight={700}>
+      <Label x={x + w / 2} y={y + 23} size={13} weight={700}>
         {spec.lines[0]}
       </Label>
-      <Label x={x + w / 2} y={y + 38} size={13} weight={700}>
+      <Label x={x + w / 2} y={y + 40} size={13} weight={700}>
         {spec.lines[1]}
       </Label>
       <Label x={x + w / 2} y={y + 57} size={11} color={tone ? C.fg : C.muted}>

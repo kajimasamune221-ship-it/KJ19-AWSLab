@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * そのほかのサービスのカテゴリの地図（静的な図）。
@@ -7,7 +7,7 @@ import { C, Label, Svg, type FigureProps } from './kit'
  * ④ エンドユーザーコンピューティング・⑤ フロントエンドウェブとモバイル・⑥ IoT。
  * 各バーの上端に番号の丸とカテゴリの名前（太字・左端に色の帯）と一言、その下にサービスを 1 行に 1 つずつ「サービス名：何をするか」で並べる。
  * SAA の範囲にも入るサービスには、サービス名のすぐ後ろに「SAA」のチップを置く（名前との対応が一目で分かるように。
- * 名前の幅は描いたあとに実際の文字の長さを測って決める。測れないときは少し広めの見積もりを使う）。
+ * 名前の幅は描いたあとに実際の文字の長さを測って決め、フォントの読み込みが終わったらもう一度測る。測れないときは kit の textWidth〈広めの見積もり〉を使う）。
  * カテゴリの区別は色の帯だけでなく番号と名前の文字で示す。スマホでも横にスクロールせずに見られる幅（560）にする
  */
 type Tone = 'accent' | 'info' | 'warn' | 'ok' | 'amber' | 'fg'
@@ -103,18 +103,8 @@ const NAME_SIZE = 17
 const SVC_SIZE = 15
 const CHIP_W = 42
 const CHIP_H = 20
-/** サービス名とチップ、チップと「：何をするか」のあいだ */
-const CHIP_GAP = 6
-
-/**
- * 文字の幅の見積もり（実際の長さを測れないときだけ使う）。日本語の文字は全角（font-size と同じ幅）、
- * 英数字は太字でも収まるよう約 0.68 倍と広めに見積もる（チップが名前に重ならない側に外す）
- */
-function estimateWidth(text: string, size: number): number {
-  let w = 0
-  for (const ch of text) w += /[ -~]/.test(ch) ? size * 0.68 : size
-  return w
-}
+/** サービス名とチップのあいだ */
+const CHIP_GAP = 8
 
 function barHeight(c: Category): number {
   const notes = c.services.filter((s) => s.note).length
@@ -149,12 +139,26 @@ function SaaChip({ x, cy }: { x: number; cy: number }) {
 /** サービスの 1 行。SAA のサービスは「サービス名［SAA］：何をするか」、それ以外は「サービス名：何をするか」 */
 function ServiceRow({ s, y }: { s: Service; y: number }) {
   const nameRef = useRef<SVGTextElement>(null)
-  const [nameW, setNameW] = useState(() => estimateWidth(s.name, SVC_SIZE))
+  const [nameW, setNameW] = useState(() => textWidth(s.name, SVC_SIZE, true))
+  // 描いたあとに実際の長さを測る。フォントの読み込みで字幅が変わったときも測り直す（チップが名前にかからないように）
   useLayoutEffect(() => {
-    const el = nameRef.current
-    if (!s.saa || !el || typeof el.getComputedTextLength !== 'function') return
-    const w = el.getComputedTextLength()
-    if (w > 0) setNameW(w)
+    if (!s.saa) return
+    const measure = () => {
+      const el = nameRef.current
+      if (!el || typeof el.getComputedTextLength !== 'function') return
+      const w = el.getComputedTextLength()
+      if (w > 0) setNameW(w)
+    }
+    measure()
+    const fonts = typeof document !== 'undefined' ? document.fonts : undefined
+    if (!fonts) return
+    let alive = true
+    fonts.ready.then(() => alive && measure())
+    fonts.addEventListener('loadingdone', measure)
+    return () => {
+      alive = false
+      fonts.removeEventListener('loadingdone', measure)
+    }
   }, [s.saa, s.name])
   const chipX = TEXT_X + nameW + CHIP_GAP
   return (

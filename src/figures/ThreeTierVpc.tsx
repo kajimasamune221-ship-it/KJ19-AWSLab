@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * 3 層の VPC（静的な図）。上から下へ：インターネット → インターネットゲートウェイ → VPC（10.0.0.0/16）。
@@ -13,7 +13,8 @@ import { C, Label, Svg, type FigureProps } from './kit'
  * 線と文字を重ねないための約束：
  * - 帯の見出しは下地付きの札にして、線の通らない場所に置く（パブリックは左上＝中央をインターネットゲートウェイ → ALB の線が通るため。
  *   アプリ層・データ層は中央＝左右の箱へ向かう線のあいだ。AZ の境目の点線は札の下に隠れる）
- * - ルートテーブルの札は、帯を縦に通る線のあいだ（中央）に収める
+ * - ルートテーブルの札は、帯を縦に通る線のあいだ（中央）に収める。札・見出しの幅は textWidth（実機の字幅の広めの見積もり）から決める。
+ *   パブリックの札だけは、線のあいだ（約 276）に 1 行では入らないので 2 行にする
  * スマホでも横にスクロールせずに見られる幅（560）にし、補足の文字も 12.5 以上にする
  */
 type Tone = 'accent' | 'info' | 'warn' | 'ok' | 'amber'
@@ -40,13 +41,16 @@ const APP = { y: PUB.y + PUB.h + 10, h: 144 }
 /** アプリ層とデータ層のあいだは広めにあけて、EC2 → RDS プライマリの横の線を帯の縁から離す */
 const DATA = { y: APP.y + APP.h + 22, h: 114 }
 const VPC_B = DATA.y + DATA.h + 10
-/** ルートテーブルの札（帯の下端） */
+/** ルートテーブルの札（帯の下端）。1 行の高さと、2 行のときの 1 行ぶんの送り */
 const TAG_H = 22
-const tagY = (b: { y: number; h: number }) => b.y + b.h - TAG_H - 8
+const TAG_LINE = 15
+const TAG_SIZE = 12.5
+const tagH = (lines: number) => TAG_H + (lines - 1) * TAG_LINE
+const tagY = (b: { y: number; h: number }, lines = 1) => b.y + b.h - tagH(lines) - 8
 
 const BOX_W = 120
 const BOX_H = 40
-const NAT_W = 80
+const NAT_W = 92
 const ALB = { x: 50, y: PUB.y + 34, w: W - 100, h: 32 }
 const NAT_Y = ALB.y + ALB.h + 12
 const ASG = { x: 34, y: APP.y + 44, w: W - 68, h: 64 }
@@ -70,15 +74,25 @@ const GAP_Y = APP.y + APP.h + 11
 
 // ---------------- 下：セキュリティグループ ----------------
 const SG_HEAD_Y = VPC_B + 26
-const SG = { x: 30, w: 340, h: 28, gap: 10 }
-const sgY = (i: number) => SG_HEAD_Y + 10 + i * (SG.h + SG.gap)
 const SG_RULES: { name: string; rule: string; tone: Tone }[] = [
   { name: 'sg-alb', rule: 'HTTPS 443：0.0.0.0/0 から（どこからでも）', tone: 'accent' },
   { name: 'sg-app', rule: '8080：sg-alb から', tone: 'info' },
   { name: 'sg-db', rule: '3306（MySQL）：sg-app から', tone: 'amber' },
 ]
+/** 規則の札：左に名前のチップ（62）、その右に規則の文字。札の幅は最も長い規則の見積もり＋右の余白 */
+const SG_RULE_DX = 78
+const SG_W = SG_RULE_DX + Math.ceil(Math.max(...SG_RULES.map((r) => textWidth(r.rule, 13)))) + 24
+const SG = { x: 30, w: SG_W, h: 28, gap: 10 }
+const sgY = (i: number) => SG_HEAD_Y + 10 + i * (SG.h + SG.gap)
+/** 送信元の参照の矢印の説明（札の右。曲がった矢印のふくらみ＝右端＋30 より右に、短い行で積む） */
+const REF_X = SG.x + SG.w + 42
+const REF_LINES = ['送信元に', 'セキュリティ', 'グループを', '指定（参照）']
+const REF_LH = 16
+/** 最後の一言（2 行） */
+const NOTE_LINES = ['IP アドレスではなくグループを指定するので、', 'EC2 が増えても入れ替わっても規則はそのまま']
 const NOTE_Y = sgY(2) + SG.h + 26
-const H = NOTE_Y + 12
+const NOTE_LH = 18
+const H = NOTE_Y + NOTE_LH * (NOTE_LINES.length - 1) + 12
 
 /** 太い実線（利用者のリクエスト）／細い実線（内から外へ出るだけ） */
 function Wire({ d, thick = false, tone = 'accent' }: { d: string; thick?: boolean; tone?: 'accent' | 'info' }) {
@@ -95,12 +109,13 @@ function Band({ y, h, tone, children }: { y: number; h: number; tone: Tone; chil
   )
 }
 
-/** 帯の見出し（下地付きの札。後ろを通る点線を隠す） */
-function BandTitle({ x, y, w, tone, anchor = 'middle', children }: { x: number; y: number; w: number; tone: Tone; anchor?: 'start' | 'middle'; children: string }) {
-  const left = anchor === 'start' ? x - 8 : x - w / 2 - 8
+/** 帯の見出し（下地付きの札。後ろを通る点線を隠す）。札の幅は文字の幅の見積もりから */
+function BandTitle({ x, y, tone, anchor = 'middle', children }: { x: number; y: number; tone: Tone; anchor?: 'start' | 'middle'; children: string }) {
+  const w = textWidth(children, 13, true)
+  const left = anchor === 'start' ? x - 8 : x - w / 2 - 11
   return (
     <g>
-      <rect x={left} y={y - 14} width={w + 16} height={20} rx={10} fill={C.bg} stroke={C[tone]} strokeWidth={1.2} />
+      <rect x={left} y={y - 14} width={w + 22} height={20} rx={10} fill={C.bg} stroke={C[tone]} strokeWidth={1.2} />
       <Label x={x} y={y} size={13} weight={700} anchor={anchor}>
         {children}
       </Label>
@@ -125,14 +140,21 @@ function Node({ x, y, w = BOX_W, h = BOX_H, label, sub, tone = 'accent' }: { x: 
   )
 }
 
-/** ルートテーブルの札（帯の下端、1 行） */
-function RouteTag({ y, w, children }: { y: number; w: number; children: string }) {
+/**
+ * ルートテーブルの札（帯の下端）。幅は文字の幅の見積もり＋左右 8。
+ * max を渡すと、その幅（帯を縦に通る線のあいだ）を超えないようにし、文字も札の内側に収める（実機の字幅が見積もりより広いときの安全策）
+ */
+function RouteTag({ y, lines, max }: { y: number; lines: string[]; max?: number }) {
+  const want = Math.max(...lines.map((l) => textWidth(l, TAG_SIZE))) + 16
+  const w = max ? Math.min(want, max) : want
   return (
     <g>
-      <rect x={CX - w / 2} y={y} width={w} height={TAG_H} rx={5} fill={C.bg} stroke={C.line} strokeWidth={1.2} />
-      <Label x={CX} y={y + 15.5} size={12.5}>
-        {children}
-      </Label>
+      <rect x={CX - w / 2} y={y} width={w} height={tagH(lines.length)} rx={5} fill={C.bg} stroke={C.line} strokeWidth={1.2} />
+      {lines.map((l, i) => (
+        <Label key={l} x={CX} y={y + 15.5 + i * TAG_LINE} size={TAG_SIZE} maxWidth={w - 10}>
+          {l}
+        </Label>
+      ))}
     </g>
   )
 }
@@ -164,8 +186,12 @@ export default function ThreeTierVpc(_props: FigureProps) {
         <Label x={12} y={22} size={13} weight={700} anchor="start" color={C.info}>
           細い線：内から外へ出るだけ。
         </Label>
-        <Label x={12} y={40} size={12.5} anchor="start" color={C.info}>
-          外から接続を始めることはできない
+        {/* 2 行目は 1 行だとインターネットの箱（x=205）に届くので、2 つに分けて左上に収める */}
+        <Label x={12} y={39} size={12.5} anchor="start" color={C.info}>
+          外から接続を
+        </Label>
+        <Label x={12} y={55} size={12.5} anchor="start" color={C.info}>
+          始めることはできない
         </Label>
         <rect x={NET.x} y={NET.y} width={NET.w} height={NET.h} rx={15} fill={C.panel} stroke={C.line} strokeWidth={1.6} />
         <Label x={CX} y={NET.y + 20} size={14} weight={700}>
@@ -187,24 +213,20 @@ export default function ThreeTierVpc(_props: FigureProps) {
 
         {/* ---------- 帯 ---------- */}
         <Band y={PUB.y} h={PUB.h} tone="accent">
-          <RouteTag y={tagY(PUB)} w={262}>
-            ルート：0.0.0.0/0 → インターネットゲートウェイ
-          </RouteTag>
+          {/* 線（x=140・420）のあいだに 1 行では入らないので 2 行 */}
+          <RouteTag y={tagY(PUB, 2)} lines={['ルート：0.0.0.0/0 →', 'インターネットゲートウェイ']} max={REQ_R - REQ_L - 16} />
         </Band>
         <Band y={APP.y} h={APP.h} tone="info">
-          <RouteTag y={tagY(APP)} w={334}>
-            ルート（AZ ごと）：0.0.0.0/0 → 同じ AZ の NAT ゲートウェイ
-          </RouteTag>
+          {/* 帯を縦に通る線（EC2 → RDS。x=84・476）のあいだに収める */}
+          <RouteTag y={tagY(APP)} lines={['ルート（AZ ごと）：0.0.0.0/0 → 同じ AZ の NAT ゲートウェイ']} max={DB_FROM_R - DB_L - 20} />
         </Band>
         <Band y={DATA.y} h={DATA.h} tone="amber">
-          <RouteTag y={tagY(DATA)} w={174}>
-            ルート：VPC の中（local）だけ
-          </RouteTag>
+          <RouteTag y={tagY(DATA)} lines={['ルート：VPC の中（local）だけ']} />
         </Band>
 
         {/* Auto Scaling グループ（2 つの AZ の EC2 を囲む点線） */}
         <rect x={ASG.x} y={ASG.y} width={ASG.w} height={ASG.h} rx={9} fill="none" stroke={C.info} strokeWidth={1.6} strokeDasharray="6 4" />
-        <Backed x={CX - 72} y={ASG.y - 10} w={144} h={20}>
+        <Backed x={CX - textWidth('Auto Scaling グループ', 12.5, true) / 2 - 6} y={ASG.y - 10} w={textWidth('Auto Scaling グループ', 12.5, true) + 12} h={20}>
           <Label x={CX} y={ASG.y + 4.5} size={12.5} weight={700} color={C.info}>
             Auto Scaling グループ
           </Label>
@@ -224,14 +246,14 @@ export default function ThreeTierVpc(_props: FigureProps) {
         <Wire d={`M${NAT_RIGHT_X + NAT_W} ${natCy}H${EDGE_R}V${IGW_CY}H${IGW.x + IGW.w + 2}`} tone="info" />
         {/* 同期：プライマリ → スタンバイ */}
         <Wire d={`M${LEFT_X + BOX_W} ${rdsCy}H${RIGHT_X - 2}`} tone="info" />
-        <Backed x={CX - 72} y={rdsCy - 23} w={144} h={19}>
+        <Backed x={CX - textWidth('同期（同じデータを保つ）', 12.5, true) / 2 - 6} y={rdsCy - 23} w={textWidth('同期（同じデータを保つ）', 12.5, true) + 12} h={19}>
           <Label x={CX} y={rdsCy - 9} size={12.5} weight={700} color={C.info}>
             同期（同じデータを保つ）
           </Label>
         </Backed>
 
         {/* ---------- 見出し（線のあとに描く。どの線の通り道にも置かない） ---------- */}
-        <Backed x={VPC.x + 8} y={VPC.y - 10} w={120} h={20}>
+        <Backed x={VPC.x + 8} y={VPC.y - 10} w={textWidth('VPC 10.0.0.0/16', 13, true) + 16} h={20}>
           <Label x={VPC.x + 16} y={VPC.y + 4.5} size={13} weight={700} anchor="start">
             VPC 10.0.0.0/16
           </Label>
@@ -242,13 +264,13 @@ export default function ThreeTierVpc(_props: FigureProps) {
         <Label x={(CX + BAND_X + BAND_W) / 2} y={AZ_HEAD_Y} size={13} weight={700}>
           AZ-c
         </Label>
-        <BandTitle x={BAND_X + 16} y={PUB.y + 21} w={166} tone="accent" anchor="start">
+        <BandTitle x={BAND_X + 16} y={PUB.y + 21} tone="accent" anchor="start">
           パブリックサブネット（Web 層）
         </BandTitle>
-        <BandTitle x={CX} y={APP.y + 21} w={181} tone="info">
+        <BandTitle x={CX} y={APP.y + 21} tone="info">
           プライベートサブネット（アプリ層）
         </BandTitle>
-        <BandTitle x={CX} y={DATA.y + 21} w={183} tone="amber">
+        <BandTitle x={CX} y={DATA.y + 21} tone="amber">
           プライベートサブネット（データ層）
         </BandTitle>
 
@@ -284,7 +306,7 @@ export default function ThreeTierVpc(_props: FigureProps) {
             <Label x={SG.x + 37} y={sgY(i) + SG.h / 2 + 4.5} size={12.5} weight={700} color={C.bg}>
               {r.name}
             </Label>
-            <Label x={SG.x + 78} y={sgY(i) + SG.h / 2 + 4.5} size={13} anchor="start">
+            <Label x={SG.x + SG_RULE_DX} y={sgY(i) + SG.h / 2 + 4.5} size={13} anchor="start">
               {r.rule}
             </Label>
           </g>
@@ -296,15 +318,16 @@ export default function ThreeTierVpc(_props: FigureProps) {
           const r = SG.x + SG.w
           return <path key={i} d={`M${r} ${from}C${r + 40} ${from} ${r + 40} ${to} ${r + 4} ${to}`} fill="none" stroke={C.accent} strokeWidth={2} markerEnd="url(#arrow-accent)" />
         })}
-        <Label x={SG.x + SG.w + 46} y={sgY(1) + SG.h / 2 - 3} size={13} weight={700} anchor="start" color={C.accent}>
-          送信元にセキュリティ
-        </Label>
-        <Label x={SG.x + SG.w + 46} y={sgY(1) + SG.h / 2 + 14} size={13} weight={700} anchor="start" color={C.accent}>
-          グループを指定（参照）
-        </Label>
-        <Label x={CX} y={NOTE_Y} size={13} weight={700}>
-          IP アドレスではなくグループを指定するので、EC2 が増えても入れ替わっても規則はそのまま
-        </Label>
+        {REF_LINES.map((l, i) => (
+          <Label key={l} x={REF_X} y={sgY(1) + SG.h / 2 + 4.5 + (i - (REF_LINES.length - 1) / 2) * REF_LH} size={13} weight={700} anchor="start" color={C.accent}>
+            {l}
+          </Label>
+        ))}
+        {NOTE_LINES.map((l, i) => (
+          <Label key={l} x={CX} y={NOTE_Y + i * NOTE_LH} size={13} weight={700}>
+            {l}
+          </Label>
+        ))}
       </Svg>
     </div>
   )

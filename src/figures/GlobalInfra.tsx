@@ -1,6 +1,6 @@
 import { motion, useReducedMotionConfig } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * AWS のグローバルインフラ（5コマ）。
@@ -84,7 +84,7 @@ interface Region {
 }
 const REGIONS: Region[] = [
   { name: 'オレゴン', at: proj(-120.5, 45.8), dx: -9, dy: 5, anchor: 'end' },
-  { name: 'バージニア北部', at: proj(-77.5, 38.9), dx: 0, dy: 20, anchor: 'middle' },
+  { name: 'バージニア北部', at: proj(-77.5, 38.9), dx: 0, dy: 22, anchor: 'middle' },
   { name: 'サンパウロ', at: proj(-46.6, -23.5), dx: -9, dy: 5, anchor: 'end' },
   { name: 'フランクフルト', at: proj(8.7, 50.1), dx: 9, dy: 5, anchor: 'start' },
   { name: 'シンガポール', at: proj(103.8, 1.3), dx: -9, dy: 5, anchor: 'end' },
@@ -95,6 +95,8 @@ const TOKYO = { name: '東京', at: [251, 96] as [number, number], label: [292, 
 const OSAKA = { name: '大阪', at: [241, 102] as [number, number], label: [292, 120] as [number, number] }
 const JAPAN_C: [number, number] = [246, 96]
 const JAPAN_R = 21
+/** 「拡大」の矢印の折れ目（斜めに下りて x0 で横へ、x1 で下へ） */
+const ZOOM_TURN = { x0: 296, x1: 386, y: 146 }
 
 /** エッジロケーション（主な都市の一部。位置は目安） */
 const EDGE_CITIES: [number, number][] = [
@@ -139,10 +141,20 @@ const MID = { x: 280, y: (AZS[0].y + AZ_H + AZS[1].y) / 2 }
 /** 地図の上の文字。大陸の塗りの上でも読めるよう、背景色のふちを付ける */
 function MapText({ x, y, children, size = 15, weight = 700, anchor = 'start', color = C.fg }: { x: number; y: number; children: ReactNode; size?: number; weight?: number; anchor?: 'start' | 'middle' | 'end'; color?: string }) {
   return (
-    <text x={x} y={y} textAnchor={anchor} fontSize={size} fontWeight={weight} fill={color} stroke={C.bg} strokeWidth={3.5} strokeLinejoin="round" paintOrder="stroke">
+    <text x={x} y={y} textAnchor={anchor} fontSize={size} fontWeight={weight} fill={color} stroke={C.bg} strokeWidth={4} strokeLinejoin="round" paintOrder="stroke">
       {children}
     </text>
   )
+}
+
+/**
+ * 地名の下地の札（背景色）。リージョンの名前は大陸の輪郭（海岸線）の上に来るので、札で輪郭を隠して字を読みやすくする。
+ * 幅は kit の textWidth（広めの見積もり）。リージョンの四角の側は 3 だけあけて、四角を隠さない
+ */
+function NamePlate({ x, y, text, size = 15, anchor }: { x: number; y: number; text: string; size?: number; anchor: 'start' | 'middle' | 'end' }) {
+  const w = textWidth(text, size, true)
+  const left = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2
+  return <rect x={left - 3} y={y - size * 0.95 - 2} width={w + 6} height={size * 1.2 + 4} rx={4} fill={C.bg} />
 }
 
 /** データセンターの建物（窓のある四角） */
@@ -213,9 +225,12 @@ function WorldMap({ step, k }: { step: number; k: number }) {
           <rect x={r.at[0] - 4.5} y={r.at[1] - 4.5} width={9} height={9} fill={regionColor} stroke={C.bg} strokeWidth={1} />
           {/* エッジのコマでは、点と重ならないようリージョンの名前を消す（四角は残す） */}
           {!edgesOn && (
-            <MapText x={r.at[0] + r.dx} y={r.at[1] + r.dy} anchor={r.anchor} color={regionsOn ? C.fg : C.muted} weight={regionsOn ? 700 : 400}>
-              {r.name}
-            </MapText>
+            <>
+              <NamePlate x={r.at[0] + r.dx} y={r.at[1] + r.dy} text={r.name} anchor={r.anchor} />
+              <MapText x={r.at[0] + r.dx} y={r.at[1] + r.dy} anchor={r.anchor} color={regionsOn ? C.fg : C.muted} weight={regionsOn ? 700 : 400}>
+                {r.name}
+              </MapText>
+            </>
           )}
         </g>
       ))}
@@ -229,22 +244,24 @@ function WorldMap({ step, k }: { step: number; k: number }) {
         </g>
       ))}
 
-      {/* 東京リージョンを拡大（コマ0〜2）：日本を丸で囲み、下の拡大図へ矢印 */}
+      {/* 東京リージョンを拡大（コマ0〜2）：日本を丸で囲み、下の拡大図へ矢印。
+          矢印は太平洋の上を通す（大阪の名前の下を斜めに下り、横に進んでから下へ。縦の線はシドニーの名前より右）。
+          「東京リージョンを拡大」の文字は、横の線の下・縦の線の左に置く */}
       {zoom && (
         <g>
           <circle cx={JAPAN_C[0]} cy={JAPAN_C[1]} r={JAPAN_R} fill="none" stroke={C.accent} strokeWidth={2.5} strokeDasharray="5 4" />
           <path
-            d={`M${JAPAN_C[0] + 15} ${JAPAN_C[1] + 15}L${330} ${150}V${PANEL.y - 4}`}
+            d={`M${JAPAN_C[0] + 15} ${JAPAN_C[1] + 15}L${ZOOM_TURN.x0} ${ZOOM_TURN.y}H${ZOOM_TURN.x1}V${PANEL.y - 4}`}
             fill="none"
             stroke={C.accent}
             strokeWidth={2.5}
             strokeDasharray="5 4"
             markerEnd="url(#arrow-accent)"
           />
-          <MapText x={338} y={170} color={C.accent} size={14}>
+          <MapText x={ZOOM_TURN.x1 - 10} y={ZOOM_TURN.y + 25} color={C.accent} size={14} anchor="end">
             東京リージョン
           </MapText>
-          <MapText x={338} y={188} color={C.accent} size={14}>
+          <MapText x={ZOOM_TURN.x1 - 10} y={ZOOM_TURN.y + 43} color={C.accent} size={14} anchor="end">
             を拡大
           </MapText>
         </g>

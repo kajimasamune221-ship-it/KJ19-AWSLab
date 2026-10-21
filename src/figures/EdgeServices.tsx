@@ -19,11 +19,12 @@ const SW = W - SX * 2
 const TX = SX + 14
 const TR = SX + SW - 14
 
-// ---- 通り道の列（2 つの区画で同じ位置。箱の間は 30 あけて、矢印の線が見えるようにする） ----
+// ---- 通り道の列（2 つの区画で同じ位置。箱の間は 26 あけて、矢印の線が見えるようにする） ----
+// 「AWS のネットワーク」（13 の太字）が左右に 8 以上の余白で収まるよう、真ん中の箱を広めにする
 const COL_USER = { x: 14, w: 54 }
-const COL_EDGE = { x: 98, w: 134 }
-const COL_NET = { x: 262, w: 126 }
-const COL_END = { x: 418, w: 126 }
+const COL_EDGE = { x: 94, w: 134 }
+const COL_NET = { x: 254, w: 140 }
+const COL_END = { x: 420, w: 124 }
 const NODE_H = 68
 
 // ---- 縦の配置 ----
@@ -205,7 +206,7 @@ export default function EdgeServices(_: FigureProps) {
           <Right x1={COL_USER.x + COL_USER.w} x2={COL_EDGE.x} y={cfRow + mid} />
           <Node col={COL_EDGE} y={cfRow} title="エッジロケーション" tag="キャッシュの箱" subs={['ヒットならここで返す']} />
           <Right x1={COL_EDGE.x + COL_EDGE.w} x2={COL_END.x} y={cfRow + mid} label="キャッシュにないときだけ" below="（ヒットなら行かない）" />
-          <Node col={COL_END} y={cfRow} title="オリジン" subs={['S3・ALB など', '（元のデータの置き場）']} />
+          <Node col={COL_END} y={cfRow} title="オリジン" subs={['S3・ALB など', '元のデータの置き場']} />
         </Section>
 
         {/* ---------- ② AWS Global Accelerator ---------- */}

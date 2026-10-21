@@ -1,5 +1,5 @@
 import { motion, useReducedMotionConfig } from 'framer-motion'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * クラウドの提供形態（4コマ）。
@@ -70,29 +70,39 @@ const rowY = (li: number) => TOP + (LAYERS.length - 1 - li) * PITCH
 const cellY = (li: number) => rowY(li) + LABEL_H
 const isProvided = (m: Model, li: number) => li !== DATA && li < m.provided
 
+/** 層の名前の行の右端（広めの見積もり。補足は太字のときの幅で見積もる） */
+const labelRight = (li: number) => X0 + 2 + textWidth(LAYERS[li].name, 16, true) + (LAYERS[li].sub ? textWidth(LAYERS[li].sub ?? '', 14, true) : 0)
+
+/**
+ * いま説明している列の枠（点線）の輪郭。層の名前の行は列をまたいで横に長いので、
+ * 名前が枠の縦の線を横切る行では線を切り、文字に線がかからないようにする
+ */
+function framePath(x0: number, x1: number, y0: number, y1: number, r: number) {
+  const gaps = (x: number) =>
+    LAYERS.map((_, li) => li)
+      .filter((li) => X0 + 2 - 4 < x && labelRight(li) + 4 > x)
+      .map((li) => [rowY(li) - 1, rowY(li) + LABEL_H - 1] as const)
+      .sort((a, b) => a[0] - b[0])
+  let d = `M${x0} ${y0 + r}A${r} ${r} 0 0 1 ${x0 + r} ${y0}H${x1 - r}A${r} ${r} 0 0 1 ${x1} ${y0 + r}`
+  for (const [g0, g1] of gaps(x1)) d += `V${g0}M${x1} ${g1}`
+  d += `V${y1 - r}A${r} ${r} 0 0 1 ${x1 - r} ${y1}H${x0 + r}A${r} ${r} 0 0 1 ${x0} ${y1 - r}`
+  for (const [g0, g1] of gaps(x0).reverse()) d += `V${g1}M${x0} ${g0}`
+  d += `V${y0 + r}`
+  return d
+}
+
 function Column({ model, i, step, k }: { model: Model; i: number; step: number; k: number }) {
   const x = colX(i)
   const revealed = i <= step
   const current = i === step
   return (
     <motion.g initial={false} animate={{ opacity: revealed ? 1 : 0.4 }} transition={{ duration: 0.3 * k }}>
-      {/* いま説明している列の枠 */}
+      {/* いま説明している列の枠（うすい塗りと、層の名前の行で切れる点線） */}
       {current && (
-        <motion.rect
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.3 * k }}
-          x={x - 4}
-          y={HEAD_Y - 4}
-          width={COL_W + 8}
-          height={FRAME_BOTTOM - (HEAD_Y - 4)}
-          rx={10}
-          fill={C.accent}
-          fillOpacity={0.06}
-          stroke={C.accent}
-          strokeWidth={2.5}
-          strokeDasharray="7 4"
-        />
+        <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 * k }}>
+          <rect x={x - 4} y={HEAD_Y - 4} width={COL_W + 8} height={FRAME_BOTTOM - (HEAD_Y - 4)} rx={10} fill={C.accent} fillOpacity={0.06} />
+          <path d={framePath(x - 4, x + COL_W + 4, HEAD_Y - 4, FRAME_BOTTOM, 10)} fill="none" stroke={C.accent} strokeWidth={2.5} strokeDasharray="7 4" />
+        </motion.g>
       )}
 
       {/* 見出し */}
@@ -165,7 +175,7 @@ export default function ServiceModels({ step }: FigureProps) {
           <Column key={m.name} model={m} i={i} step={step} k={k} />
         ))}
 
-        {/* 層の名前（各層の積み木の上に1行。列の枠の点線と重なっても読めるよう、背景色のふちを付ける） */}
+        {/* 層の名前（各層の積み木の上に1行。列の枠の点線はこの行で切ってある。念のため背景色のふちも付ける） */}
         {LAYERS.map((layer, li) => {
           const strong = li === HARDWARE && step === 1
           return (

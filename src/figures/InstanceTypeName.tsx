@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * インスタンスタイプの名前の読み方（静的な図）。
@@ -65,18 +65,23 @@ const SIZE_STEP_H = 4
 const SIZE_GAP = 7
 
 /** ファミリーの早見表（チップ。行ごとに手で折り返す） */
-const FAMILY_ROWS: { letter: string; text: string; w: number; on?: boolean }[][] = [
+const FAMILY_ROWS: { letter: string; text: string; on?: boolean }[][] = [
   [
-    { letter: 'm', text: '汎用', w: 72, on: true },
-    { letter: 't', text: '汎用（バースト可能）', w: 162 },
-    { letter: 'c', text: 'コンピューティング最適化', w: 200 },
+    { letter: 'm', text: '汎用', on: true },
+    { letter: 't', text: '汎用（バースト可能）' },
+    { letter: 'c', text: 'コンピューティング最適化' },
   ],
   [
-    { letter: 'r', text: 'メモリ最適化', w: 122 },
-    { letter: 'i', text: 'ストレージ最適化', w: 148 },
+    { letter: 'r', text: 'メモリ最適化' },
+    { letter: 'i', text: 'ストレージ最適化' },
   ],
-  [{ letter: 'p・g', text: '高速コンピューティング（GPU など）', w: 272 }],
+  [{ letter: 'p・g', text: '高速コンピューティング（GPU など）' }],
 ]
+/**
+ * チップの幅：左右の余白 12 ＋ 頭文字（太字）＋ 3 ＋「＝」＋ 3 ＋ 説明。文字の幅は textWidth の見積もり（実機の字幅より広め）
+ * いちばん長い 1 行目（m・t・c）でも右端は約 506 で、早見表の枠（右の内側 536）に収まる
+ */
+const chipW = (c: { letter: string; text: string }) => Math.ceil(12 + textWidth(c.letter, 13, true) + 3 + textWidth('＝', 13) + 3 + textWidth(c.text, 13) + 12)
 const CHIP_H = 26
 const CHIP_PITCH = 32
 const FAM_Y = BAR_YS[3] + BAR_H[3] + 12
@@ -219,7 +224,7 @@ export default function InstanceTypeName(_: FigureProps) {
                 <Label x={BAR_X + 14} y={y + 53} size={13} weight={700} anchor="start" color={C.ok}>
                   小さい順。右へ行くほど vCPU・メモリが多い
                 </Label>
-                <line x1={BAR_X + 14 + 284} y1={y + 48} x2={x - 10} y2={y + 48} stroke={C.ok} strokeWidth={1.8} markerEnd="url(#arrow-ok)" />
+                <line x1={BAR_X + 14 + textWidth('小さい順。右へ行くほど vCPU・メモリが多い', 13, true) + 10} y1={y + 48} x2={x - 10} y2={y + 48} stroke={C.ok} strokeWidth={1.8} markerEnd="url(#arrow-ok)" />
                 <Label x={BAR_X + 14} y={y + 124} size={13} anchor="start" color={C.muted}>
                   ファミリーによって使えるサイズは違う（例：nano があるのは t 系だけ）
                 </Label>
@@ -238,10 +243,11 @@ export default function InstanceTypeName(_: FigureProps) {
           const y = FAM_Y + 30 + r * CHIP_PITCH
           return row.map((chip) => {
             const cx = x
-            x += chip.w + 8
+            const w = chipW(chip)
+            x += w + 8
             return (
               <g key={chip.letter}>
-                <rect x={cx} y={y} width={chip.w} height={CHIP_H} rx={13} fill={chip.on ? C.infoSoft : C.bg} stroke={chip.on ? C.info : C.line} strokeWidth={chip.on ? 2 : 1.5} />
+                <rect x={cx} y={y} width={w} height={CHIP_H} rx={13} fill={chip.on ? C.infoSoft : C.bg} stroke={chip.on ? C.info : C.line} strokeWidth={chip.on ? 2 : 1.5} />
                 <text x={cx + 12} y={y + 18} fontSize={13} fill={C.fg}>
                   <tspan fontWeight={700} style={{ fontFamily: 'var(--font-mono)' }}>
                     {chip.letter}

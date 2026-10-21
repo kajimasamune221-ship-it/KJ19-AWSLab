@@ -50,7 +50,27 @@ function Panel({ i, title, tag, tagW, tone, points, children }: { i: number; tit
 }
 
 /** 小さな箱（名前と、あれば補足） */
-function Bx({ x, y, w, h, label, sub, tone, strong = false }: { x: number; y: number; w: number; h: number; label: string; sub?: string; tone: Tone; strong?: boolean }) {
+function Bx({
+  x,
+  y,
+  w,
+  h,
+  label,
+  sub,
+  subSize = 12,
+  tone,
+  strong = false,
+}: {
+  x: number
+  y: number
+  w: number
+  h: number
+  label: string
+  sub?: string
+  subSize?: number
+  tone: Tone
+  strong?: boolean
+}) {
   return (
     <g>
       <rect x={x} y={y} width={w} height={h} rx={strong ? h / 2 : 7} fill={strong ? C[`${tone}Soft` as const] : C.panel} stroke={strong ? C[tone] : C.line} strokeWidth={strong ? 2.5 : 1.6} />
@@ -58,7 +78,7 @@ function Bx({ x, y, w, h, label, sub, tone, strong = false }: { x: number; y: nu
         {label}
       </Label>
       {sub && (
-        <Label x={x + w / 2} y={y + h / 2 + 14} size={12} color={C.fg}>
+        <Label x={x + w / 2} y={y + h / 2 + 14} size={subSize} color={C.fg}>
           {sub}
         </Label>
       )}
@@ -144,9 +164,10 @@ function TransitGateway() {
 /** 3. Site-to-Site VPN：インターネットの中に暗号化したトンネル（2本。片方が切れてももう片方で通る） */
 function SiteToSiteVpn() {
   const d = diagY(2)
-  const cloud = { x: 176, y: d, w: 184, h: 72 } // 下の札「暗号化トンネル 2本（IPsec）」が角の点線にかからない幅
-  const left = { x: 24, y: d + 8, w: 144, h: 54 }
-  const right = { x: 368, y: d + 8, w: 168, h: 54 }
+  // 箱の補足は 11（「仮想プライベートゲートウェイ」は全角 14 文字＝約 154）。箱と雲の間は 8 ずつあける
+  const cloud = { x: 168, y: d, w: 196, h: 72 } // 下の札「暗号化トンネル 2本（IPsec）」（約 172）が角の点線にかからない幅
+  const left = { x: 16, y: d + 8, w: 144, h: 54 }
+  const right = { x: 372, y: d + 8, w: 172, h: 54 }
   const ty = d + 35
   return (
     <g>
@@ -161,8 +182,8 @@ function SiteToSiteVpn() {
       <Label x={cloud.x + cloud.w / 2} y={d + 62} size={12} weight={700}>
         暗号化トンネル 2本（IPsec）
       </Label>
-      <Bx x={left.x} y={left.y} w={left.w} h={left.h} label="オンプレミス" sub="カスタマーゲートウェイ" tone="amber" />
-      <Bx x={right.x} y={right.y} w={right.w} h={right.h} label="VPC" sub="仮想プライベートゲートウェイ" tone="amber" />
+      <Bx x={left.x} y={left.y} w={left.w} h={left.h} label="オンプレミス" sub="カスタマーゲートウェイ" subSize={11} tone="amber" />
+      <Bx x={right.x} y={right.y} w={right.w} h={right.h} label="VPC" sub="仮想プライベートゲートウェイ" subSize={11} tone="amber" />
     </g>
   )
 }

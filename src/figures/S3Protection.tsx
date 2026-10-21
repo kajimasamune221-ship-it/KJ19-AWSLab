@@ -146,6 +146,13 @@ function ObjectIcon({ x, y }: { x: number; y: number }) {
   )
 }
 
+/**
+ * いちばん下のバーの右端の、オブジェクトの紙の印（3 枚）の左端と名前。
+ * 名前は紙の印の左に右寄せで置く（textWidth の見積もりで 263 から。「S3 バケット」〈〜213〉とのあいだは 50）
+ */
+const OBJ_ICON_X = BAR_R - 14 - (28 * 2 + 21)
+const OBJ_LABEL = 'オブジェクト（保存したデータ）'
+
 export default function S3Protection(_: FigureProps) {
   const body = (b: { y: number }, i: number) => b.y + HEAD_H + 16 + LINE * i
   const lockArrowX = BAR_R - 70
@@ -158,7 +165,8 @@ export default function S3Protection(_: FigureProps) {
         minWidth={0}
         title="S3 のデータを守る 5 つの門：上から下りてくるリクエストが、S3 パブリックアクセスのブロック（ブロックパブリックアクセス）、バケットポリシー、暗号化、バージョニング、オブジェクトロックの順に門を通って S3 バケットへ届く。①②で近づけない、③で読めない、④⑤で消させない"
       >
-        <Label x={BAR_X} y={TOP_NOTE_Y} size={12.5} anchor="start" color={C.muted}>
+        {/* 1 行が長い（実機の字幅で 12.5px・約 520）ので、バーの左端からではなく図の中央に置く */}
+        <Label x={W / 2} y={TOP_NOTE_Y} size={12.5} color={C.muted}>
           リクエストは上から順に門（ルール）を通る。どこかで止まれば、S3 のデータには届かない
         </Label>
 
@@ -232,11 +240,12 @@ export default function S3Protection(_: FigureProps) {
         <Label x={TX + 58} y={BUCKET.y + 46} size={12.5} anchor="start" color={C.muted}>
           門をすべて通ったリクエストだけが届く
         </Label>
+        {/* オブジェクト：右端に紙の印を 3 枚、その左に名前（1 行目。2 行目の「門をすべて通った…」と横に並ばないように） */}
         {[0, 1, 2].map((i) => (
-          <ObjectIcon key={i} x={BAR_R - 150 + i * 28} y={BUCKET.y + 10} />
+          <ObjectIcon key={i} x={OBJ_ICON_X + i * 28} y={BUCKET.y + 11} />
         ))}
-        <Label x={BAR_R - 150 + 38} y={BUCKET.y + 52} size={12.5} weight={700}>
-          オブジェクト（保存したデータ）
+        <Label x={OBJ_ICON_X - 10} y={BUCKET.y + 27} size={12.5} anchor="end" weight={700}>
+          {OBJ_LABEL}
         </Label>
 
         {/* ---------- 左の括弧：3 つのまとまり ---------- */}

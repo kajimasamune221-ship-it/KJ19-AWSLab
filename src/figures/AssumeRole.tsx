@@ -1,6 +1,6 @@
 import { motion, useReducedMotionConfig } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * ロールの引き受け（クロスアカウント、5コマ）。
@@ -36,9 +36,15 @@ const DEV = { x: 22, y: 148, w: 142, h: 56 }
 const APOL = { x: 22, y: 222, w: 142, h: 82 }
 const CARD = { x: 22, y: 366, w: 160, h: 84 } // 右辺は枠（x=196）から 14 離す
 
-const ROLE = { x: 226, y: 148, w: 312, h: 196 }
-const P1 = { x: 240, y: 190, w: 284, h: 72 }
-const P2 = { x: 240, y: 272, w: 284, h: 58 }
+/**
+ * IAM ロールの箱と2枚の紙。紙の見出しの右に「＝…」の補足を置くので、紙は箱いっぱいに広げ、
+ * 補足の右端（文字の幅の見積もり）が紙の右上の折り目（右端－14）より左に来るようにする
+ */
+const ROLE = { x: 220, y: 148, w: 318, h: 196 }
+const P1 = { x: 232, y: 190, w: 298, h: 72 }
+const P2 = { x: 232, y: 272, w: 298, h: 58 }
+/** 紙の見出し（14・太字）の右の補足の左端（見出しの幅の見積もり＋すき間 8） */
+const PAPER_SUB_DX = 12 + Math.max(textWidth('信頼ポリシー', 14, true), textWidth('権限ポリシー', 14, true)) + 8
 const S3 = { x: 290, y: 366, w: 248, h: 84 }
 const READ_Y = CARD.y + CARD.h / 2
 
@@ -346,7 +352,7 @@ export default function AssumeRole({ step }: FigureProps) {
           <Label x={P1.x + 12} y={P1.y + 21} size={14} weight={700} anchor="start">
             信頼ポリシー
           </Label>
-          <Label x={P1.x + 104} y={P1.y + 21} size={12} anchor="start" color={step === 1 || step === 2 ? C.fg : C.muted}>
+          <Label x={P1.x + PAPER_SUB_DX} y={P1.y + 21} size={12} anchor="start" color={step === 1 || step === 2 ? C.fg : C.muted}>
             ＝だれが引き受けられるか
           </Label>
           <Label x={P1.x + 12} y={P1.y + 43} size={13} anchor="start">
@@ -361,7 +367,7 @@ export default function AssumeRole({ step }: FigureProps) {
           <Label x={P2.x + 12} y={P2.y + 21} size={14} weight={700} anchor="start">
             権限ポリシー
           </Label>
-          <Label x={P2.x + 104} y={P2.y + 21} size={12} anchor="start" color={step === 1 || step === 4 ? C.fg : C.muted}>
+          <Label x={P2.x + PAPER_SUB_DX} y={P2.y + 21} size={12} anchor="start" color={step === 1 || step === 4 ? C.fg : C.muted}>
             ＝引き受けたあと何ができるか
           </Label>
           <Label x={P2.x + 12} y={P2.y + 44} size={13} anchor="start">

@@ -1,6 +1,6 @@
 import { motion, useReducedMotionConfig } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * RDS のマルチ AZ 配置とリードレプリカ（5コマ）。
@@ -32,8 +32,13 @@ const AZ_C = { x: 290, w: 250 }
 const CYL_W = 130
 const CYL_H = 66
 const CYL_Y = AZ_Y + 34
-const PRI_CX = AZ_A.x + AZ_A.w / 2 + 1 // 146
-const STB_CX = AZ_C.x + AZ_C.w / 2 - 1 // 414
+/**
+ * 上段の円柱は「昇格した（読み書き）」（13px で 10 文字＝130）が収まるよう広くする。
+ * 2 つの円柱の向かい合う側（同期の矢印の両端）は動かさず、外側へ広げる
+ */
+const TOP_CYL_W = 152
+const PRI_CX = AZ_A.x + AZ_A.w / 2 + 1 - (TOP_CYL_W - CYL_W) / 2 // 135
+const STB_CX = AZ_C.x + AZ_C.w / 2 - 1 + (TOP_CYL_W - CYL_W) / 2 // 425
 const SYNC_Y = CYL_Y + 38
 const READ = { x: 400, y: T + 48, w: 136, h: 38 }
 const READ_X = 448
@@ -56,10 +61,12 @@ const RAPP_H = 36
 const ASYNC_Y = P2.y + 40
 /** 「非同期・別のリージョンへ」の札の中心（東京と大阪の枠の境目の上。線の少し上に置き、線そのものは隠さない） */
 const CROSS_PILL = { cx: (TOKYO.x + TOKYO.w + OSAKA.x) / 2, cy: ASYNC_Y - 18 }
+const CROSS_PILL_W = 176
 
 const H = B + B_H + 8
-/** 段の見出しの横の場面の札の左端 */
-const SCENE_X = 218
+/** 段の見出しの横の場面の札の左端（上段の見出し「RDS マルチ AZ 配置」の幅の見積もり＋すき間） */
+const TOP_TITLE = 'RDS マルチ AZ 配置'
+const SCENE_X = 56 + Math.ceil(textWidth(TOP_TITLE, 16, true)) + 10
 
 /** 段の枠と見出し（番号・名前・目的の札） */
 function Band({
@@ -275,21 +282,21 @@ function MultiAz({ step, k }: { step: number; k: number }) {
       />
 
       {/* プライマリ（AZ-a） */}
-      <Cyl cx={PRI_CX} y={CYL_Y} label="プライマリ" sub="読み書き" tone="accent" on={active && !failed} dim={failed} />
+      <Cyl cx={PRI_CX} y={CYL_Y} w={TOP_CYL_W} label="プライマリ" sub="読み書き" tone="accent" on={active && !failed} dim={failed} />
       {failed && (
         <motion.g key="fail" initial={{ opacity: k ? 0 : 1 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 * k }}>
-          <Cross cx={PRI_CX + CYL_W / 2 - 4} cy={CYL_Y + 10} r={13} />
+          <Cross cx={PRI_CX + TOP_CYL_W / 2 - 4} cy={CYL_Y + 10} r={13} />
         </motion.g>
       )}
 
       {/* スタンバイ（AZ-c） */}
-      <Cyl cx={STB_CX} y={CYL_Y} label={failed ? 'プライマリ' : 'スタンバイ'} sub={failed ? '昇格した（読み書き）' : '待機用'} tone={failed ? 'accent' : 'info'} on={active} />
+      <Cyl cx={STB_CX} y={CYL_Y} w={TOP_CYL_W} label={failed ? 'プライマリ' : 'スタンバイ'} sub={failed ? '昇格した（読み書き）' : '待機用'} tone={failed ? 'accent' : 'info'} on={active} />
 
       {/* 同期の太い矢印／切り替えの矢印 */}
       <line
-        x1={PRI_CX + CYL_W / 2 + 2}
+        x1={PRI_CX + TOP_CYL_W / 2 + 2}
         y1={SYNC_Y}
-        x2={STB_CX - CYL_W / 2 - 3}
+        x2={STB_CX - TOP_CYL_W / 2 - 3}
         y2={SYNC_Y}
         stroke={active ? C[syncTone] : C.line}
         strokeWidth={active ? 5 : 3}
@@ -313,7 +320,7 @@ function MultiAz({ step, k }: { step: number; k: number }) {
       {step === 0 && (
         <g key="tokens-0">
           <Packet from={[EP_CX, EP.y + EP.h + 6]} to={[PRI_CX + 20, CYL_Y - 14]} label="書き込み" w={64} delay={0.3} k={k} tone="info" />
-          <Packet from={[PRI_CX + CYL_W / 2 + 26, SYNC_Y - 30]} to={[STB_CX - CYL_W / 2 - 26, SYNC_Y - 30]} label="複製" w={44} delay={1.1} k={k} />
+          <Packet from={[PRI_CX + TOP_CYL_W / 2 + 26, SYNC_Y - 30]} to={[STB_CX - TOP_CYL_W / 2 - 26, SYNC_Y - 30]} label="複製" w={44} delay={1.1} k={k} />
         </g>
       )}
 
@@ -418,6 +425,9 @@ function Replica({ step, k }: { step: number; k: number }) {
         非同期
       </Label>
 
+      {/* 札の下地：札をうすく出すコマ4でも、リージョンの枠の点線が札の字に透けないよう、不透明な背景色を先に敷く */}
+      <rect x={CROSS_PILL.cx - CROSS_PILL_W / 2} y={CROSS_PILL.cy - 12} width={CROSS_PILL_W} height={24} rx={12} fill={C.bg} />
+
       {/* 非同期の複製（点線）：別のリージョンへ。コマ5で info の色にして強調する */}
       <motion.g initial={false} animate={{ opacity: step === 3 ? 0.25 : 1 }} transition={{ duration: 0.3 * k }}>
         <path
@@ -429,7 +439,7 @@ function Replica({ step, k }: { step: number; k: number }) {
           markerEnd={`url(#${crossOn ? 'arrow-info' : 'arrow'})`}
         />
         {/* 札は点線の枠（リージョンの境目）の上に重ねて、境目を越えることを示す */}
-        <Pill cx={CROSS_PILL.cx} cy={CROSS_PILL.cy} text="非同期・別のリージョンへ" tone="info" w={176} stroke={crossOn ? C.info : C.line} />
+        <Pill cx={CROSS_PILL.cx} cy={CROSS_PILL.cy} text="非同期・別のリージョンへ" tone="info" w={CROSS_PILL_W} stroke={crossOn ? C.info : C.line} />
       </motion.g>
 
       {/* 別のリージョンへの複製の札（先に見せる） */}
@@ -528,7 +538,7 @@ export default function MultiAzVsReplica({ step }: FigureProps) {
           y={T}
           h={T_H}
           n={1}
-          title="RDS マルチ AZ 配置"
+          title={TOP_TITLE}
           purpose="目的：可用性"
           purposeW={104}
           state={s <= 2 ? 'now' : 'past'}

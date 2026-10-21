@@ -1,4 +1,4 @@
-import { C, Label, Line, Svg, type FigureProps } from './kit'
+import { C, Label, Line, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * AI サービスの入力と出力（静的な図）。
@@ -79,12 +79,13 @@ const H = FOOT_Y + FOOT_H + 10
 
 const barY = (i: number) => TOP + i * (BAR_H + GAP)
 
-/** 日本語の文字は全角（font-size と同じ幅）、英数字は約 0.62 倍として幅を見積もる（チップの幅に使う） */
-function estimateWidth(text: string, size: number): number {
-  let w = 0
-  for (const ch of text) w += /[ -~]/.test(ch) ? size * 0.62 : size
-  return w
-}
+/** 太字の文字の幅の見積もり（kit の textWidth。丸数字〈①〜⑦〉は実機の日本語フォントで全角なので全角として数える） */
+const estimateWidth = (text: string, size: number) => textWidth(text.replace(/[\u2460-\u24ff]/g, '＿'), size, true)
+
+/** 見出しの行：太字の見出しと、その右に続ける補足（見出しの幅を見積もって 10 あける） */
+const HEAD = '入力 → 出力：サービス'
+const HEAD_SIZE = 14
+const HEAD_NOTE_X = TEXT_X + textWidth(HEAD, HEAD_SIZE, true) + 10
 
 const chipWidth = (c: Chip) => 8 + ICON + 6 + estimateWidth(c.text, CHIP_TEXT) + 10
 
@@ -259,10 +260,10 @@ export default function AiInputOutput(_: FigureProps) {
         title="AI サービスを「何を入れて何が出るか」で引く表：音声 → 文字は Amazon Transcribe、文字 → 音声は Amazon Polly、画像・動画 → ラベルは Amazon Rekognition、文書 → 文字と表は Amazon Textract、文章 → 感情・キーフレーズ・言語は Amazon Comprehend、文章 → 別の言語は Amazon Translate、話しかけた言葉 → ボットの応答は Amazon Lex。自分でモデルを作るなら Amazon SageMaker AI、生成 AI のアシスタントは Amazon Q"
       >
         {/* 見出しの行 */}
-        <Label x={TEXT_X} y={HEAD_Y} size={14} weight={700} anchor="start">
-          入力 → 出力：サービス
+        <Label x={TEXT_X} y={HEAD_Y} size={HEAD_SIZE} weight={700} anchor="start">
+          {HEAD}
         </Label>
-        <Label x={TEXT_X + 150} y={HEAD_Y} size={13} anchor="start" color={C.muted}>
+        <Label x={HEAD_NOTE_X} y={HEAD_Y} size={13} anchor="start" color={C.muted}>
           （1 行目が入力 → 出力、2 行目がサービス名と一言）
         </Label>
 

@@ -1,5 +1,5 @@
 import { motion, useReducedMotionConfig } from 'framer-motion'
-import { C, Label, Svg, type FigureProps } from './kit'
+import { C, Label, Svg, textWidth, type FigureProps } from './kit'
 
 /**
  * 責任共有モデル（5コマ）。
@@ -79,6 +79,14 @@ const BOTTOM_BAND_Y = GRID_BOTTOM + 12
 const LEGEND_Y = BOTTOM_BAND_Y + BAND_H + 26
 const H = LEGEND_Y + 12
 const LEGEND_X = 12
+/** 凡例の文字の左端（見本の線の右） */
+const LEGEND_TEXT_X = LEGEND_X + 52
+const SUMMARY_TEXT = '＝境目は右の列ほど上がる（AWS の担当が広い）'
+/** まとめの右向きの矢印の始まり（まとめの文字の幅の見積もり＋すき間 10 の右） */
+const SUMMARY_ARROW_X = LEGEND_TEXT_X + textWidth(SUMMARY_TEXT, 14, true) + 10
+/** 1コマ目の「ここはサービスによって変わる」の 2 行 */
+const VARY_TITLE = 'ここはサービスによって変わる'
+const VARY_SUB = '（次のコマから EC2・RDS・Lambda の順に見る）'
 
 const colX = (i: number) => COL_X0 + i * (COL_W + COL_GAP)
 /** 下から li 番目の層の上端 */
@@ -138,7 +146,8 @@ function Cell({
               <Label x={x + COL_W / 2} y={y + 17} size={14} weight={700} color={owner === 'none' ? C.muted : C.fg}>
                 {OWNER_TEXT[owner]}
               </Label>
-              <Label x={x + COL_W / 2} y={y + 34} size={13} color={C.fg}>
+              {/* 補足はマスの線から左右 8 以上あける（長い「セキュリティグループ」は 12 にする） */}
+              <Label x={x + COL_W / 2} y={y + 34} size={textWidth(sub, 13) > COL_W - 16 ? 12 : 13} color={C.fg}>
                 {sub}
               </Label>
             </>
@@ -282,12 +291,23 @@ export default function SharedResponsibility({ step }: FigureProps) {
               strokeWidth={2}
               strokeDasharray="7 4"
             />
-            <Label x={colX(0) + (colX(2) + COL_W - colX(0)) / 2} y={(rowY(ALWAYS_CUST_FROM - 1) + rowY(BASE_AWS) + ROW_H) / 2 - 4} size={17} weight={700}>
-              ここはサービスによって変わる
-            </Label>
-            <Label x={colX(0) + (colX(2) + COL_W - colX(0)) / 2} y={(rowY(ALWAYS_CUST_FROM - 1) + rowY(BASE_AWS) + ROW_H) / 2 + 20} size={13} color={C.fg}>
-              （次のコマから EC2・RDS・Lambda の順に見る）
-            </Label>
+            {/* 文字の下に不透明な下地（半透明の枠ごしに、後ろのマスの点線が文字に透けないように） */}
+            {(() => {
+              const cx = colX(0) + (colX(2) + COL_W - colX(0)) / 2
+              const cy = (rowY(ALWAYS_CUST_FROM - 1) + rowY(BASE_AWS) + ROW_H) / 2
+              const w = Math.max(textWidth(VARY_TITLE, 17, true), textWidth(VARY_SUB, 13)) + 20
+              return (
+                <>
+                  <rect x={cx - w / 2} y={cy - 24} width={w} height={54} rx={8} fill={C.bg} />
+                  <Label x={cx} y={cy - 4} size={17} weight={700}>
+                    {VARY_TITLE}
+                  </Label>
+                  <Label x={cx} y={cy + 20} size={13} color={C.fg}>
+                    {VARY_SUB}
+                  </Label>
+                </>
+              )
+            })()}
           </motion.g>
         )}
 
@@ -342,16 +362,16 @@ export default function SharedResponsibility({ step }: FigureProps) {
         </motion.g>
         {/* 凡例（3・4コマ目） */}
         <motion.g initial={false} animate={{ opacity: step === 2 || step === 3 ? 1 : 0 }} transition={{ duration: 0.3 * k }}>
-          <Label x={LEGEND_X + 52} y={LEGEND_Y} size={14} anchor="start">
+          <Label x={LEGEND_TEXT_X} y={LEGEND_Y} size={14} anchor="start">
             ＝境目（線より上がお客様、下が AWS）
           </Label>
         </motion.g>
         {/* まとめ（最後のコマ）：凡例と入れかえて、右へ向かう矢印を添える */}
         <motion.g initial={false} animate={{ opacity: step === 4 ? 1 : 0 }} transition={{ duration: 0.4 * k, delay: step === 4 ? 0.9 * k : 0 }}>
-          <Label x={LEGEND_X + 52} y={LEGEND_Y} size={14} anchor="start" weight={700} color={C.info}>
-            ＝境目は右の列ほど上がる（AWS の担当が広い）
+          <Label x={LEGEND_TEXT_X} y={LEGEND_Y} size={14} anchor="start" weight={700} color={C.info}>
+            {SUMMARY_TEXT}
           </Label>
-          <line x1={382} y1={LEGEND_Y - 5} x2={colX(2) + COL_W} y2={LEGEND_Y - 5} stroke={C.info} strokeWidth={2.5} markerEnd="url(#arrow-info)" />
+          <line x1={SUMMARY_ARROW_X} y1={LEGEND_Y - 5} x2={colX(2) + COL_W} y2={LEGEND_Y - 5} stroke={C.info} strokeWidth={2.5} markerEnd="url(#arrow-info)" />
         </motion.g>
       </Svg>
     </div>

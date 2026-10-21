@@ -30,8 +30,8 @@ const AZS = [
   { name: 'AZ-c', x: 374 },
 ]
 const azCx = (i: number) => AZS[i].x + AZ_W / 2
-/** インスタンスの箱（区画の中） */
-const BOX = { dx: 16, dy: 26, w: 140, h: 68 }
+/** インスタンスの箱（区画の中。いちばん長い「プライマリインスタンス」が右の縁と 8 以上離れる幅） */
+const BOX = { dx: 10, dy: 26, w: 152, h: 68 }
 const BOX_TOP = AZ_Y + BOX.dy
 const BOX_BOTTOM = BOX_TOP + BOX.h
 
