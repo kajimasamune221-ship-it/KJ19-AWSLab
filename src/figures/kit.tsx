@@ -3,7 +3,28 @@
  * 色だけで意味を伝えないよう、部品には必ず文字ラベルを付ける。
  */
 import { motion } from 'framer-motion'
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
+
+/**
+ * 文字の幅の見積もり（SVG の座標で）。並べる位置を決めるときに使う。
+ * 実機の日本語フォント（Mac・iPhone のヒラギノ、Android の Noto Sans CJK、Windows の游ゴシック・メイリオ）は、
+ * かな・漢字・全角の記号（（）：＝・「」など）を 1 文字＝文字の大きさ（1em）で描く。英字・数字は 0.55〜0.7em。
+ * 開発環境の IPA P ゴシックはかなや記号を詰めて描くので、画面で見て余裕があっても実機ではあふれることがある。
+ * ここでは広めに見積もる（太字は英数字を 6% 広く）。隣の部品とのすき間は、この見積もりに加えて 8 以上あける
+ */
+export function textWidth(text: string, size: number, bold = false): number {
+  let em = 0
+  for (const ch of text) {
+    const c = ch.codePointAt(0) ?? 0
+    if (c >= 0x2e80 || (c >= 0x2010 && c <= 0x2027) || (c >= 0x2190 && c <= 0x23ff) || (c >= 0x25a0 && c <= 0x27bf)) em += 1
+    else if (ch === ' ') em += 0.3
+    else if ('.,:;\'|!ijl()[]'.includes(ch)) em += 0.32
+    else if (/[A-Z]/.test(ch)) em += 0.7 * (bold ? 1.06 : 1)
+    else if (/[0-9]/.test(ch)) em += 0.6 * (bold ? 1.06 : 1)
+    else em += 0.6 * (bold ? 1.06 : 1)
+  }
+  return em * size
+}
 
 export interface FigureProps {
   /** StepPlayer の現在のコマ（0始まり）。対話型ツールでは使わない */
@@ -153,7 +174,11 @@ export function Line({
   )
 }
 
-/** 文字（中央寄せが既定） */
+/**
+ * 文字（中央寄せが既定）。
+ * maxWidth を渡すと、描いたあとに実際の幅を測り、超えたときだけ横に詰めて maxWidth に収める
+ * （端末のフォントが想定より広くても、隣の部品や枠にかからないための安全策。ふだんは詰めずに済む幅で並べる）
+ */
 export function Label({
   x,
   y,
@@ -163,6 +188,7 @@ export function Label({
   color = C.fg,
   weight = 400,
   mono = false,
+  maxWidth,
 }: {
   x: number
   y: number
@@ -172,9 +198,21 @@ export function Label({
   color?: string
   weight?: number
   mono?: boolean
+  maxWidth?: number
 }) {
+  const ref = useRef<SVGTextElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || !maxWidth) return
+    el.removeAttribute('textLength')
+    el.removeAttribute('lengthAdjust')
+    if (el.getComputedTextLength() > maxWidth) {
+      el.setAttribute('textLength', String(maxWidth))
+      el.setAttribute('lengthAdjust', 'spacingAndGlyphs')
+    }
+  })
   return (
-    <text x={x} y={y} textAnchor={anchor} fontSize={size} fill={color} fontWeight={weight} style={mono ? { fontFamily: 'var(--font-mono)' } : undefined}>
+    <text ref={ref} x={x} y={y} textAnchor={anchor} fontSize={size} fill={color} fontWeight={weight} style={mono ? { fontFamily: 'var(--font-mono)' } : undefined}>
       {children}
     </text>
   )
