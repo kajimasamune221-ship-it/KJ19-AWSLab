@@ -128,14 +128,14 @@ export default function LessonPage() {
         {prev ? (
           <Link to={`/lesson/${prev.id}`} className="flex min-w-0 items-center gap-1 text-teal-700 hover:underline dark:text-teal-300">
             <ChevronLeft className="h-4 w-4 shrink-0" />
-            <span className="truncate">{prev.title}</span>
+            <span className="text-pretty [word-break:auto-phrase]">{prev.title}</span>
           </Link>
         ) : (
           <span />
         )}
         {next && (
           <Link to={`/lesson/${next.id}`} className="flex min-w-0 items-center gap-1 text-right text-teal-700 hover:underline dark:text-teal-300">
-            <span className="truncate">{next.title}</span>
+            <span className="text-pretty [word-break:auto-phrase]">{next.title}</span>
             <ChevronRight className="h-4 w-4 shrink-0" />
           </Link>
         )}
