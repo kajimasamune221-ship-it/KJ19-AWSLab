@@ -33,3 +33,15 @@ npm run check        # 単体テスト（データ検証を含む）＋本番ビ
 npm run test:e2e     # E2E（オフライン・更新）
 npm run release      # 本番へ公開（main で実行）
 ```
+
+## 非公式であることの表記
+
+Amazon Web Services、AWS は、米国その他の諸国における Amazon.com, Inc. またはその関連会社の商標です。
+このアプリは Amazon Web Services とは関係のない非公式の学習用アプリです。
+
+## ライセンス
+
+- ソースコード：MIT License
+- 問題データ・解説・教材（`src/data/`）：権利留保。許可なく複製・転載・再配布することはできません
+
+詳しくは [LICENSE](LICENSE) を参照。
