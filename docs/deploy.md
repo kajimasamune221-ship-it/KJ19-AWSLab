@@ -19,7 +19,7 @@
 ```
 
 - サーバー側の処理・API・DB はない。学習記録は端末の localStorage にだけ保存する
-- KJ06-KSD（kj06-ksd.kajims.com）と同じく、アプリのコンテナはホストにポートを公開せず、エッジ Caddy から `edge` ネットワーク越しにだけ到達できる
+- アプリのコンテナはホストにポートを公開せず、エッジ Caddy から `edge` ネットワーク越しにだけ到達できる
 - コンテナ内 Caddy の設定は `deploy/Caddyfile`。キャッシュ規則とセキュリティヘッダはここで決める（release ブランチに同梱され、変われば VPS で自動的に再読み込みされる）
 
 ### キャッシュ規則（`deploy/Caddyfile`）
@@ -35,7 +35,7 @@ CSP は外部通信をしない前提で `default-src 'self'` に閉じている
 
 ## 2. 公開 URL
 
-**決定：`https://kj19-awslab.kajims.com/`（サブドメイン直下）**。KJ06-KSD（`kj06-ksd.kajims.com`）と同じ形。
+**決定：`https://kj19-awslab.kajims.com/`（サブドメイン直下）**。
 
 - ビルドは既定のまま（`BASE_PATH=/`）。マニフェストの `start_url`・`scope`、Service Worker の範囲はすべて `/`
 - エッジ Caddy に足す設定（TLS 証明書はエッジ Caddy が自動で取る。同じ内容を `deploy/edge-site.caddy` に置いてあり、`deploy/vps/setup.sh` がエッジの Caddyfile に足す）：
@@ -47,7 +47,7 @@ kj19-awslab.kajims.com {
 }
 ```
 
-- DNS：`kj19-awslab.kajims.com` の A（／AAAA）レコードを VPS に向ける（`kj06-ksd.kajims.com` と同じ向き先）
+- DNS：`kj19-awslab.kajims.com` の A（／AAAA）レコードを VPS に向ける
 - 学習記録（localStorage）と保存データはオリジン `https://kj19-awslab.kajims.com` に結びつく。あとから URL を変えると端末側の保存は引き継がれないので、この URL で固定する
 
 将来サブパスへ移す場合に備えて、`BASE_PATH` によるサブパス配信も動く状態を保っている（E2E でも確認し続ける）。
@@ -131,8 +131,8 @@ E2E テスト（`e2e/offline.spec.ts`）で次を確かめている：
 
 ### 5.1 先に DNS（A レコード）
 
-DNS の管理画面で `kj19-awslab.kajims.com` の A レコードを、`kj06-ksd.kajims.com` と同じ IP アドレス（この VPS）に向ける
-（`kj06-ksd.kajims.com` に AAAA があれば、AAAA も同じものを足す）。
+DNS の管理画面で `kj19-awslab.kajims.com` の A レコードを、この VPS の IP アドレスに向ける
+（すでにこの VPS を向いているホスト名があれば、それと同じ値。そちらに AAAA があれば、AAAA も同じものを足す）。
 
 **DNS を先に済ませる理由**：エッジ Caddy は設定を読み込んだ直後に Let's Encrypt へ証明書を取りに行く。そのとき DNS が
 まだ VPS を向いていないと認証に失敗し、取り直しが少しずつ間を空けて繰り返される（失敗が続くと Let's Encrypt の回数制限にもかかる）。
@@ -183,7 +183,7 @@ release ブランチがまだ無いと (4) は「release ブランチを読め�
 | 5. 起動 | `docker compose -f deploy/vps/compose.yml up -d --build`（プロジェクト名 `kj19-awslab`・コンテナ名 `kj19-awslab-web`） |
 | 6. healthy | 最初のリリースを取り込み、配信と自動更新ループが動くまで待つ。healthy にならず、4 で手動配信のコンテナを置き換えていたときは、手動配信に戻すコマンドを表示する |
 | 7. エッジから届くか | エッジ Caddy（ホストの 443 番を持つコンテナ）の中から `http://kj19-awslab-web/` |
-| 8. DNS | `kj19-awslab.kajims.com` が `kj06-ksd.kajims.com` と同じアドレスか。違えば DNS の指示を出して止まる |
+| 8. DNS | `kj19-awslab.kajims.com` がこの VPS を向いているか。引けたアドレスを表示して確認を求める。`REF_DOMAIN=すでにこの VPS を向いているホスト名` を付けて実行すると、そのホスト名と同じアドレスかを比べ、違えば DNS の指示を出して止まる |
 | 9. エッジの設定 | エッジが起動時に読んだ Caddyfile（起動コマンドの `--config`。無ければ `caddy run` の既定）と、そのホスト側のマウント元を調べ、エッジの中から見た中身とホストのファイルが同じか確かめる（違えば何も触らずに止まる）。`kj19-awslab.kajims.com` が無ければ、`deploy/edge-site.caddy` を見せて確認し、バックアップ（`deploy/vps/backups/`）を取ってから末尾に `>>` で足す（ファイルを置き換えないので 1 ファイルだけのマウントでもそのまま見える）→ 足した中身がエッジの中から見えるか → エッジ内で同じファイルを `caddy validate` → `caddy reload`。どこかで失敗したら中身を元に戻して止まる |
 | 確認 | 証明書が取れるのを待ち、`curl --resolve kj19-awslab.kajims.com:443:127.0.0.1` で、トップが 200（`<div id="root">`）・`sw.js` が `Cache-Control: no-cache`・CSP あり・`/assets/__missing__.js` が 404・証明書が有効、を確かめる |
 
@@ -192,10 +192,10 @@ release ブランチがまだ無いと (4) は「release ブランチを読め�
 （エッジが読んでいるファイルのコンテナ内のパスを起動コマンドから読み取れないときは、`EDGE_CADDYFILE_IN=コンテナ内のパス` も。
 `docker inspect -f '{{.Path}} {{.Args}}' <エッジのコンテナ>` の `--config` の値）。
 
-**注意**：エッジの Caddyfile は VPS の `/home/ubuntu/KJ01-stockgame/Caddyfile`（KJ01 のリポジトリの `Caddyfile`。コンテナ
-`kj01-stockgame-caddy-1` が `/etc/caddy/Caddyfile` として読む）。KJ01 を rsync などで配るときにこのファイルを丸ごと上書きすると、
-kj19-awslab.kajims.com の設定が消える（消えたら `setup.sh` を再実行すれば戻る）。KJ01 のリポジトリの `Caddyfile` にも同じブロック
-（`deploy/edge-site.caddy`）を入れておき、rsync では `--exclude Caddyfile` にする（KJ01 の Caddyfile の冒頭の注意書きと同じ）。
+**注意**：エッジの Caddyfile は、エッジ Caddy を動かしている別プロジェクトの管理下にある（場所は `setup.sh` がエッジのコンテナの
+マウント元から調べる）。そのプロジェクトを rsync などで配るときにこのファイルを丸ごと上書きすると、
+kj19-awslab.kajims.com の設定が消える（消えたら `setup.sh` を再実行すれば戻る）。エッジ側のプロジェクトの Caddyfile にも同じブロック
+（`deploy/edge-site.caddy`）を入れておき、rsync では `--exclude Caddyfile` にする。
 
 ### 5.4 更新のしかた（公開後）
 
@@ -270,7 +270,7 @@ Caddy はコンテナの起動処理（`kj19-entrypoint`）が見張っていて
 | `kj19-rollback` が「状態を書き込めない」で止まる | VPS のディスクがいっぱい（`df -h`）。何も変えずに止まっているので、空きを作ってからもう一度 `docker exec kj19-awslab-web kj19-rollback` |
 | `npm run release` が「deploy/Caddyfile を VPS が受け付けません」で止まる | push する前に止まっている（本番は変わらない）。表示された理由（`deploy/vps/bin/kj19-check-release` の決まり）に合わせて `deploy/Caddyfile` を直す |
 | GitHub のホスト鍵が変わった | GitHub の公式ページで新しい指紋を確かめ、`deploy/vps/github_known_hosts` と VPS の `~/.ssh/kj19-awslab-known_hosts` を更新 → `git pull` → `setup.sh` |
-| KJ01 などのデプロイ後に kj19-awslab.kajims.com がつながらない | エッジの Caddyfile（`/home/ubuntu/KJ01-stockgame/Caddyfile`）が上書きされて kj19 のブロックが消えた。setup.sh を再実行し、KJ01 のリポジトリの Caddyfile にもブロックを足す |
+| エッジ側のプロジェクトのデプロイ後に kj19-awslab.kajims.com がつながらない | エッジの Caddyfile が上書きされて kj19 のブロックが消えた。setup.sh を再実行し、エッジ側のプロジェクトの Caddyfile にもブロックを足す |
 
 ### 5.8 手動配信（予備）
 
