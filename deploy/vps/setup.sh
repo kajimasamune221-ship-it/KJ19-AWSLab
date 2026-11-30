@@ -9,6 +9,7 @@
 #   REPO_URL / INTERVAL / KEEP / EDGE_NETWORK
 #   ASSUME_YES=1      確認を聞かずに進める
 #   EDGE_CONTAINER / EDGE_CADDYFILE   エッジ Caddy のコンテナ名／ホスト側の Caddyfile（自動で見つからないとき）
+#   REF_DOMAIN        DNS の確認で比べる相手（すでにこの VPS を向いているホスト名）。無ければ、引けたアドレスを目で確かめる
 #   EDGE_CADDYFILE_IN エッジのコンテナの中で読んでいる Caddyfile のパス（既定: エッジの起動コマンドの --config から読む）
 #   SMOKE_HTTPS_PORT  エッジ Caddy が HTTPS を受けるホスト側のポート（既定: 443。エッジの自動検出と確認に使う）
 # リハーサル（scripts/rehearse-vps.sh）用: SKIP_DNS_CHECK=1・SMOKE_RESOLVE_IP・SMOKE_CACERT・
@@ -21,7 +22,7 @@ CFILE="$VPS_DIR/compose.yml"
 ENV_FILE="$VPS_DIR/.env"
 EDGE_SITE="$ROOT/deploy/edge-site.caddy"
 DOMAIN="kj19-awslab.kajims.com"
-REF_DOMAIN="kj06-ksd.kajims.com"
+REF_DOMAIN="${REF_DOMAIN:-}"
 ALIAS="kj19-awslab-web"
 KEY_URL="https://github.com/kajimasamune221-ship-it/KJ19-AWSLab/settings/keys/new"
 CHANGES=()
@@ -227,9 +228,9 @@ if [[ -n "$EDGE" ]]; then
 fi
 
 # ---- 8. DNS ---------------------------------------------------------------------------------
-step 8/9 "DNS（$DOMAIN が $REF_DOMAIN と同じ VPS を向いているか）"
+step 8/9 "DNS（$DOMAIN がこの VPS を向いているか）"
 dns_help() {
-  info "DNS の管理画面で、次のレコードを足してください（$REF_DOMAIN と同じ向き先）:"
+  info "DNS の管理画面で、次のレコードを足してください（この VPS の向き先${REF_DOMAIN:+。$REF_DOMAIN と同じ}）:"
   info "  $DOMAIN  A  ${ref4:-<VPS の IPv4 アドレス>}"
   if [[ -n "$ref6" ]]; then info "  $DOMAIN  AAAA  $ref6"; fi
   info "反映されたら（数分〜1時間）、もう一度 ./deploy/vps/setup.sh を実行してください。"
@@ -244,31 +245,41 @@ if [[ "${SKIP_DNS_CHECK:-0}" == "1" ]]; then
 else
   command -v getent >/dev/null 2>&1 || die "getent がありません（DNS を手で確かめたら SKIP_DNS_CHECK=1 で再実行）"
   mine4="$(resolve ahostsv4 "$DOMAIN")"
-  ref4="$(resolve ahostsv4 "$REF_DOMAIN")"
   mine6="$(getent ahostsv6 "$DOMAIN" 2>/dev/null | awk '$1 !~ /^::ffff:/ {print $1}' | sort -u | tr '\n' ' ' | sed 's/ $//' || true)"
-  ref6="$(getent ahostsv6 "$REF_DOMAIN" 2>/dev/null | awk '$1 !~ /^::ffff:/ {print $1}' | sort -u | tr '\n' ' ' | sed 's/ $//' || true)"
   if [[ -z "$mine4" ]]; then
     warn "$DOMAIN がまだ引けません"
     dns_help
     exit 1
   fi
-  if [[ -z "$ref4" ]]; then
-    warn "$REF_DOMAIN が引けないので比べられません（$DOMAIN → $mine4）"
-    confirm "$mine4 はこの VPS のアドレスですか" || {
+  if [[ -z "$REF_DOMAIN" ]]; then
+    # 比べる相手の指定が無いときは、引けたアドレスを見せて確かめてもらう
+    info "$DOMAIN → $mine4${mine6:+ / $mine6}（比べる相手 REF_DOMAIN の指定が無いので、目で確かめます）"
+    confirm "$mine4${mine6:+ と $mine6} はこの VPS のアドレスですか" || {
       dns_help
       exit 1
     }
-  elif [[ "$mine4" != "$ref4" ]]; then
-    warn "$DOMAIN → $mine4 ですが、$REF_DOMAIN → $ref4 です"
-    dns_help
-    exit 1
+    ok "$DOMAIN → $mine4${mine6:+ / $mine6}"
+  else
+    ref4="$(resolve ahostsv4 "$REF_DOMAIN")"
+    ref6="$(getent ahostsv6 "$REF_DOMAIN" 2>/dev/null | awk '$1 !~ /^::ffff:/ {print $1}' | sort -u | tr '\n' ' ' | sed 's/ $//' || true)"
+    if [[ -z "$ref4" ]]; then
+      warn "$REF_DOMAIN が引けないので比べられません（$DOMAIN → $mine4）"
+      confirm "$mine4 はこの VPS のアドレスですか" || {
+        dns_help
+        exit 1
+      }
+    elif [[ "$mine4" != "$ref4" ]]; then
+      warn "$DOMAIN → $mine4 ですが、$REF_DOMAIN → $ref4 です"
+      dns_help
+      exit 1
+    fi
+    if [[ -n "$mine6" && "$mine6" != "$ref6" ]]; then
+      warn "$DOMAIN の AAAA（$mine6）が $REF_DOMAIN（${ref6:-なし}）と違います"
+      dns_help
+      exit 1
+    fi
+    ok "$DOMAIN → $mine4${mine6:+ / $mine6}（$REF_DOMAIN と同じ）"
   fi
-  if [[ -n "$mine6" && "$mine6" != "$ref6" ]]; then
-    warn "$DOMAIN の AAAA（$mine6）が $REF_DOMAIN（${ref6:-なし}）と違います"
-    dns_help
-    exit 1
-  fi
-  ok "$DOMAIN → $mine4${mine6:+ / $mine6}（$REF_DOMAIN と同じ）"
 fi
 
 # ---- 9. エッジ Caddy の設定 -------------------------------------------------------------------
